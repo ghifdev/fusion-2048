@@ -1,0 +1,34 @@
+# Fusion 2048
+
+A 2048-style puzzle where you fuse hydrogen into iron using real nuclear reactions.
+
+Slide the nuclei around a 4 by 4 board. Two tiles fuse only if the reaction is real, and each one releases its measured energy in MeV. As your star releases energy it heats up and unlocks heavier fusion: hydrogen, helium, carbon, oxygen and silicon burning. Reach iron-56 to win.
+
+## How to play
+
+- **Move:** swipe, or use the arrow keys or WASD.
+- **Inspect:** tap a tile to see what it fuses with.
+- **Beryllium-8 is unstable:** hit it with another helium-4 within 3 moves, or it splits.
+- The reaction guide in the game lists every valid fusion, and says where the game bends real physics.
+
+## Run it locally
+
+There is nothing to install or build. With Python 3:
+
+```bash
+python3 -m http.server 2048 --directory public
+```
+
+Then open http://localhost:2048/fusion-2048/
+
+**On a phone on the same Wi-Fi:** find your Mac's address with `ipconfig getifaddr "$(route -n get default | awk '/interface/{print $2}')"` and open `http://<that address>:2048/fusion-2048/`. If macOS asks whether Python may accept incoming connections, allow it. Stop the server with Ctrl+C when you are done, as anyone on the same network can open it.
+
+## Project layout
+
+The whole game is one file, `public/fusion-2048/index.html`. The folder matches the address it is meant to be served from, `/fusion-2048`.
+
+Progress is saved in the browser, separately for each address.
+
+## License
+
+[MIT](LICENSE)
