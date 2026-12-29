@@ -107,7 +107,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 #dock{display:flex;height:114px}
 #end{position:absolute;inset:0;border-radius:22px;background:#1d0510e6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;z-index:6;animation:fade .5s .25s backwards;cursor:default}
 #end[hidden],#gate[hidden]{display:none}#gate{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:22px;background:#1d0510a6;z-index:8;display:grid;place-items:center}#gate b{background:var(--glow);color:#2a0710;font-size:20px;font-weight:700;border-radius:14px;padding:14px 26px}@keyframes fade{0%{opacity:0}}
-#end .with{display:inline-flex;align-items:center;gap:8px}.with svg{width:22px;height:22px}#end h2{margin:0;font-size:clamp(25px,7vw,34px);line-height:1.08}#end p{margin:0;max-width:34ch}#endW{font-weight:500;font-size:18px;line-height:1.3;text-wrap:balance}#endW[hidden]{display:none}#endW:not([hidden])+p{color:var(--dim)}
+#end .with{display:inline-flex;align-items:center;gap:8px}.with svg{width:22px;height:22px}#end h2{margin:0;font-size:clamp(25px,7vw,34px);line-height:1.08}#end p{margin:0;max-width:34ch}#endW{font-weight:500;font-size:18px;line-height:1.3;text-wrap:balance}#endW[hidden],#endN[hidden]{display:none}#endN{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:18px}#endN .mini{flex:none;width:42px}#endN .big{width:62px;height:62px}#endN .big span{margin-top:14px}#endN .hole>*{background:color-mix(in oklab,var(--c) 14%,transparent);color:var(--c);box-shadow:inset 0 0 0 2.5px var(--c)}#endN .hole{display:contents}@media(max-width:350px),(max-height:560px) and (orientation:portrait){#end{gap:4px;padding:6px}#endW{font-size:16px}#endN .big{width:48px;height:48px}#endN .big span{margin-top:9px}#endN .mini{height:28px}}#endW:not([hidden])+p{color:var(--dim)}
 #guide{position:fixed;inset:0;background:var(--ink);color:#2a0710;display:flex;flex-direction:column;z-index:10;visibility:hidden;transform:translateY(40px);opacity:0;transition:.2s;padding:0 16px}
 #scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -8px;padding:0 8px 32px}
 #guide.open{visibility:visible;transform:none;opacity:1}
@@ -216,7 +216,7 @@ html.dark{--hot:#121a4a!important;--base:#05060f!important}#play>*,#thermo{trans
   <div class="row stats wide"><div>Score<b id="score"></b></div><div>Best<b id="best"></b></div><div>Heaviest<b id="top"></b></div><div>Heat<b id="temp"></b></div></div>
   <div id="mid"><div id="board" role="application" tabindex="0" aria-label="Game board. Use the arrow keys to slide the nuclei."><canvas id="fx" aria-hidden="true"></canvas><div id="cells"></div>
     <button id="gate" hidden><b>Tap to play</b></button>
-    <div id="end" hidden><h2 id="endT"></h2><p id="endW"></p><p id="endP"></p><div class="row"><button id="endR" class="with" aria-label="Leaderboard"><svg aria-hidden="true"><use href="#iRank"/></svg><span></span></button><button id="endS" class="with"><svg aria-hidden="true"><use href="#iShare"/></svg><span>Share</span></button></div><div class="row"><button id="endA"></button><button id="endB" class="go">New star</button></div></div></div>
+    <div id="end" hidden><h2 id="endT"></h2><div id="endN" role="img" hidden></div><p id="endW"></p><p id="endP"></p><div class="row"><button id="endR" class="with" aria-label="Leaderboard"><svg aria-hidden="true"><use href="#iRank"/></svg><span></span></button><button id="endS" class="with"><svg aria-hidden="true"><use href="#iShare"/></svg><span>Share</span></button></div><div class="row"><button id="endA"></button><button id="endB" class="go">New star</button></div></div></div>
     <div id="thermo" role="meter" aria-label="Heat towards the next fuel" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i><span id="nextF"></span><u id="nowF"></u></div></div>
   <div id="dock" class="wide"><div id="info" aria-live="polite"></div></div>
 </main>
@@ -763,7 +763,10 @@ function paint() {
   const end = s.over || (s.won && !s.seenWin); $('end').hidden = !end || !!boom; afterglow(end && !boom && s.won && !s.seenWin);
   if (end) {
     const win = s.won && !s.seenWin;
-    $('endT').textContent = ending(); const n = irons(s.g); $('endW').hidden = !win && (s.won || !n); $('endW').textContent = win ? 'The iron in your blood was made in exploding stars.' : `${n} of ${IRONS} irons.${n === IRONS - 1 ? ' So close!' : ''}`;
+    $('endT').textContent = ending(); const n = irons(s.g), lost = !win && !s.won, goal = lost && !n && Object.keys(ATOMS).find(k => !owned(k)), hole = x => `<span class="hole">${x}</span>`;
+    // A lost star shows what to go for next: the lightest atom not found yet, or the irons once there is one or nothing is left to find
+    $('endN').hidden = !lost; $('endN').ariaLabel = goal ? `Next atom: ${N[goal][3]}` : `${n} of ${IRONS} irons`; $('endN').innerHTML = goal ? 'Next atom' + hole(big(goal)) : [...Array(IRONS).keys()].map(i => i < n ? mini('Fe56') : hole(mini('Fe56'))).join('');
+    $('endW').hidden = !win && (!lost || n !== IRONS - 1); $('endW').textContent = win ? 'The iron in your blood was made in exploding stars.' : 'So close!';
     const keep = win && !s.over; $('endA').innerHTML = keep ? 'Keep fusing' : $('undo').innerHTML; $('endA').ariaLabel = keep ? null : 'Undo'; $('endA').classList.toggle('ico', !keep); $('endA').hidden = !keep && !past.length;
   }
 }
@@ -960,7 +963,7 @@ function testPanel() {
   const DEMOS = { 'Atoms fly out':near(0), 'New stage':near(170), 'First beryllium':[300, [[0, 'He4'], [1, 'He4'], [15, 'He4'], [8, 'H1']]], 'It splits':SCENES['Beryllium splits'], 'First iron':SCENES['Iron 1'] };
   const but = (...ks) => [...Object.keys(ATOMS), ...FEATS.map(f => f[0])].filter(x => !ks.includes(x)), two = [[0, 'He4'], [1, 'He4'], [8, 'C12'], [9, 'He4'], [15, 'H1']], rows = [[2, 'H1'], [3, 'H1'], ...[0, 1, 4, 5, 8, 9, 12, 13].map(c => [c, 'H1'])];
   const WINS = { 'New atom':[300, two.slice(2), []], 'Two new atoms':[300, two, []], 'Nothing new':[300, two, but()], 'Last atom':[300, two.slice(2), but('O16', 'all')], 'First supernova':[...SCENES.Supernova, but('nova', 'clean')],
-    'Saved in time':[300, [[0, 'Be8'], [1, 'He4'], [15, 'H1']], but('close')], 'Fifth iron':[1300, at4('Fe52', ...fe(4)), but('five')], 'Last positron':[0, [[0, 'H1'], [1, 'H1']], but('hundred'), { met:MET - 1 }], '4 at once':[300, rows.slice(2), but('four')], '5 at once':[300, rows, but('high')], 'Last reaction':[1300, [[0, 'O16'], [1, 'O16'], [15, 'H1']], but('every'), {}, 'O16+O16'], 'First fizzle':[...SCENES.Fizzle, but('fizzle')] };
+    'Saved in time':[300, [[0, 'Be8'], [1, 'He4'], [15, 'H1']], but('close')], 'Fifth iron':[1300, at4('Fe52', ...fe(4)), but('five')], 'Last positron':[0, [[0, 'H1'], [1, 'H1']], but('hundred'), { met:MET - 1 }], '4 at once':[300, rows.slice(2), but('four')], '5 at once':[300, rows, but('high')], 'Last reaction':[1300, [[0, 'O16'], [1, 'O16'], [15, 'H1']], but('every'), {}, 'O16+O16'], 'Fizzle, atom missing':[...SCENES.Fizzle, but('Ti44', 'Cr48', 'Fe52', 'Fe56', 'nova', 'clean', 'five', 'all', 'every')], 'First fizzle':[...SCENES.Fizzle, but('fizzle')] };
   const d = document.createElement('dialog'), open = document.createElement('button'); d.id = 'test'; d.ariaLabel = 'Test';
   d.innerHTML = '<h2>Test</h2><p>Pick a moment, then swipe left.</p><div></div><p>Achievements</p><div></div><p>Tutorial</p><div><button>Opening</button></div>'; document.body.append(d);
   const [play, wins, tips] = d.querySelectorAll('div'); tips.firstChild.onclick = () => { d.close(); teach(); };
