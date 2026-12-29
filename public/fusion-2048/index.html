@@ -258,6 +258,7 @@ html.dark{--hot:#121a4a!important;--base:#05060f!important}#play>*,#thermo{trans
   <ul><li>Every reaction is real, but some are left out: <sup>2</sup>H + <sup>2</sup>H can also make <sup>3</sup>H, <sup>3</sup>He can fuse with <sup>4</sup>He, and carbon can help hydrogen fuse (the CNO cycle).</li>
   <li>Real beryllium-8 splits almost instantly, not in 3 moves.</li>
   <li>From carbon burning on, 1 in 10 new atoms is helium. A real core has used up its helium by then, and gets some back when heat breaks atoms apart.</li>
+  <li>Hydrogen heats your star a quarter less during helium and carbon burning. In a real core it has run out by then.</li>
   <li>The last step really makes nickel-56, which slowly turns into iron-56.</li>
   <li>A real star collapses once its iron core outweighs the Sun, not at 4 irons.</li>
   <li>Between carbon and oxygen, real stars also burn neon, for about a year.</li>
@@ -312,8 +313,8 @@ const degrees = s => { const h = heat(s.peak); return h === 4 ? IRON_DEG[Math.mi
 const needs = r => { const a = A(r[0]), b = A(r[1]), m = Math.max(a, b);
   return m < 4 ? 0 : Math.min(a, b) > 4 ? (m < 16 ? 2 : 3) : m < 16 ? 1 : m < 24 ? 2 : m < 28 ? 3 : 4; };
 const react = (a, b, h) => { const i = RX[a + '+' + b]; return i !== undefined && needs(R[i]) <= h ? i : undefined; };
-// Raise this when a change affects how games play out, so saved games and logged moves keep the rules they started with. 2: helium arrives from carbon burning on
-const RULES = 2;
+// Raise this when a change affects how games play out, so saved games and logged moves keep the rules they started with. 2: helium arrives from carbon burning on. 3: hydrogen heats the star less during helium and carbon burning
+const RULES = 3;
 const BE_LIFE = 3; // moves before beryllium-8 splits
 const points = r => A(r[2]); // a fusion scores the number on the tile it makes
 const LINES = { left:[], right:[], up:[], down:[] };
@@ -353,10 +354,12 @@ function turn(s, dir, rnd, id) {
   const put = (c, k, from) => { g[c] = { k, id:id() }; ev.born.push({ c, from }); };
   // Whatever a fusion or a split throws out lands as far away as it can, so it breaks up the board. Ties are random
   const far = from => { const e = empties(g), m = Math.max(...e.map(c => dist(c, from))), best = e.filter(c => dist(c, from) === m); return best.length ? best[Math.floor(rnd() * best.length)] : -1; };
+  // Old fuel heats less while helium and carbon burn, so passing those stages takes heavier fusions. Without it, swiping in circles won 1 game in 5
+  const h = heat(s.peak), warmth = r => s.rules >= 3 && (h === 1 || h === 2) && needs(r) === 0 ? .75 : 1;
   const by = [];
   for (const f of m.fused) {
     g[f.at] = { k:g[f.at].k, id:id(), ...(g[f.at].t ? { t:g[f.at].t, fresh:true } : {}) };
-    energy += R[f.r][3]; score += points(R[f.r]); maxA = Math.max(maxA, A(R[f.r][2]));
+    energy += R[f.r][3] * warmth(R[f.r]); score += points(R[f.r]); maxA = Math.max(maxA, A(R[f.r][2]));
     R[f.r][4].forEach(k => by.push([k, f.at]));
   }
   for (let c = 0; c < 16; c++) {

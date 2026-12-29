@@ -60,6 +60,8 @@ The game bends this: hydrogen keeps arriving at every stage, and every earlier f
 
 **In the game now:** from carbon burning on, 1 in 10 new atoms is ⁴He (8 in 10 ¹H, 1 in 10 ²H). It is a light version of this idea, because stopping hydrogen fully was unwinnable when bots tried it.
 
+Fusions of ¹H, ²H and ³He also give 75% heat during helium and carbon burning (`RULES` 3). Before that, swiping in circles without looking won 18% of bot games, and a first-time player won that way. Bots after the change: circles 3%, beginner 2%, medium 38%, careful 93%. At 50% heat in the helium stage alone the results were similar, and 80% at every later stage was harder on careful play (85%).
+
 **The rest of the idea, not built:** make older fuels run out as the star heats up. Two things to watch:
 
 - Most fusions after carbon need ⁴He, which mostly comes from hydrogen. A real core gets its late helium from atoms broken apart by heat, and the game gets a little from ¹²C and ¹⁶O fusions.
