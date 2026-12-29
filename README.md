@@ -39,6 +39,10 @@ Then open http://localhost:2048/fusion-2048/
 - **iPhone:** in Safari, tap Share, then Add to Home Screen. The game opens full screen, with its own save, so it starts from zero there.
 - **Link preview:** the picture is `share.jpg`. Its address is written in full in `index.html`, so change it there if the game ever moves.
 
+## Hosting
+
+Cloudflare Workers serves `public/`, set up in `wrangler.jsonc`, so the game sits at `/fusion-2048/`. `public/_redirects` sends the bare domain to the game. GitHub Pages also serves a copy from `main`.
+
 ## Test mode
 
 Add `?test` to the address to jump to one swipe before each big moment, such as a stage unlock or the supernova. It keeps a separate save, so your real game is safe.
