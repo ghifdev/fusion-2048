@@ -58,7 +58,9 @@ In a real star, a new stage starts because the core has run out of the fuel befo
 
 The game bends this: hydrogen keeps arriving at every stage, and every earlier fusion still works.
 
-**Difficulty idea, not built:** make older fuels run out as the star heats up. Two things to watch:
+**In the game now:** from carbon burning on, 1 in 10 new atoms is ⁴He (8 in 10 ¹H, 1 in 10 ²H). It is a light version of this idea, because stopping hydrogen fully was unwinnable when bots tried it.
+
+**The rest of the idea, not built:** make older fuels run out as the star heats up. Two things to watch:
 
 - Most fusions after carbon need ⁴He, which mostly comes from hydrogen. A real core gets its late helium from atoms broken apart by heat, and the game gets a little from ¹²C and ¹⁶O fusions.
 - Leftover ¹H, ²H and ³He could get stuck on the board if their fusions stop working. Changing what arrives is gentler than switching fusions off.

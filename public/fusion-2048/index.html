@@ -252,6 +252,7 @@ html.dark{--hot:#121a4a!important;--base:#05060f!important}#play>*,#thermo{trans
   <h3>Real or bent?</h3>
   <ul><li>Every reaction is real, but some are left out: <sup>2</sup>H + <sup>2</sup>H can also make <sup>3</sup>H, <sup>3</sup>He can fuse with <sup>4</sup>He, and carbon can help hydrogen fuse (the CNO cycle).</li>
   <li>Real beryllium-8 splits almost instantly, not in 3 moves.</li>
+  <li>From carbon burning on, 1 in 10 new atoms is helium. A real core has used up its helium by then, and gets some back when heat breaks atoms apart.</li>
   <li>The last step really makes nickel-56, which slowly turns into iron-56.</li>
   <li>A real star collapses once its iron core outweighs the Sun, not at 4 irons.</li>
   <li>Between carbon and oxygen, real stars also burn neon, for about a year.</li>
@@ -306,6 +307,8 @@ const degrees = s => { const h = heat(s.peak); return h === 4 ? IRON_DEG[Math.mi
 const needs = r => { const a = A(r[0]), b = A(r[1]), m = Math.max(a, b);
   return m < 4 ? 0 : Math.min(a, b) > 4 ? (m < 16 ? 2 : 3) : m < 16 ? 1 : m < 24 ? 2 : m < 28 ? 3 : 4; };
 const react = (a, b, h) => { const i = RX[a + '+' + b]; return i !== undefined && needs(R[i]) <= h ? i : undefined; };
+// Raise this when a change affects how games play out, so saved games and logged moves keep the rules they started with. 2: helium arrives from carbon burning on
+const RULES = 2;
 const BE_LIFE = 3; // moves before beryllium-8 splits
 const points = r => A(r[2]); // a fusion scores the number on the tile it makes
 const LINES = { left:[], right:[], up:[], down:[] };
@@ -360,8 +363,8 @@ function turn(s, dir, rnd, id) {
   }
   const pick = () => { const e = empties(g); return e.length ? e[Math.floor(rnd() * e.length)] : -1; };
   if (by.length) by.forEach(([k, from]) => { const c = far(from); if (c >= 0) put(c, k, from); });
-  const c = pick(); if (c >= 0) put(c, rnd() < 0.9 ? 'H1' : 'H2', -1); // fresh fuel
-  const peak = Math.max(s.peak, energy);
+  const peak = Math.max(s.peak, energy), c = pick(), mix = s.rules >= 2 && heat(peak) >= 2 ? ['H1', .8, 'H2', .9, 'He4'] : ['H1', .9, 'H2', 1, 'H2'];
+  if (c >= 0) { const x = rnd(); put(c, x < mix[1] ? mix[0] : x < mix[3] ? mix[2] : mix[4], -1); } // fresh fuel: from carbon burning on, 1 in 10 is helium
   return { s:{ ...s, g, energy, score, maxA, moves:s.moves + 1, peak, over:stuck(g, heat(peak)), won:s.won || irons(g) >= IRONS }, ev };
 }
 // Every game has a seed, and every turn rolls its own dice from it. So the seed plus the log of moves can replay a whole game,
@@ -397,7 +400,7 @@ let uid = 1; const id = () => uid++;
 // Test mode, opened with ?test, keeps its own save so it never touches a real game
 const TEST = new URLSearchParams(location.search).has('test'), KEY = TEST ? 'fusion2048.test' : 'fusion2048.v1';
 const start = () => { const seed = Math.floor(Math.random() * 2 ** 32), rnd = dice(seed, -1), g = Array(16).fill(null), a = Math.floor(rnd() * 16), b = (a + 1 + Math.floor(rnd() * 15)) % 16;
-  g[a] = { k:'H1', id:id() }; g[b] = { k:'H1', id:id() }; return { g, score:0, energy:0, peak:0, maxA:1, moves:0, over:false, won:false, seenWin:false, undone:false, game:Date.now().toString(36) + seed.toString(36), seed, log:'' }; };
+  g[a] = { k:'H1', id:id() }; g[b] = { k:'H1', id:id() }; return { g, score:0, energy:0, peak:0, maxA:1, moves:0, over:false, won:false, seenWin:false, undone:false, game:Date.now().toString(36) + seed.toString(36), rules:RULES, seed, log:'' }; };
 const logged = (x, c) => x.log === undefined ? {} : { log:x.log + c }; // games from before the log have none
 let s = start(), past = [], best = 0, hints = true, sound = true, inside = false, sel = -1, msg = '', got = [], scores = [], who = '', mine = '';
 const pack = () => ({ s, past, bestScore:best, hints, sound, inside, tut, got, scores, who, mine });
@@ -478,8 +481,8 @@ const TOP = 20, NAME = 16, LINK = 'https://ghifdev.github.io/fusion-2048/';
 const pts = n => n.toLocaleString('en'), esc = x => x.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), heaviest = () => Object.keys(N).find(k => A(k) === s.maxA) || 'H1';
 function record() {
   if (!s.moves || !s.score) return;
-  const old = scores.find(e => e.id === s.game), { score, moves, seed, log, taught } = s;
-  scores = scores.filter(e => e !== old).concat({ id:s.game, name:old ? old.name : who, score, moves, top:heaviest(), nova:s.won, seed, log, taught }).sort((a, b) => b.score - a.score || a.moves - b.moves).slice(0, TOP); mine = s.game;
+  const old = scores.find(e => e.id === s.game), { score, moves, rules, seed, log, taught } = s;
+  scores = scores.filter(e => e !== old).concat({ id:s.game, name:old ? old.name : who, score, moves, top:heaviest(), nova:s.won, rules, seed, log, taught }).sort((a, b) => b.score - a.score || a.moves - b.moves).slice(0, TOP); mine = s.game;
 }
 const update = () => { if (mine === s.game) record(); };
 const rank = () => scores.findIndex(e => e.id === s.game) + 1;
