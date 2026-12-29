@@ -60,8 +60,8 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 #cells{position:absolute;inset:6px;z-index:1;container-type:inline-size}
 .c{position:absolute;width:25%;height:25%;padding:4px;transition:transform .13s ease-out}
 .slot>div{height:100%;border-radius:14px;background:#ffffff0d}
-/* Slightly see-through, so the particles show as they drift behind */
-.t{height:100%;border-radius:14px;background:color-mix(in srgb,var(--c) 88%,transparent);color:#2a0710;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;box-shadow:inset 0 -4px 0 #2a071030,inset 0 2px 0 #ffffff80;transition:opacity .15s}
+/* Almost solid, so the colors match the blocks elsewhere */
+.t{height:100%;border-radius:14px;background:color-mix(in srgb,var(--c) 97%,transparent);color:#2a0710;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;box-shadow:inset 0 -4px 0 #2a071030,inset 0 2px 0 #ffffff80;transition:opacity .15s}
 .sym{display:flex;align-items:flex-start;gap:1px}
 .two .sym b{font-size:8.4cqw}.two .sym span{font-size:max(13px,4.6cqw)}
 .t svg{display:none}.inside .t svg{display:block;width:60%;height:60%;flex:none}.inside .sym b{font-size:max(14px,5.4cqw)!important}.inside .sym span{font-size:max(13px,3.6cqw)!important}
@@ -189,6 +189,42 @@ html.dark{--hot:#121a4a!important;--base:#05060f!important}#play>*,#thermo{trans
 .app #guide::before{content:"";position:absolute;inset:0 0 auto;height:var(--t);background:#2a0710}/* the clock is white, so it needs a dark strip */
 @media(min-width:560px) and (max-width:939px) and (min-height:250px) and (max-height:519px){.app #play{--b:min(100vh - 24px - var(--t) - var(--b0),100vw - 406px - var(--l) - var(--r))}.app h1{font-size:22px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* A lost star goes dark, and its thermometer goes cold */
+html.cold{--hot:#40343a!important;--base:#0c090b!important}.cold #board{box-shadow:0 0 0 4px #5a4c52}.cold #fill,.cold #thermo u{background:#7d6a70}
+/* A win stays bright */
+html.bright{--hot:#5c82ff!important;--base:#1c2f9c!important}.bright #end{background:radial-gradient(circle,#4468f2,#1b2a86f2 75%)}.bright #board{box-shadow:0 0 0 4px #fff,0 0 60px 14px #a9bfff}
+.bright #end button:not(.go){background:#0f1b5ec0}
+#nextF svg{width:22px;height:22px;color:var(--glow);display:block;margin:auto}#nextF.lit svg{color:#2a0710}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr}.stats>div{white-space:nowrap}
+.bond.near{border-radius:7px;box-shadow:0 0 12px #ffcf4a}
+#info .new1{flex:none;color:var(--glow)}
+/* Pictures in the menu instead of explanations */
+#set label .pic{flex:none;display:flex;align-items:center}#set label .pic .mini{flex:none;width:30px;height:30px;font-size:13px;border-radius:8px}#set label .pic i{width:14px;height:8px;background:#e0a100}#set label .pic svg{width:34px;height:34px}
+/* Full pages share the board's dark background */
+@media(max-width:939px){html:has(#guide.open){background:var(--base)}}
+#guide{background:#2a0814;color:var(--ink)}#guide header button{background:#1d0510b8}#count,.atom q,.lb i,.way .arr,.ach small{color:var(--glow)}
+#guide :focus-visible,#guide .grid :focus-visible{outline-color:var(--glow)}
+.ach,.lb,.atom dl div,.life div{border-color:#fff1dc26}.ach.no,.lb small,.atom dt,.life b span,.way.no>b{color:#fff1dcb0}
+#guide .ach.no .big{background:#fff1dc14;color:#fff1dc80}#guide .ach.no .big svg,#guide .ach.no .big svg.line{color:#fff1dc80}
+#guide .grid .no .big{background:color-mix(in oklab,var(--c) 12%,transparent);color:var(--c);box-shadow:inset 0 0 0 2px color-mix(in oklab,var(--c) 60%,transparent)}
+.lb.me{color:#2a0710}.lb.me i{color:#a8331b}.way.no>:not(b){opacity:.55}
+#info.new .ach small{color:#a8331b}
+/* One edge for everything: 12px from the screen. The board's glowing ring is 4px and counts as part of it */
+#play>#mid{padding:4px 0 4px 4px}#thermo{margin:0}
+#info{padding:0 14px}@media(max-width:380px){#info{padding:0 8px}}
+#set{width:min(380px,calc(100vw - 24px));max-width:none}
+@media(max-width:939px){#guide{padding-inline:12px}.app #guide{padding-left:calc(12px + var(--l));padding-right:calc(12px + var(--r))}}
+/* Tall phones: the thermometer lies under the board, so the board gets the full width */
+@media(max-width:600px) and (max-aspect-ratio:62/100) and (min-height:620px){
+#play>#mid{flex:0 1 calc(100vw + 28px);width:100%;padding:4px 0 0;flex-direction:column;align-items:center;gap:14px}
+#board{flex:1 1 0;height:auto;min-height:0}
+#thermo{align-self:stretch;width:auto;height:42px;margin:0}
+#thermo::before{inset:11px 26px 11px 21px;border-radius:0 10px 10px 0}
+#thermo::after{right:auto;top:auto;bottom:11px;height:8px;left:calc(42px + (100% - 68px)*.25 - 1px);width:calc((100% - 68px)*.5 + 2px);background:linear-gradient(90deg,var(--ink) 2px,transparent 2px calc(50% - 1px),var(--ink) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px) calc(100% - 2px),var(--ink) calc(100% - 2px))}
+#fill{left:34px;bottom:13px;height:16px;width:calc(8px + (100% - 68px)*var(--f,0));border-radius:0 8px 8px 0;transition:width .6s}
+#thermo span{inset:10px 0 auto auto;min-width:24px}
+#tip.side{right:16px}#tip.side::after{display:none}}
 </style></head><body>
 <div id="star" aria-hidden="true"><i style="--k:2.7;--m:16%"></i><i style="--k:2.25;--m:32%"></i><i style="--k:1.85;--m:50%"></i><i style="--k:1.5;--m:70%"></i></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -226,8 +262,8 @@ html.dark{--hot:#121a4a!important;--base:#05060f!important}#play>*,#thermo{trans
   <button class="to" data-to="atoms"><svg aria-hidden="true"><use href="#iGrid"/></svg><span>Gallery</span><i></i><svg class="chev" aria-hidden="true"><use href="#iChev"/></svg></button>
   <button class="to" data-to="sci"><svg aria-hidden="true"><use href="#iBook"/></svg><span>The Science</span><i></i><svg class="chev" aria-hidden="true"><use href="#iChev"/></svg></button>
   <label><span><b>Sound</b></span><input type="checkbox" role="switch" id="snd"></label>
-  <label><span><b>Hints</b>Glowing links between tiles that can fuse</span><input type="checkbox" role="switch" id="hint"></label>
-  <label><span><b>Protons and neutrons</b>Draw what is inside each tile</span><input type="checkbox" role="switch" id="inside"></label>
+  <label><span><b>Hints</b></span><span class="pic" id="picH"></span><input type="checkbox" role="switch" id="hint"></label>
+  <label><span><b>Protons and neutrons</b></span><span class="pic" id="picN"></span><input type="checkbox" role="switch" id="inside"></label>
   <label id="tutRow"><span><b>Tutorial</b>Starts a new game with tips</span><button id="replay">Replay</button></label>
 </dialog>
 <aside id="guide" aria-labelledby="guideT">
@@ -382,7 +418,7 @@ const dice = (seed, n) => { let a = seed ^ Math.imul(n + 1, 0x9E3779B9); return 
 // ---- engine end ----
 
 const $ = i => document.getElementById(i);
-const COL = { H1:'#ffe9c7', H2:'#ffd08a', He3:'#ffb13d', He4:'#ff8f2b', Be8:'#ff6f91', C12:'#b6ecd9', O16:'#7fdcd6', Ne20:'#62c9ea', Mg24:'#7db4f7', Si28:'#a3adfb', S32:'#c0a8fa', Ar36:'#dba6f3', Ca40:'#f3aedb', Ti44:'#eccbdf', Cr48:'#d5d9e6', Fe52:'#c8704a', Fe56:'#ffffff' };
+const COL = { H1:'#ffe2b5', H2:'#ffc766', He3:'#ffa726', He4:'#ff7f1f', Be8:'#ff6f91', C12:'#b9f0d2', O16:'#4fd6c2', Ne20:'#58c8f5', Mg24:'#6f9df7', Si28:'#a99bff', S32:'#e6ec4f', Ar36:'#cf83f2', Ca40:'#ffb3e0', Ti44:'#7fcf62', Cr48:'#a9b6c9', Fe52:'#c8704a', Fe56:'#ffffff' };
 const lab = k => `<sup>${A(k)}</sup>${N[k][0]}`;
 const mini = k => `<span class="mini" role="img" aria-label="${N[k][3]}" style="--c:${COL[k]}">${lab(k)}</span>`; // a small block for the message box
 const still = matchMedia('(prefers-reduced-motion:reduce)');
@@ -404,6 +440,7 @@ const nuc = k => art[k] ??= (() => {
   return `<svg viewBox="-50 -50 100 100" aria-hidden="true">${out.reverse().join('')}</svg>`;
 })();
 
+$('picH').innerHTML = `${mini('H1')}<i></i>${mini('H1')}`; $('picN').innerHTML = nuc('He4');
 let uid = 1; const id = () => uid++;
 // Test mode, opened with ?test, keeps its own save so it never touches a real game
 const TEST = new URLSearchParams(location.search).has('test'), KEY = TEST ? 'fusion2048.test' : 'fusion2048.v1';
@@ -720,7 +757,7 @@ const FUEL = ['H', 'He', 'C', 'O', 'Si', 'Fe'];
 let stageNow = -1, gaugeT = 0;
 // After silicon it fills a quarter with each iron
 function gauge(h, f) {
-  const set = (h, f) => { $('fill').style.setProperty('--f', f); $('nowF').textContent = FUEL[h]; $('nextF').textContent = FUEL[h + 1] || ''; $('nextF').classList.toggle('lit', f === 1); };
+  const set = (h, f) => { $('fill').style.setProperty('--f', f); $('nowF').textContent = FUEL[h]; $('nextF').innerHTML = h === 4 ? '<svg aria-hidden="true"><use href="#iNova"/></svg>' : FUEL[h + 1]; $('nextF').classList.toggle('lit', f === 1); };
   const up = stageNow >= 0 && h > stageNow && !still.matches;
   if (up) { set(stageNow, 1); clearTimeout(gaugeT); gaugeT = setTimeout(() => { gaugeT = 0; paint(); }, 900); } // reach the top first, then start over
   else if (!gaugeT || h < stageNow) { clearTimeout(gaugeT); gaugeT = 0; set(h, f); }
@@ -737,6 +774,8 @@ let boxNow = null;
 function paint() {
   const h = heat(s.peak), next = HEAT[h + 1];
   const f = climb(s); document.documentElement.style.setProperty('--hot', `color-mix(in oklab,${GLOW[Math.min(4, h + 1)]} ${Math.round(f * 30)}%,${GLOW[h]})`);
+  const lostNow = s.over && !s.won, wonNow = s.won && !s.seenWin && !boom; document.documentElement.classList.toggle('cold', lostNow); document.documentElement.classList.toggle('bright', wonNow);
+  $('undo').style.visibility = lostNow ? 'hidden' : '';
   tint(); tally();
   $('top').innerHTML = mini(Object.keys(N).find(k => A(k) === s.maxA) || 'H1');
   warm(s.won && !s.seenWin ? NOVA_DEG : degrees(s));
@@ -754,6 +793,7 @@ function paint() {
     if (n < 16 && (d === 4 || n % 4) && react(s.g[c].k, s.g[n].k, h) !== undefined) {
       // Only the gap between the two tiles, as a line behind them would show through
       const x = c % 4 * 25, y = (c >> 2) * 25, gap = `calc(${(n - c) / d * 25 - 25}% + 12px)`;
+      if (n - c === d) { b += d === 1 ? `<div class="bond near" style="left:calc(${x + 25}% - 7px);top:calc(${y + 12.5}% - 14px);width:14px;height:28px"></div>` : `<div class="bond near" style="left:calc(${x + 12.5}% - 14px);top:calc(${y + 25}% - 7px);width:28px;height:14px"></div>`; continue; }
       b += d === 1 ? `<div class="bond" style="left:calc(${x + 25}% - 6px);top:calc(${y + 12.5}% - 4px);width:${gap};height:8px"></div>` : `<div class="bond" style="left:calc(${x + 12.5}% - 4px);top:calc(${y + 25}% - 6px);height:${gap};width:8px"></div>`;
     }
   }
@@ -781,6 +821,7 @@ function about(k, h) {
   return `${mini(k)}<div class="opts${ok.length > 4 ? ' more' : ''}">${ok.map(r => `<div>+${mini(other(r))}${arrow}${makes(r)}</div>`).join('')}</div>`;
 }
 
+const unlocked = h => { const l = R.filter(r => needs(r) === h); return `<b class="new1">New</b><div class="opts${l.length > 4 ? ' more' : ''}">${l.map(r => `<div>${mini(r[0])}+${mini(r[1])}${arrow}${makes(r)}</div>`).join('')}</div>`; };
 function move(dir) {
   if (boom || !$('end').hidden || $('guide').classList.contains('open') || document.querySelector('dialog[open]')) return;
   const l = lesson() && LESSON[tut.step];
@@ -805,7 +846,7 @@ function move(dir) {
     if (R[f.r][5].includes('n')) leave(f.at, CN);
   }
   const f = r.ev.fused.at(-1), h1 = heat(s.peak);
-  if (h1 > h0) msg = `<b>${HEAT[h1][1]}!</b> ${HEAT[h1][2]} unlocked.`;
+  if (h1 > h0) msg = unlocked(h1);
   else if (split.length) msg = `${mini('Be8')}${arrow}${mini('He4')}+${mini('He4')}<b>Too slow!</b>`;
   else if (f) { const x = R[f.r]; msg = `${mini(x[0])}+${mini(x[1])}${arrow}${makes(x)}${x[2] === 'Fe56' && !past.at(-1).won ? `<b>${irons(s.g)}/${IRONS}</b>` : ''}`; }
   movedAt = Date.now(); const won = s.won && !past.at(-1).won, over = s.over; if (won && !still.matches) boom = { t:[], a:[], notes:[] }; const first = earn(r.ev.fused, won); if (won || over) record(); else update(); if (won) nova(); else if (h1 > h0) flare(h1);
@@ -943,10 +984,12 @@ function tick(dt) {
   for (const o of ghosts) o.d += 55 * dt; ghosts = ghosts.filter(o => o.d < W + H);
   for (let n = parts.filter(p => p.q < 0).length; n < many; n++) electron(true);
 }
+let vis = .4;
 function draw() {
+  vis += ((parts.some(p => p.q > 0) ? 1 : .4) - vis) * .06;
   g2.clearRect(0, 0, W, H);
   for (const o of ghosts) { const x = o.x + o.c * o.d, y = o.y + o.n * o.d; g2.fillStyle = o.col; g2.globalAlpha = .22; g2.beginPath(); g2.arc(x, y, 9, 0, 7); g2.fill(); g2.globalAlpha = 1; g2.beginPath(); g2.arc(x, y, 5, 0, 7); g2.fill(); }
-  for (const p of parts) { g2.fillStyle = p.q > 0 ? CP : CE; g2.globalAlpha = .22; g2.beginPath(); g2.arc(p.x, p.y, 9, 0, 7); g2.fill(); g2.globalAlpha = 1; g2.beginPath(); g2.arc(p.x, p.y, 5, 0, 7); g2.fill();
+  for (const p of parts) { const v = p.q > 0 ? 1 : vis; g2.fillStyle = p.q > 0 ? CP : CE; g2.globalAlpha = .22 * v; g2.beginPath(); g2.arc(p.x, p.y, 9, 0, 7); g2.fill(); g2.globalAlpha = v; g2.beginPath(); g2.arc(p.x, p.y, 5, 0, 7); g2.fill();
     g2.fillStyle = '#1d0510'; g2.fillRect(p.x - 2.5, p.y - .75, 5, 1.5); if (p.q > 0) g2.fillRect(p.x - .75, p.y - 2.5, 1.5, 5); }
   for (const o of pops) {
     g2.globalAlpha = Math.min(1, 2 - 2 * o.t); g2.fillStyle = '#fff6cf'; g2.font = '800 16px Rubik,system-ui,sans-serif'; g2.textAlign = 'center'; g2.fillText('+' + GAMMA, o.x, o.y - 12 - 22 * o.t); if (o.t > .55) continue;

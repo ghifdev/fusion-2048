@@ -7,7 +7,7 @@ Slide the nuclei around a 4 by 4 board. Two tiles fuse only if the reaction is r
 ## How to play
 
 - **Score:** each fusion scores the number on the tile it makes, so helium-4 is 4 points and iron-56 is 56. A positron meeting an electron adds 2.
-- **Heat:** the thermometer beside the board fills up as your star heats. At the top the next fuel unlocks, and it starts again from the bottom. Fusing hydrogen heats it a quarter less during helium and carbon burning.
+- **Heat:** the thermometer by the board fills up as your star heats. When it is full the next fuel unlocks, and it starts again. The last goal is the supernova. Fusing hydrogen heats it a quarter less during helium and carbon burning.
 - **Move:** swipe, or use the arrow keys or WASD.
 - **Inspect:** tap a tile to see what it fuses with.
 - **New atoms:** every move adds one, mostly hydrogen. From carbon burning on, 1 in 10 is helium-4.
