@@ -119,7 +119,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 .big b{font-weight:800;font-size:27px;line-height:1;letter-spacing:-.02em}.big span{font-weight:700;font-size:15px;line-height:1;align-self:flex-start;margin-top:17px}.big svg{width:52px;height:52px;color:#fff}
 .ach.no{color:#2a0710a8}.no .big{background:#2a07111a;box-shadow:none;color:#2a071090}.big svg.line{width:40px;height:40px;color:#2a0710}.no .big svg,.no .big svg.line{color:#2a071060}
 #info.new{background:var(--ink);color:#2a0710;box-shadow:0 0 0 3px var(--glow),0 0 24px #ffcf4a90}#info.new>div.ach{display:flex;border:0;padding:0;gap:14px;animation:tip .25s ease-out}#info.new .big b,#info.new .ach b{font-weight:800}
-#info.new{cursor:pointer}.chev{flex:none;width:20px;height:20px;margin-left:auto;opacity:.6}
+#info.new{cursor:pointer}.ach small{display:block;font-size:13px;font-weight:700;line-height:1.2;color:#a8331b}.chev{flex:none;width:20px;height:20px;margin-left:auto;opacity:.6}
 #setBtn.new{background:var(--glow);color:#2a0710;border-color:var(--glow)}
 .big sup{font-size:.6em;line-height:0;vertical-align:.55em}
 /* Gallery: laid out like the board. Tapping an atom opens its page */
@@ -418,7 +418,7 @@ const FEATS = [
 const tile = (c, inner) => `<span class="big" aria-hidden="true" style="--c:${c}">${inner}</span>`, chev = '<svg class="chev" aria-hidden="true"><use href="#iChev"/></svg>';
 const big = k => tile(COL[k], `<span>${A(k)}</span><b>${N[k][0]}</b>`);
 const card = (k, cls = '', end = '') => { const f = FEATS.find(f => f[0] === k), [pic, title, text] = f ? [tile(f[3], f[4][0] === 'i' ? `<svg${k === 'nova' ? '' : ' class="line"'}><use href="#${f[4]}"/></svg>` : `<b>${f[4]}</b>`), f[1], f[2]] : [big(k), N[k][3], `“${ATOMS[k][0]}”`];
-  return `<div class="ach${cls}">${pic}<div><b>${title}</b>${text}</div>${end}</div>`; };
+  return `<div class="ach${cls}">${pic}<div>${f ? '' : '<small>New atom</small>'}<b>${title}</b>${text}</div>${end}</div>`; };
 // New ones wait in line in the message box, and each shows for 3 seconds
 let cards = [], cardT = 0;
 const nextCard = () => { clearTimeout(cardT); cardT = 0; if (cards.length) cardT = setTimeout(() => { cards.shift(); nextCard(); paint(); }, 3000); };
