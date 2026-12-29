@@ -3,6 +3,7 @@
 <title>Fusion 2048</title>
 <meta name="claude:search" content="A 2048-style sliding puzzle about nuclear fusion in a star. The player swipes atomic nuclei around a four by four board, fusing hydrogen into helium, carbon and finally iron using only real reactions, with a guide to every valid merge. Dark red star background with colourful tiles showing each element's symbol and number, sound effects, plus drifting electrons, positrons and neutrinos.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#3f0e18">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#fff1dc;--dim:#fde0c9;--deep:#1d0510;--base:#2a0814;--glow:#ffcf4a;--hot:#b92d1e}
@@ -50,19 +51,27 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 @keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.14);filter:none}}
 @keyframes in{0%{transform:scale(0);opacity:0}}
 .be .t{animation:shake .5s infinite alternate}.be.pop .t{animation:pop .24s .1s backwards,shake .5s .4s infinite alternate}
+/* Thrown out of a fusion or a split: seen all the way from where it came from */
+.out{z-index:2;transition:transform .45s .12s cubic-bezier(.2,.8,.3,1)}.out .t{animation:out .45s .12s backwards}
+@keyframes out{0%{transform:scale(.3);opacity:0}25%{opacity:1}70%{transform:scale(1.08)}}
+.gone{z-index:3}.gone .t{animation:gone .6s .1s both}.gone em{display:none}
+@keyframes gone{30%{transform:scale(1.15,.95);opacity:.9}100%{transform:scale(1.7,.9);opacity:0;filter:blur(9px)}}
 @keyframes shake{0%,100%{rotate:-1.5deg}50%{rotate:1.5deg}}
 .bond{position:absolute;background:var(--glow);border-radius:9px;opacity:.95}
+.late .bond{animation:fade .2s .5s backwards}
 .pick .t{box-shadow:0 0 0 4px var(--ink)}.mate .t{box-shadow:0 0 0 4px var(--glow)}.off .t{opacity:.35}
 #info{background:#1d0510b8;border-radius:14px;padding:0 13px;flex:1;font-size:15px;display:flex;flex-direction:column;justify-content:center}
 #info b{font-weight:700}#info>div{display:flex;align-items:center;gap:6px}#info>div:not(:has(.mini)){display:block}
 .mini{flex:0 1 40px;height:40px;border-radius:9px;background:var(--c);color:#2a0710;box-shadow:inset 0 -3px 0 #2a071030;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;line-height:1}
 .mini sup,.chip sup{font-size:.72em;line-height:1;align-self:flex-start;vertical-align:baseline;position:relative;top:-.35em}.mini sup{align-self:center}
 .pt{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);color:#2a0710;box-shadow:inset 0 0 0 1.5px #2a071050;font-weight:800;font-size:15px;line-height:1}.pt sup{font-size:.75em!important;line-height:1!important;position:relative;top:-.3em;vertical-align:baseline}
+.arr{flex:none;width:30px;height:20px;margin-inline:6px;color:var(--glow)}.opts .arr{width:24px;height:16px}.rx .arr{color:#a8331b;margin:0}
 .opts .pt{width:22px;height:22px;font-size:12px}#guide .pt{width:20px;height:20px;font-size:12px;vertical-align:-4px}.rx .e:has(.pt){display:flex;align-items:center;justify-content:flex-end;gap:1px}
 .opts.more{max-height:114px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;padding-block:3px 24px;mask-image:linear-gradient(#000 74%,transparent)}
 .opts{flex:1;display:grid;gap:3px;margin-left:4px;padding-left:10px;border-left:2px solid #fff1dc40}
 .opts>div{display:flex;align-items:center;gap:4px}.opts .mini{flex:0 1 auto;width:34px;height:25px;border-radius:7px;font-size:13px}
 #top .mini{width:36px;height:23px;border-radius:7px;font-size:14px}
+@media(max-width:380px){#info{padding:0 8px}#info>div{gap:3px}#info .mini{font-size:14px}#info .arr{width:22px;margin-inline:1px}#info .opts .mini{font-size:12px}}
 @media(max-width:350px){.opts{padding-left:6px;margin-left:0}.opts>div{gap:2px}.opts .mini{font-size:11px}.chip svg{display:none}}
 #fresh{width:98px;padding:0}#dock{display:flex;gap:10px;height:114px}.foot{display:flex;flex-direction:column;gap:10px}.foot .ico{width:52px;height:52px}.foot svg{width:26px;height:26px}
 #end{position:absolute;inset:0;border-radius:22px;background:#1d0510e6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;z-index:6;animation:fade .5s .25s backwards;cursor:default}
@@ -75,7 +84,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 #guide header button{background:#2a0710}
 #guide h3{margin:24px 0 2px;font-size:19px;line-height:1.2}#guide p{margin:4px 0 8px;max-width:64ch}
 #guide .lock{color:#8a2413;font-weight:500}#guide .open2{color:#7a4a00;font-weight:500}
-.rx{display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr) 18px minmax(0,1fr) 58px;align-items:center;gap:4px;border-top:1px solid #2a071026;padding:8px 6px;text-align:center}
+.rx .arr{justify-self:center}.rx{display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr) 38px minmax(0,1fr) 58px;align-items:center;gap:4px;border-top:1px solid #2a071026;padding:8px 6px;text-align:center}
 .rx.now{background:#ffd873;border-radius:10px}
 #set{border:0;border-radius:20px;background:var(--ink);color:#2a0710;width:min(380px,calc(100vw - 32px));padding:20px}
 #set::backdrop{background:#1d0510b0}#set h2{margin:0 0 6px;font-size:26px;line-height:1.1}
@@ -95,7 +104,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 #stage{position:absolute;inset:0;z-index:9;pointer-events:none;display:grid;place-items:center;opacity:0;font-weight:800;font-size:clamp(40px,14vw,76px);letter-spacing:-.02em;color:#fff;text-shadow:0 3px 0 #2a0710,0 0 26px #2a0710,0 0 10px #2a0710;animation:stage 1.6s ease-out}
 @keyframes stage{0%{opacity:0;transform:scale(.3)}16%{opacity:1;transform:scale(1.15)}26%,70%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.1)}}
 /* Phone browsers paint the page background behind their toolbars, so it matches the outer ring and the rings fade into it */
-@media(max-width:939px){:root{--edge:color-mix(in oklab,var(--hot) 16%,var(--base))}body,#star{background:var(--edge);transition:background-color 1s}#star::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--edge),transparent 90px calc(100% - 110px),var(--edge))}}
+@media(max-width:939px){:root{--edge:color-mix(in oklab,var(--hot) 16%,var(--base))}html,body,#star{background:var(--edge)}#star{transition:background-color 1s}#star::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--edge),transparent 90px calc(100% - 110px),var(--edge))}}
 /* Phones: the page stays put and only the guide scrolls. Very short screens still scroll so nothing is out of reach */
 @media(max-width:939px) and (min-height:520px){html,body{overflow:hidden;overscroll-behavior:none}body{position:fixed;inset:0}#play{padding-block:8px}#play>#mid{min-height:180px}}
 /* Phones held sideways: board on the left, everything else on the right */
@@ -111,6 +120,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 <symbol id="iUndo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="iBook" viewBox="0 0 24 24"><path d="M12 7v13M12 7a4 4 0 0 0-4-3H2v13h7a3 3 0 0 1 3 3 3 3 0 0 1 3-3h7V4h-6a4 4 0 0 0-4 3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="iGear" viewBox="0 0 24 24"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1M5 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0M9.8 12a2.2 2.2 0 1 0 4.4 0 2.2 2.2 0 1 0-4.4 0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="iArr" viewBox="0 0 30 20"><path d="M3 10h22M17 3l8 7-8 7" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <radialGradient id="gp" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff9a85"/><stop offset=".45" stop-color="#e5322d"/><stop offset="1" stop-color="#8f1420"/></radialGradient>
 <radialGradient id="gn" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#b9cdec"/><stop offset=".45" stop-color="#4a6a9e"/><stop offset="1" stop-color="#22365c"/></radialGradient></defs></svg>
 <div id="app">
@@ -140,7 +150,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
   <li><span class="pt" style="--c:#e6def2">ν</span> <b>Neutrinos</b> come with them, meet nothing and leave the star.</li>
   <li><span class="pt" style="--c:#8fb4ee">n</span> <b>Neutrons</b> escape when two <sup>2</sup>H fuse.</li></ul>
   <h3>Real or bent?</h3>
-  <ul><li>Every reaction is real. A few rarer ones are left out.</li>
+  <ul><li>Every reaction is real, but some are left out: <sup>2</sup>H + <sup>2</sup>H can also make <sup>3</sup>H, <sup>3</sup>He can fuse with <sup>4</sup>He, and carbon can help hydrogen fuse (the CNO cycle).</li>
   <li>Real beryllium-8 splits almost instantly, not in 3 moves.</li>
   <li>The last step really makes nickel-56, which slowly turns into iron-56.</li>
   <li>Temperatures are approximate.</li></ul>
@@ -237,7 +247,7 @@ function turn(s, dir, rnd, id) {
     const t = g[c]; if (!t || t.k !== 'Be8') continue;
     if (t.fresh) { g[c] = { k:t.k, id:t.id, t:t.t }; continue; }
     const left = Math.max(0, t.t - 1), e = empties(g).sort((a, b) => dist(a, c) - dist(b, c));
-    if (left === 0 && e.length) { g[c] = { k:'He4', id:id() }; put(e[0], 'He4', c); energy += 0.09; ev.split.push(c); }
+    if (left === 0 && e.length) { g[c] = { k:'He4', id:id() }; put(e[0], 'He4', c); energy += 0.09; ev.split.push({ c, id:t.id }); }
     else g[c] = { ...t, t:left };
   }
   const pick = () => { const e = empties(g); return e.length ? e[Math.floor(rnd() * e.length)] : -1; };
@@ -258,6 +268,7 @@ const art = {};
 // Escaping particles are round, so they never look like tiles
 const PT = { e:['e<sup>+</sup>','Positron','#ff5fc0'], v:['ν','Neutrino','#e6def2'], n:['n','Neutron','#8fb4ee'] };
 const pt = x => `<span class="pt" role="img" aria-label="${PT[x][1]}" style="--c:${PT[x][2]}">${PT[x][0]}</span>`;
+const arrow = '<svg class="arr" role="img" aria-label="makes"><use href="#iArr"/></svg>';
 const makes = r => [...[r[2], ...r[4]].map(mini), ...r[5].map(pt)].join('+');
 const nuc = k => art[k] ??= (() => {
   const n = A(k), r = Math.min(19, 47 / (.88 * Math.sqrt(n) + 1)), out = [];
@@ -364,10 +375,16 @@ function warm(to) { // count up to the new temperature
 
 ['He', 'C', 'O', 'Si'].forEach((x, i) => { const e = document.createElement('span'); e.textContent = x; e.style.setProperty('--at', (i + 1) / 5); $('thermo').append(e); });
 const tally = () => { $('score').textContent = s.score.toLocaleString('en'); $('best').textContent = best.toLocaleString('en'); if (s.over && !(s.won && !s.seenWin)) $('endP').textContent = `${s.score.toLocaleString('en')} points in ${s.moves} moves.`; };
+// Phone browsers color their toolbars from theme-color or the page background, and only read plain colors reliably
+const dab = Object.assign(document.createElement('canvas'), { width:1, height:1 }).getContext('2d', { willReadFrequently:true });
+function tint() {
+  dab.fillStyle = getComputedStyle(document.body).backgroundColor; dab.fillRect(0, 0, 1, 1);
+  document.querySelector('meta[name=theme-color]').content = '#' + [...dab.getImageData(0, 0, 1, 1).data].slice(0, 3).map(x => x.toString(16).padStart(2, '0')).join('');
+}
 function paint() {
   const h = heat(s.peak), next = HEAT[h + 1];
   const f = climb(s.peak); document.documentElement.style.setProperty('--hot', `color-mix(in oklab,${GLOW[Math.min(4, h + 1)]} ${Math.round(f * 30)}%,${GLOW[h]})`);
-  tally();
+  tint(); tally();
   $('top').innerHTML = mini(Object.keys(N).find(k => A(k) === s.maxA) || 'H1');
   warm(degrees(s.peak));
   const th = $('thermo'); $('fill').style.setProperty('--f', (h + f) / 5); th.ariaValueNow = (h + f).toFixed(1);
@@ -404,7 +421,7 @@ function about(k, h) {
   const other = r => r[0] === k ? r[1] : r[0], here = r => s.g.some((t, c) => t && c !== sel && t.k === other(r));
   const all = R.filter(r => r[0] === k || r[1] === k), ok = all.filter(r => needs(r) <= h).sort((a, b) => here(b) - here(a));
   if (!ok.length) return mini(k) + (all.length ? 'needs more heat' : 'fuses with nothing');
-  return `${mini(k)}<div class="opts${ok.length > 4 ? ' more' : ''}">${ok.map(r => `<div>+${mini(other(r))}→${makes(r)}</div>`).join('')}</div>`;
+  return `${mini(k)}<div class="opts${ok.length > 4 ? ' more' : ''}">${ok.map(r => `<div>+${mini(other(r))}${arrow}${makes(r)}</div>`).join('')}</div>`;
 }
 // Tiles a reaction throws back onto the board, such as "+ 2×¹H"
 const back = r => r[4].length ? `+ ${r[4].length > 1 ? r[4].length + '×' : ''}${lab(r[4][0])}` : '';
@@ -415,7 +432,7 @@ function table(h) {
   const on = r => needs(r) <= h && (r[0] === r[1] ? have[r[0]] > 1 : have[r[0]] && have[r[1]]);
   const key = h + R.map(r => on(r) ? 1 : 0).join(''); if (key === tableKey) return; tableKey = key;
   $('table').innerHTML = HEAT.map((x, l) => `<h3>${x[2]}</h3><p class="${l > h ? 'lock' : 'open2'}">${x[1]}${l > h ? ', locked' : ''}</p>` +
-    R.map(r => needs(r) !== l ? '' : `<div class="rx${on(r) ? ' now' : ''}">${chip(r[0])}<span>+</span>${chip(r[1])}<span>→</span>${chip(r[2])}<span class="e">${extra(r)}</span></div>`).join('')).join('');
+    R.map(r => needs(r) !== l ? '' : `<div class="rx${on(r) ? ' now' : ''}">${chip(r[0])}<span>+</span>${chip(r[1])}${arrow}${chip(r[2])}<span class="e">${extra(r)}</span></div>`).join('')).join('');
 }
 
 function move(dir) {
@@ -424,27 +441,32 @@ function move(dir) {
   const h0 = heat(s.peak), r = turn(s, dir, Math.random, id); if (!r) return;
   past = [s]; // only the last move can be undone
   s = r.s; best = Math.max(best, s.score); sel = -1;
-  const born = new Map(r.ev.born.map(b => [b.c, b.from])), split = new Set(r.ev.split);
+  const born = new Map(r.ev.born.map(b => [b.c, b.from])), split = r.ev.split;
   const drop = (t, c) => { const e = els.get(t.id); if (!e) return; els.delete(t.id); at(e, c); setTimeout(() => e.remove(), 130); };
   for (const f of r.ev.fused) { drop(f.a, f.at); drop(f.b, f.at); }
+  if (!still.matches) for (const { c, id } of split) { const e = els.get(id); if (!e) continue; els.delete(id); at(e, c); e.className = 'c tile gone'; setTimeout(() => e.remove(), 700); }
   const kept = new Set(s.g.filter(Boolean).map(t => t.id));
   for (const [i, e] of els) if (!kept.has(i)) { els.delete(i); e.remove(); }
   s.g.forEach((t, c) => { if (!t) return; const e = els.get(t.id);
-    if (e) { at(e, c); e.classList.remove('pop', 'in'); }
-    else if (born.has(c)) add(t, c, born.get(c) < 0 ? 'in' : 'pop', born.get(c) < 0 ? c : born.get(c));
+    if (e) { at(e, c); e.classList.remove('pop', 'in', 'out'); }
+    else if (born.has(c)) add(t, c, born.get(c) < 0 ? 'in' : 'out', born.get(c) < 0 ? c : born.get(c));
     else add(t, c, 'pop'); });
   for (const f of r.ev.fused) {
     if (f.r === 0) positron(f.at);
+    if (R[f.r][5].includes('n')) leave(f.at, CN);
   }
   const f = r.ev.fused.at(-1), h1 = heat(s.peak);
   if (h1 > h0) msg = `<b>${HEAT[h1][1]}!</b> ${HEAT[h1][2]} unlocked.`;
-  else if (split.size) msg = `${mini('Be8')}→${mini('He4')}+${mini('He4')}<b>Too slow!</b>`;
-  else if (f) { const x = R[f.r]; msg = `${mini(x[0])}+${mini(x[1])}→${makes(x)}`; }
+  else if (split.length) msg = `${mini('Be8')}${arrow}${mini('He4')}+${mini('He4')}<b>Too slow!</b>`;
+  else if (f) { const x = R[f.r]; msg = `${mini(x[0])}+${mini(x[1])}${arrow}${makes(x)}`; }
   const won = s.won && !past.at(-1).won, over = s.over; if (won) nova(); else if (h1 > h0) flare(h1);
   say(() => { sfx.slide(); r.ev.fused.forEach((x, i) => sfx.fuse(R[x.r][2], i));
-    if (won) sfx.win(); else if (over) sfx.lose(); else if (h1 > h0) sfx.heat(); else if (split.size) sfx.split(); });
+    if (won) sfx.win(); else if (over) sfx.lose(); else if (h1 > h0) sfx.heat(); else if (split.length) sfx.split(); });
+  // Links wait until thrown-out tiles have landed
+  if (r.ev.born.some(b => b.from >= 0)) { bonds.className = 'late'; clearTimeout(lateT); lateT = setTimeout(() => { bonds.className = ''; }, 750); }
   paint(); save();
 }
+let lateT = 0;
 function flare(h) {
   $('flash')?.remove(); $('stage')?.remove();
   const b = board.getBoundingClientRect(), f = document.createElement('div'), n = document.createElement('div');
@@ -490,14 +512,17 @@ board.addEventListener('pointercancel', () => { down = null; });
 
 // Drifting electrons and positrons: decoration only, never touches the game
 const cv = $('fx'), g2 = cv.getContext('2d'); let W = 0, H = 0, parts = [], pops = [], ghosts = [], raf = 0, lastT = 0;
-const CE = '#6fe3ff', CP = '#ff5fc0', CV = '#e6def2', many = 13;
+const CE = '#6fe3ff', CP = '#ff5fc0', CV = PT.v[2], CN = PT.n[2], many = 13;
 const drift = (x, y, q, v) => { const a = Math.random() * 6.283; return { x, y, q, vx:Math.cos(a) * v, vy:Math.sin(a) * v, age:0 }; };
 function size() { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g2.setTransform(d, 0, 0, d, 0, 0);
   const b = board.getBoundingClientRect(), st = $('star').style; st.setProperty('--x', b.left + b.width / 2 + 'px'); st.setProperty('--y', b.top + b.height / 2 + 'px'); st.setProperty('--s', b.width + 'px'); if (still.matches) draw(); }
 function electron(edge) { const p = drift(Math.random() * W, Math.random() * H, -1, 16 + Math.random() * 14); if (edge) { if (Math.random() < .5) p.x = Math.random() < .5 ? -8 : W + 8; else p.y = Math.random() < .5 ? -8 : H + 8; } parts.push(p); }
 // Each positron remembers its move, so undoing that move takes it back too
 function positron(c) { if (still.matches) return bonus(s.moves); const b = cells.getBoundingClientRect(), x = b.left + (c % 4 + .5) * b.width / 4, y = b.top + ((c >> 2) + .5) * b.height / 4; parts.push({ ...drift(x, y, 1, 70), m:s.moves });
-  const a = Math.random() * 6.283; ghosts.push({ x, y, c:Math.cos(a), n:Math.sin(a), d:0, m:s.moves }); } // the neutrino meets nothing and leaves in a straight line
+  leave(c, CV); }
+// Neutrinos and neutrons have no charge, so they leave in a straight line
+function leave(c, col) { if (still.matches) return; const b = cells.getBoundingClientRect(), a = Math.random() * 6.283;
+  ghosts.push({ x:b.left + (c % 4 + .5) * b.width / 4, y:b.top + ((c >> 2) + .5) * b.height / 4, c:Math.cos(a), n:Math.sin(a), d:0, m:s.moves, col }); }
 // A positron and an electron turn into two gamma rays, one point each
 const GAMMA = 2;
 function bonus(m) { s = { ...s, score:s.score + GAMMA }; past = past.map(x => m <= x.moves ? { ...x, score:x.score + GAMMA } : x); best = Math.max(best, s.score); tally(); save(); }
@@ -519,7 +544,7 @@ function tick(dt) {
 }
 function draw() {
   g2.clearRect(0, 0, W, H);
-  for (const o of ghosts) { const x = o.x + o.c * o.d, y = o.y + o.n * o.d; g2.fillStyle = CV; g2.globalAlpha = .22; g2.beginPath(); g2.arc(x, y, 9, 0, 7); g2.fill(); g2.globalAlpha = 1; g2.beginPath(); g2.arc(x, y, 5, 0, 7); g2.fill(); }
+  for (const o of ghosts) { const x = o.x + o.c * o.d, y = o.y + o.n * o.d; g2.fillStyle = o.col; g2.globalAlpha = .22; g2.beginPath(); g2.arc(x, y, 9, 0, 7); g2.fill(); g2.globalAlpha = 1; g2.beginPath(); g2.arc(x, y, 5, 0, 7); g2.fill(); }
   for (const p of parts) { g2.fillStyle = p.q > 0 ? CP : CE; g2.globalAlpha = .22; g2.beginPath(); g2.arc(p.x, p.y, 9, 0, 7); g2.fill(); g2.globalAlpha = 1; g2.beginPath(); g2.arc(p.x, p.y, 5, 0, 7); g2.fill();
     g2.fillStyle = '#1d0510'; g2.fillRect(p.x - 2.5, p.y - .75, 5, 1.5); if (p.q > 0) g2.fillRect(p.x - .75, p.y - 2.5, 1.5, 5); }
   for (const o of pops) { if (o.t < 0) continue;
