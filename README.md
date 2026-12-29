@@ -2,7 +2,7 @@
 
 A 2048-style puzzle where you fuse hydrogen into iron using real nuclear reactions.
 
-Slide the nuclei around a 4 by 4 board. Two tiles fuse only if the reaction is real, and each one releases its measured energy in MeV. As your star releases energy it heats up and unlocks heavier fusion: hydrogen, helium, carbon, oxygen and silicon burning. Reach iron-56 to win.
+Slide the nuclei around a 4 by 4 board. Two tiles fuse only if the reaction is real, and each one releases its measured energy in MeV. As your star releases energy it heats up and unlocks heavier fusion: hydrogen, helium, carbon, oxygen and silicon burning. Iron fuses with nothing and piles up in the core: make 4 and your star goes supernova.
 
 ## How to play
 

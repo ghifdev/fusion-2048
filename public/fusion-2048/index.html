@@ -155,6 +155,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
   <ul><li>Every reaction is real, but some are left out: <sup>2</sup>H + <sup>2</sup>H can also make <sup>3</sup>H, <sup>3</sup>He can fuse with <sup>4</sup>He, and carbon can help hydrogen fuse (the CNO cycle).</li>
   <li>Real beryllium-8 splits almost instantly, not in 3 moves.</li>
   <li>The last step really makes nickel-56, which slowly turns into iron-56.</li>
+  <li>A real star collapses once its iron core outweighs the Sun, not at 4 irons.</li>
   <li>Temperatures are approximate.</li></ul>
   <p>Piano: Salamander Grand Piano by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/" style="color:inherit">CC BY 3.0</a>, shortened.</p>
 </aside></div>
@@ -196,10 +197,13 @@ const HEAT = [
 ];
 // Heat never drops: making beryllium-8 costs a little energy, which must not re-lock a stage
 const heat = energy => HEAT.reduce((h, x, i) => energy >= x[0] ? i : h, 0);
-// Temperature in millions of degrees, climbing smoothly between the unlock points
-const DEG = [15, 100, 800, 2000, 3000, 3500], DEG_AT = [...HEAT.map(x => x[0]), 2200];
-const climb = energy => { const h = heat(energy); return Math.min(1, Math.max(0, (energy - DEG_AT[h]) / (DEG_AT[h + 1] - DEG_AT[h]))); };
-const degrees = energy => { const h = heat(energy); return DEG[h] * (DEG[h + 1] / DEG[h]) ** climb(energy); };
+// Iron fuses with nothing, so it piles up in the core. The fourth one makes the core collapse: supernova
+const IRONS = 4, irons = g => g.filter(t => t && t.k === 'Fe56').length;
+// Temperature in millions of degrees. It climbs smoothly between the unlocks, then jumps with each iron
+const DEG = [15, 100, 800, 2000, 3000], IRON_DEG = [3000, 4000, 5500, 7500, 10000], NOVA_DEG = 100000;
+// How far the current stage has come, 0 to 1
+const climb = s => { const h = heat(s.peak); return h === 4 ? Math.min(1, irons(s.g) / IRONS) : Math.min(1, Math.max(0, (s.peak - HEAT[h][0]) / (HEAT[h + 1][0] - HEAT[h][0]))); };
+const degrees = s => { const h = heat(s.peak); return h === 4 ? IRON_DEG[Math.min(IRONS, irons(s.g))] : DEG[h] * (DEG[h + 1] / DEG[h]) ** climb(s); };
 const needs = r => { const a = A(r[0]), b = A(r[1]), m = Math.max(a, b);
   return m < 4 ? 0 : Math.min(a, b) > 4 ? (m < 16 ? 2 : 3) : m < 16 ? 1 : m < 24 ? 2 : m < 28 ? 3 : 4; };
 const react = (a, b, h) => { const i = RX[a + '+' + b]; return i !== undefined && needs(R[i]) <= h ? i : undefined; };
@@ -257,7 +261,7 @@ function turn(s, dir, rnd, id) {
   if (by.length) by.forEach(([k, from]) => { const c = pick(); if (c >= 0) put(c, k, from); });
   const c = pick(); if (c >= 0) put(c, rnd() < 0.9 ? 'H1' : 'H2', -1); // fresh fuel
   const peak = Math.max(s.peak, energy);
-  return { s:{ ...s, g, energy, score, maxA, moves:s.moves + 1, peak, over:stuck(g, heat(peak)), won:s.won || maxA >= 56 }, ev };
+  return { s:{ ...s, g, energy, score, maxA, moves:s.moves + 1, peak, over:stuck(g, heat(peak)), won:s.won || irons(g) >= IRONS }, ev };
 }
 // ---- engine end ----
 
@@ -297,6 +301,7 @@ const load = d => { if (!d?.s?.g || d.s.g.length !== 16 || d.s.g.some(t => t && 
   s = d.s; past = Array.isArray(d.past) ? d.past.slice(-1) : []; best = +d.bestScore || 0; hints = d.hints !== false; sound = d.sound !== false; inside = d.inside === true;
   // Fresh ids, so old and new tiles never clash
   [s, ...past].forEach(x => { x.g.forEach(t => { if (t) t.id = id(); }); if (x.energy === undefined) { x.energy = x.score; x.score = 0; } x.peak ??= x.energy; // older saves kept energy as the score
+    x.won = irons(x.g) >= IRONS; x.seenWin = x.won && !!x.seenWin; // older saves won at the first iron
     x.over = stuck(x.g, heat(x.peak)); }); };
 
 // Sound effects, made on the fly. Browsers only allow audio after a tap or key press.
@@ -360,7 +365,7 @@ const sfx = {
   flash:() => { key(91, .22); key(98, .18, .06); }, // two gamma rays, high and quiet
   // Fizzled out: G minor, falling and slowing down to a low G
   fizzle:() => [[79, 0], [74, .2], [70, .42], [67, .68], [62, 1], [58, 1.4], [55, 1.4], [43, 1.4]].forEach(([m, w]) => key(m, .5, .6 + w)),
-  // Full of iron: a soft C chord settling onto G, gentler than the supernova
+  // Full, with some iron made: a soft C chord settling onto G, gentler than the supernova
   full:() => { [60, 64, 67, 72].forEach((m, n) => key(m, .32, .6 + n * .05)); [55, 62, 67, 71].forEach((m, n) => key(m, .36, 1.4 + n * .09)); },
   nova:() => NOVA.forEach((m, n) => key(m, .5, .42 + n * .07))
 };
@@ -387,15 +392,15 @@ function warm(to) { // count up to the new temperature
   if (from === to) { shown = to; $('temp').textContent = degText(to); } else step(t0);
 }
 
-const FUEL = ['H', 'He', 'C', 'O', 'Si'];
+const FUEL = ['H', 'He', 'C', 'O', 'Si', 'Fe'];
 let stageNow = -1, gaugeT = 0;
-// With every fuel unlocked there is nothing left to fill up for, so it stays full
+// After silicon it fills a quarter with each iron
 function gauge(h, f) {
   const set = (h, f) => { $('fill').style.setProperty('--f', f); $('nowF').textContent = FUEL[h]; $('nextF').textContent = FUEL[h + 1] || ''; $('nextF').classList.toggle('lit', f === 1); };
-  const level = h === FUEL.length - 1 ? 1 : f, up = stageNow >= 0 && h > stageNow && !still.matches;
+  const up = stageNow >= 0 && h > stageNow && !still.matches;
   if (up) { set(stageNow, 1); clearTimeout(gaugeT); gaugeT = setTimeout(() => { gaugeT = 0; paint(); }, 900); } // reach the top first, then start over
-  else if (!gaugeT || h < stageNow) { clearTimeout(gaugeT); gaugeT = 0; set(h, level); }
-  stageNow = h; $('thermo').ariaValueNow = Math.round(level * 100);
+  else if (!gaugeT || h < stageNow) { clearTimeout(gaugeT); gaugeT = 0; set(h, f); }
+  stageNow = h; $('thermo').ariaValueNow = Math.round(f * 100);
 }
 const tally = () => { $('score').textContent = s.score.toLocaleString('en'); $('best').textContent = best.toLocaleString('en'); if (s.over && !(s.won && !s.seenWin)) $('endP').textContent = `${s.score.toLocaleString('en')} points in ${s.moves} moves.`; };
 // Phone browsers color their toolbars from theme-color or the page background, and only read plain colors reliably
@@ -406,11 +411,11 @@ function tint() {
 }
 function paint() {
   const h = heat(s.peak), next = HEAT[h + 1];
-  const f = climb(s.peak); document.documentElement.style.setProperty('--hot', `color-mix(in oklab,${GLOW[Math.min(4, h + 1)]} ${Math.round(f * 30)}%,${GLOW[h]})`);
+  const f = climb(s); document.documentElement.style.setProperty('--hot', `color-mix(in oklab,${GLOW[Math.min(4, h + 1)]} ${Math.round(f * 30)}%,${GLOW[h]})`);
   tint(); tally();
   $('top').innerHTML = mini(Object.keys(N).find(k => A(k) === s.maxA) || 'H1');
-  warm(degrees(s.peak));
-  gauge(h, f); $('thermo').ariaValueText = degText(degrees(s.peak)) + (next ? `. ${next[2]} at ${next[1]}` : '. Every fuel unlocked');
+  warm(s.won && !s.seenWin ? NOVA_DEG : degrees(s));
+  gauge(h, f); $('thermo').ariaValueText = degText(degrees(s)) + (next ? `. ${next[2]} at ${next[1]}` : `. ${irons(s.g)} of ${IRONS} irons`);
   $('undo').disabled = !past.length;
   $('hint').checked = hints; $('snd').checked = sound; $('inside').checked = inside; cells.classList.toggle('inside', inside);
   s.g.forEach((t, c) => { if (!t) return; const e = els.get(t.id); if (!e) return;
@@ -433,8 +438,8 @@ function paint() {
   const end = s.over || (s.won && !s.seenWin); $('end').hidden = !end;
   if (end) {
     const win = s.won && !s.seenWin;
-    $('endT').textContent = win ? 'Iron! Your star goes supernova' : s.won ? 'The core is full' : 'Your star fizzled out';
-    $('endP').textContent = win ? `Iron-56 in ${s.moves} moves.` : `${s.score.toLocaleString('en')} points in ${s.moves} moves.`;
+    $('endT').textContent = win ? 'Supernova!' : irons(s.g) ? 'The core is full' : 'Your star fizzled out';
+    $('endP').textContent = win ? `${IRONS} irons in ${s.moves} moves.` : `${s.score.toLocaleString('en')} points in ${s.moves} moves.`;
     const keep = win && !s.over; $('endA').innerHTML = keep ? 'Keep fusing' : $('undo').innerHTML; $('endA').ariaLabel = keep ? null : 'Undo'; $('endA').classList.toggle('ico', !keep); $('endA').hidden = !keep && !past.length;
   }
 }
@@ -447,7 +452,7 @@ function about(k, h) {
 }
 // Tiles a reaction throws back onto the board, such as "+ 2×¹H"
 const back = r => r[4].length ? `+ ${r[4].length > 1 ? r[4].length + '×' : ''}${lab(r[4][0])}` : '';
-const extra = r => r[2] === 'Be8' ? `${BE_LIFE} moves` : r[2] === 'Fe56' ? 'Win!' : r[5].length ? r[5].map(x => '+' + pt(x)).join('') : back(r);
+const extra = r => r[2] === 'Be8' ? `${BE_LIFE} moves` : r[2] === 'Fe56' ? `${IRONS} to win` : r[5].length ? r[5].map(x => '+' + pt(x)).join('') : back(r);
 let tableKey = '';
 function table(h) {
   const have = {}; s.g.forEach(t => { if (t) have[t.k] = (have[t.k] || 0) + 1; });
@@ -481,10 +486,10 @@ function move(dir) {
   const f = r.ev.fused.at(-1), h1 = heat(s.peak);
   if (h1 > h0) msg = `<b>${HEAT[h1][1]}!</b> ${HEAT[h1][2]} unlocked.`;
   else if (split.length) msg = `${mini('Be8')}${arrow}${mini('He4')}+${mini('He4')}<b>Too slow!</b>`;
-  else if (f) { const x = R[f.r]; msg = `${mini(x[0])}+${mini(x[1])}${arrow}${makes(x)}`; }
+  else if (f) { const x = R[f.r]; msg = `${mini(x[0])}+${mini(x[1])}${arrow}${makes(x)}${x[2] === 'Fe56' && !past.at(-1).won ? `<b>${irons(s.g)}/${IRONS}</b>` : ''}`; }
   const won = s.won && !past.at(-1).won, over = s.over; if (won) nova(); else if (h1 > h0) flare(h1);
   if (r.ev.fused.length || split.length || s.over) say(() => { sfx.fuse(r.ev.fused.map(x => x.r));
-    if (won) sfx.nova(); else if (over) sfx[s.won ? 'full' : 'fizzle'](); else if (h1 > h0) sfx.stage(h1); else if (split.length) sfx.split(); });
+    if (won) sfx.nova(); else if (over) sfx[irons(s.g) ? 'full' : 'fizzle'](); else if (h1 > h0) sfx.stage(h1); else if (split.length) sfx.split(); });
   // Links wait until thrown-out tiles have landed
   if (r.ev.born.some(b => b.from >= 0)) { bonds.className = 'late'; clearTimeout(lateT); lateT = setTimeout(() => { bonds.className = ''; }, 850); }
   paint(); save();
