@@ -222,10 +222,10 @@ html.dark{--hot:#121a4a!important;--base:#05060f!important}#play>*,#thermo{trans
   <button class="to" data-to="feats"><svg aria-hidden="true"><use href="#iCup"/></svg><span>Achievements</span><i></i><svg class="chev" aria-hidden="true"><use href="#iChev"/></svg></button>
   <button class="to" data-to="atoms"><svg aria-hidden="true"><use href="#iGrid"/></svg><span>Gallery</span><i></i><svg class="chev" aria-hidden="true"><use href="#iChev"/></svg></button>
   <button class="to" data-to="sci"><svg aria-hidden="true"><use href="#iBook"/></svg><span>The Science</span><i></i><svg class="chev" aria-hidden="true"><use href="#iChev"/></svg></button>
-  <label><span><b>Sound effects</b></span><input type="checkbox" role="switch" id="snd"></label>
+  <label><span><b>Sound</b></span><input type="checkbox" role="switch" id="snd"></label>
   <label><span><b>Hints</b>Glowing links between tiles that can fuse</span><input type="checkbox" role="switch" id="hint"></label>
   <label><span><b>Protons and neutrons</b>Draw what is inside each tile</span><input type="checkbox" role="switch" id="inside"></label>
-  <label id="tutRow"><span><b>Tutorial</b>Show the tips again in a new game</span><button id="replay">Replay</button></label>
+  <label id="tutRow"><span><b>Tutorial</b>Starts a new game with tips</span><button id="replay">Replay</button></label>
 </dialog>
 <aside id="guide" aria-labelledby="guideT">
   <header><h2 id="guideT"></h2><button id="shut">Back</button></header>
@@ -237,9 +237,9 @@ html.dark{--hot:#121a4a!important;--base:#05060f!important}#play>*,#thermo{trans
   <li>The result usually weighs slightly less than its parts. The missing mass becomes energy, and that is why stars shine.</li>
   <li>It is not chemistry. Helium almost never bonds with other atoms, but inside a hot star it fuses.</li></ul>
   <h3>The life of a star</h3>
-  <p>Each time a fuel runs low, the core shrinks and heats up until the next one lights. These times are for a star about 25 times heavier than the Sun.</p>
+  <p>Each time a fuel runs low, the core shrinks and heats up until the next one lights. Times are for a star about 25 times the Sun’s mass.</p>
   <div class="life" id="life"></div>
-  <h3>Why does it end at iron?</h3>
+  <h3>Why end at iron?</h3>
   <ul><li>Fusing iron uses energy instead of releasing it, so nothing holds the core up any more.</li>
   <li>The core collapses in under a second, into a <b>neutron star</b> or a black hole. The outer layers blast into space: a <b>supernova</b>.</li>
   <li>The blast also makes fresh nickel, <sup>56</sup>Ni. It turns into iron, <sup>56</sup>Fe, over the next few months.</li>
@@ -427,7 +427,7 @@ const ATOMS = {
   He3:['Rare, light and very cool.', 'Very rare on Earth', 'Fridges that get close to absolute zero'],
   He4:['I never react. Don’t take it personally.', 'The second most common atom in the universe', 'Balloons, and cooling the magnets in MRI scanners'],
   Be8:['Sorry, can’t st–', 'Splits in less than a trillionth of a second', 'A stepping stone to carbon'],
-  C12:['Life? You’re welcome.', 'All known life is built on carbon', 'Pencils, diamonds and steel. For dating old bones, it is compared with its rare cousin, carbon-14'],
+  C12:['Life? You’re welcome.', 'All known life is built on carbon', 'Pencils, diamonds and steel'],
   O16:['Take a deep breath. That’s me.', 'About a fifth of the air is oxygen', 'Breathing, burning and water'],
   Ne20:['I glow under pressure.', 'Glows red-orange when electricity runs through it', 'Neon signs'],
   Mg24:['Don’t stare. I’m brilliant.', 'Burns with a bright white light', 'Fireworks and light metal parts'],
@@ -443,8 +443,8 @@ const ATOMS = {
 // Achievements are for what you do, not for what you fuse. To add one: a line here, and award('its id') in earn, or feat('its id') anywhere else
 const MET = 100;
 const FEATS = [
-  ['nova', 'Out with a Bang', 'Set off your first supernova', '#2f5bff', 'iNova'],
-  ['clean', 'No Regrets', 'Go supernova without using Undo', '#7fdcd6', 'iClean'],
+  ['nova', 'Out with a Bang', 'Set off a supernova', '#2f5bff', 'iNova'],
+  ['clean', 'No Regrets', 'Go supernova without Undo', '#7fdcd6', 'iClean'],
   ['four', 'Four-Star Swipe', 'Make 4 fusions in one swipe', '#ffcf4a', '×4'],
   ['high', 'High Five', 'Make 5 fusions in one swipe', '#ff8f2b', '×5'],
   ['close', 'Cutting It Close', 'Save beryllium-8 on its last move', '#ff6f91', 'iClock'],
@@ -570,7 +570,7 @@ const LESSON = [
 ];
 const TIPS = { // most urgent first
   Be:{ say:`Unstable! Fuse it with ${mini('He4')} before it splits.`, wait:600 },
-  split:{ say:'Too late, it split! Bring them together to try again.', wait:800 },
+  split:{ say:`Too late, it split! Fuse the two ${mini('He4')} again.`, wait:800 },
   stage:{ say:'Your star is hotter! Heavier atoms can fuse now.', wait:1700, side:true },
   iron:{ say:`${mini('Fe56')} fuses with nothing, so it stays. <b>${IRONS - 1} more to go!</b>`, wait:600 },
   out:{ say:'Some fusions throw atoms out.', wait:800 }
