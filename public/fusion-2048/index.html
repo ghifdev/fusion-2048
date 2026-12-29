@@ -3,7 +3,7 @@
 <title>Fusion 2048</title>
 <meta name="claude:search" content="A 2048-style sliding puzzle about nuclear fusion in a star. The player swipes atomic nuclei around a four by four board, fusing hydrogen into helium, carbon and finally iron using only real reactions, with a guide to every valid merge. Dark red star background with colourful tiles showing each element's symbol and number, sound effects, plus drifting electrons, positrons and neutrinos.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#3f0e18">
+<meta name="theme-color" content="#67191d">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#fff1dc;--dim:#fde0c9;--deep:#1d0510;--base:#2a0814;--glow:#ffcf4a;--hot:#b92d1e}
@@ -104,7 +104,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 #stage{position:absolute;inset:0;z-index:9;pointer-events:none;display:grid;place-items:center;opacity:0;font-weight:800;font-size:clamp(40px,14vw,76px);letter-spacing:-.02em;color:#fff;text-shadow:0 3px 0 #2a0710,0 0 26px #2a0710,0 0 10px #2a0710;animation:stage 1.6s ease-out}
 @keyframes stage{0%{opacity:0;transform:scale(.3)}16%{opacity:1;transform:scale(1.15)}26%,70%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.1)}}
 /* Phone browsers paint the page background behind their toolbars, so it matches the outer ring and the rings fade into it */
-@media(max-width:939px){:root{--edge:color-mix(in oklab,var(--hot) 16%,var(--base))}html,body,#star{background:var(--edge)}#star{transition:background-color 1s}#star::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--edge),transparent 90px calc(100% - 110px),var(--edge))}}
+@media(max-width:939px){:root{--edge:color-mix(in oklab,var(--hot) 46%,var(--base))}#star i:nth-child(1){--m:54%!important}#star i:nth-child(2){--m:62%!important}#star i:nth-child(3){--m:70%!important}#star i:nth-child(4){--m:80%!important}html,body,#star{background:var(--edge)}#star{transition:background-color 1s}#star::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--edge),transparent 90px calc(100% - 110px),var(--edge))}}
 /* Phones: the page stays put and only the guide scrolls. Very short screens still scroll so nothing is out of reach */
 @media(max-width:939px) and (min-height:520px){html,body{overflow:hidden;overscroll-behavior:none}body{position:fixed;inset:0}#play{padding-block:8px}#play>#mid{min-height:180px}}
 /* Phones held sideways: board on the left, everything else on the right */
