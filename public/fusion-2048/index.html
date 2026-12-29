@@ -376,7 +376,7 @@ const dice = (seed, n) => { let a = seed ^ Math.imul(n + 1, 0x9E3779B9); return 
 // ---- engine end ----
 
 const $ = i => document.getElementById(i);
-const COL = { H1:'#ffe9c7', H2:'#ffd08a', He3:'#ffb13d', He4:'#ff8f2b', Be8:'#ff6f91', C12:'#b6ecd9', O16:'#7fdcd6', Ne20:'#62c9ea', Mg24:'#7db4f7', Si28:'#a3adfb', S32:'#c0a8fa', Ar36:'#dba6f3', Ca40:'#f3aedb', Ti44:'#eccbdf', Cr48:'#d5d9e6', Fe52:'#b9c4d4', Fe56:'#ffffff' };
+const COL = { H1:'#ffe9c7', H2:'#ffd08a', He3:'#ffb13d', He4:'#ff8f2b', Be8:'#ff6f91', C12:'#b6ecd9', O16:'#7fdcd6', Ne20:'#62c9ea', Mg24:'#7db4f7', Si28:'#a3adfb', S32:'#c0a8fa', Ar36:'#dba6f3', Ca40:'#f3aedb', Ti44:'#eccbdf', Cr48:'#d5d9e6', Fe52:'#c8704a', Fe56:'#ffffff' };
 const lab = k => `<sup>${A(k)}</sup>${N[k][0]}`;
 const mini = k => `<span class="mini" role="img" aria-label="${N[k][3]}" style="--c:${COL[k]}">${lab(k)}</span>`; // a small block for the message box
 const still = matchMedia('(prefers-reduced-motion:reduce)');
