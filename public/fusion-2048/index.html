@@ -8,8 +8,8 @@
 <style>
 :root{color-scheme:dark;--ink:#fff1dc;--dim:#fde0c9;--deep:#1d0510;--base:#2a0814;--glow:#ffcf4a;--hot:#b92d1e}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--base);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip}
+html,body{height:100%}html{background:var(--base)}
+body{margin:0;color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;font-weight:500;color:var(--ink);background:#1d0510b8;border:1.5px solid #fff1dc40;border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;touch-action:manipulation}
 button:hover{border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
 .ico{width:48px;padding:0;display:inline-grid;place-items:center}.ico[hidden]{display:none}.ico svg{width:22px;height:22px}
@@ -104,11 +104,14 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 #stage{position:absolute;inset:0;z-index:9;pointer-events:none;display:grid;place-items:center;opacity:0;font-weight:800;font-size:clamp(40px,14vw,76px);letter-spacing:-.02em;color:#fff;text-shadow:0 3px 0 #2a0710,0 0 26px #2a0710,0 0 10px #2a0710;animation:stage 1.6s ease-out}
 @keyframes stage{0%{opacity:0;transform:scale(.3)}16%{opacity:1;transform:scale(1.15)}26%,70%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.1)}}
 /* Phone browsers paint the page background behind their toolbars, so it matches the outer ring and the rings fade into it */
-@media(max-width:939px){:root{--edge:color-mix(in oklab,var(--hot) 46%,var(--base))}#star i:nth-child(1){--m:54%!important}#star i:nth-child(2){--m:62%!important}#star i:nth-child(3){--m:70%!important}#star i:nth-child(4){--m:80%!important}html,body,#star{background:var(--edge)}#star{transition:background-color 1s}#star::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--edge),transparent 90px calc(100% - 110px),var(--edge))}}
+@media(max-width:939px){:root{--edge:color-mix(in oklab,var(--hot) 46%,var(--base))}#star i:nth-child(1){--m:54%!important}#star i:nth-child(2){--m:62%!important}#star i:nth-child(3){--m:70%!important}#star i:nth-child(4){--m:80%!important}html,#star{background:var(--edge)}#star{transition:background-color 1s}#star::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--edge),transparent 90px calc(100% - 110px),var(--edge))}}
+/* Safari 26 keeps the first color it sees behind any fixed layer that fills the screen, and paints its bars with it for good.
+   So nothing screen-sized may be fixed at z-index 0 or above: then the bars show the live page background instead */
+@media(max-width:939px){#fx,#flash{position:absolute;inset:auto;left:var(--fx,0);top:var(--fy,0);width:var(--fw,100%);height:var(--fh,100%)}}
 /* Phones: the page stays put and only the guide scrolls. Very short screens still scroll so nothing is out of reach */
-@media(max-width:939px) and (min-height:520px){html,body{overflow:hidden;overscroll-behavior:none}body{position:fixed;inset:0}#play{padding-block:8px}#play>#mid{min-height:180px}}
+@media(max-width:939px) and (min-height:520px){html,body{overflow:hidden;overscroll-behavior:none}#play{padding-block:8px}#play>#mid{min-height:180px}}
 /* Phones held sideways: board on the left, everything else on the right */
-@media(min-width:560px) and (max-width:939px) and (min-height:250px) and (max-height:519px){html,body{overflow:hidden;overscroll-behavior:none}body{position:fixed;inset:0}
+@media(min-width:560px) and (max-width:939px) and (min-height:250px) and (max-height:519px){html,body{overflow:hidden;overscroll-behavior:none}
 #play{--b:min(100svh - 24px,100vw - 390px);max-width:none;display:grid;grid-template:1fr auto auto auto 1fr/calc(var(--b) + 32px) minmax(0,360px);gap:10px 16px;justify-content:center;align-content:stretch;justify-items:stretch}
 #play>#mid{grid-area:1/1/-1/2;align-self:center;height:var(--b);min-height:0}#play>.wide{grid-column:2}
 #play>.wide:nth-of-type(1){grid-row:2}#play>.stats{grid-row:3}#play>#dock{grid-row:4}h1{font-size:26px}
@@ -388,7 +391,7 @@ const tally = () => { $('score').textContent = s.score.toLocaleString('en'); $('
 // Phone browsers color their toolbars from theme-color or the page background, and only read plain colors reliably
 const dab = Object.assign(document.createElement('canvas'), { width:1, height:1 }).getContext('2d', { willReadFrequently:true });
 function tint() {
-  dab.fillStyle = getComputedStyle(document.body).backgroundColor; dab.fillRect(0, 0, 1, 1);
+  dab.fillStyle = getComputedStyle(document.documentElement).backgroundColor; dab.fillRect(0, 0, 1, 1);
   document.querySelector('meta[name=theme-color]').content = '#' + [...dab.getImageData(0, 0, 1, 1).data].slice(0, 3).map(x => x.toString(16).padStart(2, '0')).join('');
 }
 function paint() {
@@ -526,7 +529,7 @@ const cv = $('fx'), g2 = cv.getContext('2d'); let W = 0, H = 0, parts = [], pops
 const CE = '#6fe3ff', CP = '#ff5fc0', CV = PT.v[2], CN = PT.n[2], many = 13;
 const drift = (x, y, q, v) => { const a = Math.random() * 6.283; return { x, y, q, vx:Math.cos(a) * v, vy:Math.sin(a) * v, age:0 }; };
 function size() { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g2.setTransform(d, 0, 0, d, 0, 0);
-  const b = board.getBoundingClientRect(), st = $('star').style; st.setProperty('--x', b.left + b.width / 2 + 'px'); st.setProperty('--y', b.top + b.height / 2 + 'px'); st.setProperty('--s', b.width + 'px'); if (still.matches) draw(); }
+  const b = board.getBoundingClientRect(), st = $('star').style; for (const [k, v] of [['--fx', -b.left], ['--fy', -b.top], ['--fw', W], ['--fh', H]]) board.style.setProperty(k, v + 'px'); st.setProperty('--x', b.left + b.width / 2 + 'px'); st.setProperty('--y', b.top + b.height / 2 + 'px'); st.setProperty('--s', b.width + 'px'); if (still.matches) draw(); }
 function electron(edge) { const p = drift(Math.random() * W, Math.random() * H, -1, 16 + Math.random() * 14); if (edge) { if (Math.random() < .5) p.x = Math.random() < .5 ? -8 : W + 8; else p.y = Math.random() < .5 ? -8 : H + 8; } parts.push(p); }
 // Each positron remembers its move, so undoing that move takes it back too
 function positron(c) { if (still.matches) return bonus(s.moves); const b = cells.getBoundingClientRect(), x = b.left + (c % 4 + .5) * b.width / 4, y = b.top + ((c >> 2) + .5) * b.height / 4; parts.push({ ...drift(x, y, 1, 70), m:s.moves });
