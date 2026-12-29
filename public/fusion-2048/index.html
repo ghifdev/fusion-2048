@@ -154,6 +154,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
   <li>Real beryllium-8 splits almost instantly, not in 3 moves.</li>
   <li>The last step really makes nickel-56, which slowly turns into iron-56.</li>
   <li>Temperatures are approximate.</li></ul>
+  <p>Piano: Salamander Grand Piano by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/" style="color:inherit">CC BY 3.0</a>, shortened.</p>
 </aside></div>
 <script>
 {
@@ -297,7 +298,7 @@ const load = d => { if (!d?.s?.g || d.s.g.length !== 16 || d.s.g.some(t => t && 
     x.over = stuck(x.g, heat(x.peak)); }); };
 
 // Sound effects, made on the fly. Browsers only allow audio after a tap or key press.
-let ac = null, out = null, hiss = null, born = 0, quiet = null, late = null;
+let ac = null, out = null, born = 0, quiet = null, late = null;
 // A small WAV in memory: f(t) gives the sample at time t
 function wav(sec, f) { const rate = 22050, n = Math.round(sec * rate), v = new DataView(new ArrayBuffer(44 + n * 2)), w = (o, x) => [...x].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
   w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
@@ -314,8 +315,7 @@ function channel(on) {
 function wake() { if (!sound) return; channel(true); try {
   // A context that never starts is stuck: replace it
   if (ac && ac.state !== 'running' && Date.now() - born > 2500) { ac.close().catch(() => {}); ac = null; }
-  if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); born = Date.now(); out = ac.createGain(); out.gain.value = 1.3; const lim = ac.createDynamicsCompressor(); out.connect(lim); lim.connect(ac.destination);
-    hiss = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); born = Date.now(); out = ac.createGain(); out.gain.value = 2.2; const lim = ac.createDynamicsCompressor(); out.connect(lim); lim.connect(ac.destination); }
   if (ac.state !== 'running') { const c = ac; c.resume()?.then(() => { if (c === ac) catchUp(); }).catch(() => {}); } else catchUp(); } catch { ac = null; } }
 // The first swipe is what switches sound on, so its own sounds play a moment late
 const catchUp = () => { const l = late; late = null; if (l && live() && Date.now() - l.at < 900) l.play(); };
@@ -326,29 +326,34 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) rest(
 addEventListener('pagehide', rest); addEventListener('pageshow', e => { if (e.persisted) { rest(); gate(); } });
 // On phones a swipe may not be allowed to switch sound on, but a tap always is. So ask for one tap on opening or returning.
 function gate() { $('gate').hidden = !(sound && !live() && matchMedia('(pointer:coarse)').matches && $('end').hidden); }
-// Plays one chime each way, so it is clear which way works on this device
+// Plays one note each way, so it is clear which way works on this device
 function testSound() {
   if (!sound) { $('sndMsg').textContent = 'Turn on Sound effects first.'; return; }
   wake(); $('sndMsg').textContent = 'Playing…'; let second = 'ok';
-  wav(1.6, t => t < 1 ? 0 : Math.sin(t * 880 * 6.283) * .5 * Math.exp(-(t - 1) * 7)).play().catch(e => { second = e.name; });
-  setTimeout(() => { sfx.fuse('C12', 0); }, 250);
+  new Audio('piano/A4.mp3').play().catch(e => { second = e.name; });
+  setTimeout(() => key(79, .8), 1000);
   setTimeout(() => { const a = ac?.state === 'running', b = second === 'ok';
-    $('sndMsg').textContent = a && b ? 'Two chimes just played. Heard nothing? Turn the volume up while this page is open. Heard only one? Tell Claude if it was the first or second.' : `This app is blocking sound (${a ? 'on' : ac?.state || 'none'}, ${second}). Try opening the game in Safari.`; }, 1700);
+    $('sndMsg').textContent = a && b ? 'Two notes just played. Heard nothing? Turn the volume up while this page is open. Heard only one? Tell Claude if it was the first or second.' : `This app is blocking sound (${a ? 'on' : ac?.state || 'none'}, ${second}). Try opening the game in Safari.`; }, 1700);
 }
 const live = () => sound && ac?.state === 'running';
-function env(vol, t, len) { const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + len); g.connect(out); return g; }
-function tone(f, len, vol, { wait = 0, to = f, type = 'sine' } = {}) { if (!live()) return; const t = ac.currentTime + wait, o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + len); o.connect(env(vol, t, len)); o.start(t); o.stop(t + len + .02); }
-function noise(len, vol, from, to, wait = 0) { if (!live()) return; const t = ac.currentTime + wait, n = ac.createBufferSource(), q = ac.createBiquadFilter(); n.buffer = hiss; n.loop = true; q.type = 'bandpass'; q.Q.value = .8; q.frequency.setValueAtTime(from, t); q.frequency.exponentialRampToValueAtTime(to, t + len); n.connect(q); q.connect(env(vol, t, len)); n.start(t); n.stop(t + len + .02); }
-const SCALE = [0, 2, 4, 7, 9], note = i => 392 * 2 ** ((SCALE[i % 5] + 12 * Math.floor(i / 5)) / 12);
+// A real piano, sampled every six keys. The top strings were tuned a little sharp, hence the fractions. Each note is its nearest sample played a little faster or slower
+const KEYS = { A2:45, Ds3:51, A3:57, Ds4:63, A4:69, Ds5:75, A5:81, Ds6:87, A6:93.1, Ds7:99.1, A7:105.3 }, piano = [];
+function tune() { let dec; try { dec = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100); } catch { return; }
+  for (const k in KEYS) fetch(`piano/${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => dec.decodeAudioData(b, ok, no))).then(buf => piano.push({ key:KEYS[k], buf })).catch(() => {}); }
+function key(m, vol, wait = 0) { if (!live() || !piano.length) return;
+  const p = piano.reduce((a, b) => Math.abs(b.key - m) < Math.abs(a.key - m) ? b : a), n = ac.createBufferSource(), g = ac.createGain();
+  n.buffer = p.buf; n.playbackRate.value = 2 ** ((m - p.key) / 12); g.gain.value = vol; n.connect(g); g.connect(out); n.start(ac.currentTime + wait); }
+// Every fusion has its own note, rising from G to G over four octaves of the G scale (G A B D E) as nuclei get heavier
+const RANK = R.map((r, i) => i).sort((a, b) => A(R[a][2]) - A(R[b][2]) || A(R[a][0]) + A(R[a][1]) - A(R[b][0]) - A(R[b][1]));
+const noteOf = n => 55 + [0, 2, 4, 7, 9][n % 5] + 12 * Math.floor(n / 5), pitch = R.map((r, i) => noteOf(RANK.indexOf(i)));
+// Each new stage has a higher chord, C D Em D7, that finally lands on G when the star goes supernova
+const CHORD = [[60, 64, 67, 72], [62, 66, 69, 74], [64, 67, 71, 76], [66, 69, 72, 74, 78]], NOVA = [43, 55, 59, 62, 67, 71, 74, 79, 83, 86, 91];
+// Only fusion and fission make a sound
 const sfx = {
-  slide:() => noise(.11, .14, 500, 1100),
-  // Heavier products ring higher
-  fuse:(k, i) => { const f = note(Object.keys(N).indexOf(k)), wait = .09 + i * .06; tone(f, .32, .3, { wait, type:'triangle' }); tone(f * 2, .2, .1, { wait }); tone(130, .16, .3, { wait:.09, to:55 }); },
-  split:() => { tone(420, .14, .22, { type:'triangle', to:300 }); tone(300, .2, .2, { type:'triangle', to:190, wait:.11 }); },
-  pop:() => { tone(900, .07, .16, { to:2100 }); noise(.06, .1, 3000, 5000); },
-  heat:() => [0, 2, 3, 5, 7].forEach((n, i) => tone(note(n + 2), .4, .2, { wait:.2 + i * .09, type:'triangle' })),
-  win:() => { noise(1.8, .5, 1800, 70, .1); tone(90, 1.6, .5, { to:32, wait:.1 }); [0, 2, 3, 5, 8, 10].forEach((n, i) => tone(note(n), .9, .18, { wait:.5 + i * .12, type:'triangle' })); },
-  lose:() => [7, 5, 3, 0].forEach((n, i) => tone(note(n) / 2, .4, .22, { wait:.15 + i * .17, type:'triangle' }))
+  fuse:list => [...list].sort((a, b) => pitch[a] - pitch[b]).forEach((i, n) => key(pitch[i], .8, .09 + n * .1)),
+  split:() => { key(67, .6, .13); key(62, .6, .28); }, // from beryllium's note down
+  stage:h => CHORD[h - 1].forEach((m, n) => key(m, .5, .42 + n * .03)),
+  nova:() => NOVA.forEach((m, n) => key(m, .5, .42 + n * .07))
 };
 
 const cells = $('cells'), els = new Map();
@@ -460,9 +465,9 @@ function move(dir) {
   if (h1 > h0) msg = `<b>${HEAT[h1][1]}!</b> ${HEAT[h1][2]} unlocked.`;
   else if (split.length) msg = `${mini('Be8')}${arrow}${mini('He4')}+${mini('He4')}<b>Too slow!</b>`;
   else if (f) { const x = R[f.r]; msg = `${mini(x[0])}+${mini(x[1])}${arrow}${makes(x)}`; }
-  const won = s.won && !past.at(-1).won, over = s.over; if (won) nova(); else if (h1 > h0) flare(h1);
-  say(() => { sfx.slide(); r.ev.fused.forEach((x, i) => sfx.fuse(R[x.r][2], i));
-    if (won) sfx.win(); else if (over) sfx.lose(); else if (h1 > h0) sfx.heat(); else if (split.length) sfx.split(); });
+  const won = s.won && !past.at(-1).won; if (won) nova(); else if (h1 > h0) flare(h1);
+  if (r.ev.fused.length || split.length) say(() => { sfx.fuse(r.ev.fused.map(x => x.r));
+    if (won) sfx.nova(); else if (h1 > h0) sfx.stage(h1); else if (split.length) sfx.split(); });
   // Links wait until thrown-out tiles have landed
   if (r.ev.born.some(b => b.from >= 0)) { bonds.className = 'late'; clearTimeout(lateT); lateT = setTimeout(() => { bonds.className = ''; }, 850); }
   paint(); save();
@@ -488,10 +493,10 @@ $('endA').onclick = () => { if (s.won && !s.seenWin && !s.over) { s = { ...s, se
 $('hint').onchange = e => { hints = e.target.checked; paint(); save(); };
 $('inside').onchange = e => { inside = e.target.checked; paint(); save(); };
 $('setBtn').onclick = () => $('set').showModal(); $('setX').onclick = () => $('set').close();
-$('gate').onclick = () => { $('gate').hidden = true; wake(); say(() => sfx.fuse('He3', 0)); };
+$('gate').onclick = () => { $('gate').hidden = true; wake(); };
 $('sndTest').onclick = testSound;
 $('set').onclick = e => { if (e.target === $('set')) $('set').close(); };
-$('snd').onchange = e => { sound = e.target.checked; wake(); if (!sound) channel(false); if (sound) setTimeout(() => sfx.fuse('He4', 0), 60); paint(); save(); };
+$('snd').onchange = e => { sound = e.target.checked; wake(); if (!sound) channel(false); if (sound) setTimeout(() => key(67, .8), 60); paint(); save(); };
 for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, wake, true);
 $('guideBtn').onclick = () => guide(true); $('shut').onclick = () => guide(false);
 matchMedia('(min-width:940px)').addEventListener('change', e => { if (e.matches && $('guide').classList.contains('open')) { $('guide').classList.remove('open'); $('play').inert = false; } });
@@ -533,7 +538,7 @@ function tick(dt) {
   const pos = parts.filter(p => p.q > 0), ele = parts.filter(p => p.q < 0);
   for (const p of pos) for (const e of ele) { // opposite charges attract
     if (e.gone || p.gone) continue; const x = e.x - p.x, y = e.y - p.y, d = Math.hypot(x, y) || 1;
-    if (d < 11 && p.age > .35) { p.gone = e.gone = true; sfx.pop(); bonus(p.m); pops.push({ x:(p.x + e.x) / 2, y:(p.y + e.y) / 2, t:0, a:Math.random() * 6.283 }); }
+    if (d < 11 && p.age > .35) { p.gone = e.gone = true; bonus(p.m); pops.push({ x:(p.x + e.x) / 2, y:(p.y + e.y) / 2, t:0, a:Math.random() * 6.283 }); }
     else if (d < 190) { const f = 5200 / (d + 25) * dt; p.vx += x / d * f; p.vy += y / d * f; e.vx -= x / d * f; e.vy -= y / d * f; }
   }
   for (const p of parts) { p.age += dt; const v = Math.hypot(p.vx, p.vy) || 1, cap = p.q > 0 ? 80 : 60, base = p.q > 0 ? 34 : 20, w = v > cap ? cap / v : 1 + (base / v - 1) * dt * .8;
@@ -558,6 +563,7 @@ function loop(t) { const dt = Math.min(.05, (t - lastT) / 1000 || 0); lastT = t;
 const run = () => { cancelAnimationFrame(raf); if (still.matches) { parts = parts.filter(p => p.q < 0); pops = []; ghosts = []; draw(); } else raf = requestAnimationFrame(loop); };
 
 const boot = d => {
+  tune();
   if (d?.s) load(d); else { try { load(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch {} }
   rebuild(); size(); gate(); for (let i = 0; i < many; i++) electron(false); run();
   const seen = new ResizeObserver(size); seen.observe(board); seen.observe(document.body); addEventListener('resize', size); $('play').addEventListener('scroll', size); addEventListener('scroll', size); still.addEventListener('change', run);

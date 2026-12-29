@@ -11,6 +11,7 @@ Slide the nuclei around a 4 by 4 board. Two tiles fuse only if the reaction is r
 - **Move:** swipe, or use the arrow keys or WASD.
 - **Inspect:** tap a tile to see what it fuses with.
 - **Beryllium-8 is unstable:** hit it with another helium-4 within 3 moves, or it splits.
+- **Listen:** every fusion has its own piano note, rising from G to G as nuclei get heavier. Each new stage plays a higher chord, and the supernova lands on G major.
 - The reaction guide in the game lists every valid fusion, and says where the game bends real physics.
 
 ## Run it locally
@@ -27,10 +28,10 @@ Then open http://localhost:2048/fusion-2048/
 
 ## Project layout
 
-The whole game is one file, `public/fusion-2048/index.html`. The folder matches the address it is meant to be served from, `/fusion-2048`.
+The game is one file, `public/fusion-2048/index.html`, plus its piano notes in `piano/`. The folder matches the address it is meant to be served from, `/fusion-2048`.
 
 Progress is saved in the browser, separately for each address.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), except the piano notes. Those are from [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), shortened and converted to mono MP3.
