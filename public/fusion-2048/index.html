@@ -334,7 +334,7 @@ function testSound() {
   if (!sound) { $('sndMsg').textContent = 'Turn on Sound effects first.'; return; }
   wake(); $('sndMsg').textContent = 'Playing…'; let second = 'ok';
   new Audio('piano/A4.mp3').play().catch(e => { second = e.name; });
-  setTimeout(() => key(79, .8), 1000);
+  setTimeout(() => key(79, .8), 1300);
   setTimeout(() => { const a = ac?.state === 'running', b = second === 'ok';
     $('sndMsg').textContent = a && b ? 'Two notes just played. Heard nothing? Turn the volume up while this page is open. Heard only one? Tell Claude if it was the first or second.' : `This app is blocking sound (${a ? 'on' : ac?.state || 'none'}, ${second}). Try opening the game in Safari.`; }, 1700);
 }
@@ -343,9 +343,11 @@ const live = () => sound && ac?.state === 'running';
 const KEYS = { A2:45, Ds3:51, A3:57, Ds4:63, A4:69, Ds5:75, A5:81, Ds6:87, A6:93.1, Ds7:99.1, A7:105.3 }, piano = [];
 function tune() { let dec; try { dec = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100); } catch { return; }
   for (const k in KEYS) fetch(`piano/${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => dec.decodeAudioData(b, ok, no))).then(buf => piano.push({ key:KEYS[k], buf })).catch(() => {}); }
+const RING = 1; // seconds each note lasts, fade included
 function key(m, vol, wait = 0) { if (!live() || !piano.length) return;
   const p = piano.reduce((a, b) => Math.abs(b.key - m) < Math.abs(a.key - m) ? b : a), n = ac.createBufferSource(), g = ac.createGain();
-  n.buffer = p.buf; n.playbackRate.value = 2 ** ((m - p.key) / 12); g.gain.value = vol; n.connect(g); g.connect(out); n.start(ac.currentTime + wait); }
+  n.buffer = p.buf; n.playbackRate.value = 2 ** ((m - p.key) / 12); n.connect(g); g.connect(out);
+  const t = ac.currentTime + wait; g.gain.setValueAtTime(vol, t); g.gain.setValueAtTime(vol, t + RING * .35); g.gain.linearRampToValueAtTime(0, t + RING); n.start(t); n.stop(t + RING); }
 // Every fusion has its own note, rising from G to G over four octaves of the G scale (G A B D E) as nuclei get heavier
 const RANK = R.map((r, i) => i).sort((a, b) => A(R[a][2]) - A(R[b][2]) || A(R[a][0]) + A(R[a][1]) - A(R[b][0]) - A(R[b][1]));
 const noteOf = n => 55 + [0, 2, 4, 7, 9][n % 5] + 12 * Math.floor(n / 5), pitch = R.map((r, i) => noteOf(RANK.indexOf(i)));
