@@ -873,9 +873,7 @@ $('endA').onclick = () => { if (s.won && !s.seenWin && !s.over) { s = { ...s, se
 $('hint').onchange = e => { hints = e.target.checked; paint(); save(); };
 $('inside').onchange = e => { inside = e.target.checked; paint(); save(); };
 // Replaying starts a new game, so a game in progress takes a second tap
-let sure = false; const askReplay = on => { sure = on; $('replay').textContent = on ? 'Sure?' : 'Replay'; };
-$('replay').onclick = e => { e.preventDefault(); if (s.moves && !s.over && !sure) return askReplay(true); $('set').close(); teach(); };
-$('set').onclose = () => askReplay(false);
+$('replay').onclick = e => { e.preventDefault(); $('set').close(); teach(); };
 $('setBtn').onclick = menu; $('setX').onclick = () => $('set').close();
 $('gate').onclick = () => { wake(); enter(); };
 $('set').onclick = e => { if (e.target === $('set')) $('set').close(); };
