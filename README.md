@@ -12,7 +12,7 @@ Slide the nuclei around a 4 by 4 board. Two tiles fuse only if the reaction is r
 - **Inspect:** tap a tile to see what it fuses with.
 - **New atoms:** every move adds one, mostly hydrogen. From carbon burning on, 1 in 10 is helium-4.
 - **Beryllium-8 is unstable:** hit it with another helium-4 within 3 moves, or it splits.
-- **Learn as you play:** a new player's first three swipes are guided, then tips pop up the first time each thing happens. Skip it at the start, or replay it from Settings.
+- **Learn as you play:** a new player's first three swipes are guided, then tips pop up the first time each thing happens. Skip it at the start, or replay it from the menu.
 - **Supernova:** the fourth iron crushes the core into a neutron star. Your lighter atoms fly out with fresh nickel-56, which turns into iron. Tap to skip.
 - **Listen:** every fusion has its own piano note, rising from G to G as nuclei get heavier. Each new stage plays a higher chord, and the supernova falls from iron's high G and climbs back to it. Achievements ring two soft notes.
 - **Gallery:** every atom you fuse for the first time joins it. Tap one for its facts, its uses, and every way to make it. Ones you have not done yet are faded.

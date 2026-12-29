@@ -14,8 +14,8 @@ Few words, real objects, phone first. Show the thing itself instead of describin
 ## 1. Words
 
 - **Use as few words as possible.** This is the strongest and most repeated preference.
-- **Prefer an icon when its meaning is obvious.** Undo became an arrow, achievements a trophy, settings a gear.
-- **Keep the word when an icon could mislead or do damage.** "New star" stayed as text, because a plus sign that suddenly resets the game would be painful.
+- **Prefer an icon when its meaning is obvious.** Undo became an arrow, achievements a trophy, the menu three lines.
+- **Keep the word when an icon could mislead or do damage.** "New star" stayed as text, because a plus sign that suddenly resets the game would be painful. A gear that opened more than settings became a menu icon.
 - **Say it once.** Nicknames for the atoms went, because each already had a funny quote. The quote then went from the "New atom" card, because the atom's page has it.
 - **Name things plainly.** "Compendium" was questioned and became "The Science".
 - **Be witty in small doses,** in achievement names and atom quotes: "Been There, Fused That". The line under it says plainly what to do.
@@ -44,7 +44,7 @@ Few words, real objects, phone first. Show the thing itself instead of describin
 - **The page itself should not scroll on a phone.** Only reading material, such as a guide or a long list, scrolls.
 - **Notice where empty space goes.** Don't move it around and call that an improvement. Bars pinned to the top and bottom were questioned for this reason.
 - **Put secondary controls to the side** as small icons, so the content gets the room.
-- **Few buttons on the main screen.** Four was too many. Leaderboard, achievements, gallery and The Science sit behind the one gear.
+- **Few buttons on the main screen.** Four was too many. Leaderboard, achievements, gallery and The Science sit behind the one menu, and so does New star.
 - **Edges must blend.** A color seam against the browser's top or bottom bar counts as a bug.
 
 ## 5. Emphasis and color
@@ -67,7 +67,7 @@ Few words, real objects, phone first. Show the thing itself instead of describin
 ## 7. Behavior
 
 - **Rules should feel fair and logical.** Undo works once, and a new game cannot be undone.
-- **Guard against painful accidents.** Resetting a game in progress asks "Sure?" first.
+- **Guard against painful accidents.** New star sits inside the menu, so one stray tap can't reset a game. That makes a "Sure?" unnecessary.
 - **Make it challenging.** "Too easy" was a complaint. Thrown-out tiles land as far away as possible, and the win takes four irons.
 - **The biggest moment ends the story.** The game builds to a supernova, not to the first iron, but "Keep fusing" stays for those who want it.
 - **Difficulty should come from thinking.** Swiping without looking should usually lose, and careful play should win. Helium arriving from carbon burning on got this right: "the current difficulty is good".
@@ -86,7 +86,7 @@ Few words, real objects, phone first. Show the thing itself instead of describin
 ## 9. Teaching
 
 - **Teach how to play inside the game, never on a separate page.** The first moves are fixed and guided by an animated finger. After that, a tip pops up the first time each thing happens.
-- **Tips never block play,** show once, and can be skipped at the start or replayed from Settings.
+- **Tips never block play,** show once, and can be skipped at the start or replayed from the menu.
 - **Point at the thing.** Highlight the atoms a tip is about, and don't cover them.
 - **Keep the deeper science for the curious,** in The Science: what fusion is, and what happens at each stage. Nobody needs it to play.
 - **Be accurate, because people learn from it.** Show the whole reaction, including the particles that escape.
