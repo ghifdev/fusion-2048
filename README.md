@@ -14,7 +14,7 @@ Slide the nuclei around a 4 by 4 board. Two tiles fuse only if the reaction is r
 - **Beryllium-8 is unstable:** hit it with another helium-4 within 3 moves, or it splits.
 - **Learn as you play:** a new player's first three swipes are guided, then tips pop up the first time each thing happens. Skip it at the start, or replay it from Settings.
 - **Supernova:** the fourth iron crushes the core into a neutron star. Your lighter atoms fly out with fresh nickel-56, which turns into iron. Tap to skip.
-- **Listen:** every fusion has its own piano note, rising from G to G as nuclei get heavier. Each new stage plays a higher chord, and the supernova falls from iron's high G and climbs back to it.
+- **Listen:** every fusion has its own piano note, rising from G to G as nuclei get heavier. Each new stage plays a higher chord, and the supernova falls from iron's high G and climbs back to it. Achievements ring two soft notes.
 - **Gallery:** every atom you fuse for the first time joins it. Tap one for its facts, its uses, and every way to make it. Ones you have not done yet are faded.
 - **Achievements:** ten feats, such as a supernova without Undo or doing every reaction. New star and Undo never reset the gallery or the achievements.
 - **Leaderboard:** the 20 best games on this phone. Type a name or stay Anonymous. It is local for now. Each game keeps its seed and moves, so a shared one can replay and check scores later.

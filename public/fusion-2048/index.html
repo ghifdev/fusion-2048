@@ -476,8 +476,11 @@ const card = (k, cls = '', end = '') => { const f = FEATS.find(f => f[0] === k),
 // New ones wait in line in the message box, and each shows for 3 seconds
 let cards = [], cardT = 0, boom = null; // boom: the supernova now playing, and cards wait for it
 const nextCard = () => { clearTimeout(cardT); cardT = 0; if (cards.length) cardT = setTimeout(() => { cards.shift(); nextCard(); paint(); }, 3000); };
+// An achievement chimes once, when its card appears, after the sounds of the move that earned it. Not when a star fizzles out: a loss must not sound like a win
+let rung = '', movedAt = 0;
+const chime = c => { if (c === rung) return; rung = c; if (FEATS.some(f => f[0] === c) && !(s.over && !s.won) && live()) sfx.feat(Math.max(.1, 1 - (Date.now() - movedAt) / 1000)); };
 const noRays = () => cells.querySelectorAll('.rays').forEach(e => e.remove());
-const noCards = () => { cards = []; nextCard(); noRays(); };
+const noCards = () => { cards = []; rung = ''; nextCard(); noRays(); };
 const owned = k => k === 'H1' || got.includes(k);
 const award = k => { if (got.includes(k)) return false; got.push(k); cards.push(k); if (!cardT && !boom) nextCard(); return true; };
 const feat = k => { if (award(k)) { paint(); save(); } };
@@ -677,6 +680,7 @@ const sfx = {
   split:() => { key(67, .6, .13); key(62, .6, .28); }, // from beryllium's note down
   stage:h => CHORD[h - 1].forEach((m, n) => key(m, .5, .42 + n * .03)),
   flash:() => { key(91, .22); key(98, .18, .06); }, // two gamma rays, high and quiet
+  feat:wait => { key(86, .35, wait); key(91, .35, wait + .13); }, // D then G, high and soft
   // Fizzled out: G major, falling and slowing down to one low G
   fizzle:() => [[79, 0], [74, .2], [71, .42], [67, .68], [62, 1], [43, 1.4]].forEach(([m, w]) => key(m, .5, .6 + w)),
   // Starts and ends on the note of fusing iron. The core falls from it faster and faster, then the chord climbs all the way back. Returns the notes, so a skip can stop them
@@ -750,6 +754,7 @@ function paint() {
   bonds.innerHTML = b;
   const c = sel < 0 && !boom && cards[0], box = c ? card(c, '', chev) : `<div>${sel >= 0 ? about(s.g[sel].k, h) : msg}</div>`;
   if (box !== boxNow) $('info').innerHTML = boxNow = box; // unchanged stays put, so a card does not pop twice
+  if (c) chime(c);
   $('info').classList.toggle('new', !!c); $('setBtn').classList.toggle('new', cards.length > 0 && !boom); $('info').classList.toggle('nil', sel < 0 && !msg && !c);
   pages();
   const end = s.over || (s.won && !s.seenWin); $('end').hidden = !end || !!boom; afterglow(end && !boom && s.won && !s.seenWin);
@@ -795,7 +800,7 @@ function move(dir) {
   if (h1 > h0) msg = `<b>${HEAT[h1][1]}!</b> ${HEAT[h1][2]} unlocked.`;
   else if (split.length) msg = `${mini('Be8')}${arrow}${mini('He4')}+${mini('He4')}<b>Too slow!</b>`;
   else if (f) { const x = R[f.r]; msg = `${mini(x[0])}+${mini(x[1])}${arrow}${makes(x)}${x[2] === 'Fe56' && !past.at(-1).won ? `<b>${irons(s.g)}/${IRONS}</b>` : ''}`; }
-  const won = s.won && !past.at(-1).won, over = s.over; if (won && !still.matches) boom = { t:[], a:[], notes:[] }; const first = earn(r.ev.fused, won); if (won || over) record(); else update(); if (won) nova(); else if (h1 > h0) flare(h1);
+  movedAt = Date.now(); const won = s.won && !past.at(-1).won, over = s.over; if (won && !still.matches) boom = { t:[], a:[], notes:[] }; const first = earn(r.ev.fused, won); if (won || over) record(); else update(); if (won) nova(); else if (h1 > h0) flare(h1);
   if (r.ev.fused.length || split.length || s.over) say(() => { sfx.fuse(r.ev.fused.map(x => x.r));
     if (won) { if (boom) boom.notes = sfx.nova(); else sfx.land(.6); } else if (over) sfx.fizzle(); else if (h1 > h0) sfx.stage(h1); else { if (split.length) sfx.split(); sfx.first(first); } });
   notice(r.ev, h0);
@@ -838,6 +843,7 @@ function nova() {
 function finale(skip) {
   if (!boom) return; const b = boom; boom = null; b.t.forEach(clearTimeout); document.documentElement.classList.remove('dark');
   if (skip) { b.notes.forEach(n => { try { n?.stop(); } catch {} }); sfx.land(); }
+  if (skip) movedAt = Date.now();
   cells.querySelectorAll('.core').forEach(e => e.classList.remove('core')); b.sky.style.pointerEvents = 'none'; b.sky.animate([{ opacity:1 }, { opacity:0 }], { duration:skip ? 200 : 500, fill:'forwards' }).onfinish = () => b.sky.remove();
   b.a.filter(a => !b.sky.contains(a.effect.target)).forEach(a => a.cancel()); nextCard(); paint();
 }
