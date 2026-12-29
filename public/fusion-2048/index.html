@@ -404,7 +404,7 @@ const TEST = new URLSearchParams(location.search).has('test'), KEY = TEST ? 'fus
 const start = (seed = Math.floor(Math.random() * 2 ** 32)) => { const rnd = dice(seed, -1), g = Array(16).fill(null), a = Math.floor(rnd() * 16), b = (a + 1 + Math.floor(rnd() * 15)) % 16;
   g[a] = { k:'H1', id:id() }; g[b] = { k:'H1', id:id() }; return { g, score:0, energy:0, peak:0, maxA:1, moves:0, over:false, won:false, seenWin:false, undone:false, game:Date.now().toString(36) + seed.toString(36), rules:RULES, seed, log:'' }; };
 const logged = (x, c) => x.log === undefined ? {} : { log:x.log + c }; // games from before the log have none
-let s = start(), past = [], best = 0, hints = true, sound = true, inside = false, sel = -1, msg = '', got = [], did = {}, scores = [], who = '', mine = '';
+let s = start(), past = [], best = 0, hints = true, sound = true, inside = false, sel = -1, msg = '', got = [], did = [], scores = [], who = '', mine = '';
 const pack = () => ({ s, past, bestScore:best, hints, sound, inside, tut, got, did, scores, who, mine });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch {} };
 const load = d => { if (!d?.s?.g || d.s.g.length !== 16 || d.s.g.some(t => t && !Object.hasOwn(N, t.k))) return;
@@ -417,7 +417,7 @@ const load = d => { if (!d?.s?.g || d.s.g.length !== 16 || d.s.g.some(t => t && 
     x.over = stuck(x.g, heat(x.peak)); });
   who = typeof d.who === 'string' ? d.who.slice(0, NAME) : ''; mine = d.mine || '';
   scores = Array.isArray(d.scores) ? d.scores.filter(e => e && Number.isFinite(e.score)) : best > s.score ? [{ id:'best', name:'', score:best }] : [];
-  did = d.did && typeof d.did === 'object' ? d.did : recount([...scores.filter(e => e.id !== s.game), { ...s, id:s.game }]); }; // the best score from before the leaderboard
+  did = Array.isArray(d.did) ? d.did : d.did ? Object.keys(d.did) : recount([...scores.filter(e => e.id !== s.game), { ...s, id:s.game }]); }; // the best score from before the leaderboard
 
 // ---- Gallery and achievements ----
 // The gallery holds every nucleus you have fused: quote, known for, used for. Hydrogen-1 is there from the start. Facts checked in December 2026
@@ -445,8 +445,8 @@ const MET = 100;
 const FEATS = [
   ['nova', 'Out with a Bang', 'Set off your first supernova', '#2f5bff', 'iNova'],
   ['clean', 'No Regrets', 'Go supernova without using Undo', '#7fdcd6', 'iClean'],
-  ['three', 'Hat Trick', 'Make 3 fusions in one swipe', '#ffcf4a', '×3'],
-  ['four', 'Four-Star Swipe', 'Make 4 fusions in one swipe', '#ff8f2b', '×4'],
+  ['four', 'Four-Star Swipe', 'Make 4 fusions in one swipe', '#ffcf4a', '×4'],
+  ['high', 'High Five', 'Make 5 fusions in one swipe', '#ff8f2b', '×5'],
   ['close', 'Cutting It Close', 'Save beryllium-8 on its last move', '#ff6f91', 'iClock'],
   ['hundred', 'Only a Matter of Time', `Have ${MET} positrons meet electrons in one star`, '#ff5fc0', 'e<sup>+</sup>'],
   ['fizzle', 'Bad Star Day', 'Let a star fizzle out', '#c0a8fa', 'iSad'],
@@ -454,19 +454,19 @@ const FEATS = [
   ['all', 'Gotta Fuse ’Em All', `Collect all ${Object.keys(ATOMS).length} atoms`, '#b6ecd9', 'iGrid'],
   ['every', 'Been There, Fused That', `Do all ${R.length} reactions`, '#7db4f7', 'iAtom']
 ];
-// How many times each reaction has happened, in all games. Undo takes back the last ones, but a reaction that has happened stays found
-const way = r => r[0] + '+' + r[1], tallyUp = (n, by, into = did) => { const w = way(R[n]); into[w] = Math.max(by < 0 ? 1 : 0, (into[w] || 0) + by); };
-// Games played before the count existed: replay the ones that were logged. One only counts if the replay ends the same way
+// The reactions that have ever happened, in any game. Undo does not take them back
+const way = r => r[0] + '+' + r[1], found = (n, list = did) => { const w = way(R[n]); if (!list.includes(w)) list.push(w); };
+// Games played before these were kept: replay the ones that were logged. One only counts if the replay ends the same way
 function recount(games) {
-  const all = {};
+  const all = [];
   for (const e of games) try {
-    if (!e.log || e.id === 'best') continue; let x = e.taught ? lessonStart() : start(e.seed), old = null, n = 0, taught = !!e.taught, pp = 0, was = 0; x.rules = e.rules; const mine = {};
-    for (const c of e.log) { const at = n++; if (c === 'k') { taught = false; continue; } if (c === 'z') { x.last.forEach(i => tallyUp(i, -1, mine)); x = old; pp = was; continue; }
-      const step = taught ? LESSON[[0, 1, 3][at]] : null, t = turn(x, { l:'left', r:'right', u:'up', d:'down' }[c], step ? () => step.rnd : dice(e.seed, at), id); old = x; was = pp; x = t.s; x.last = t.ev.fused.map(f => f.r); x.last.forEach(i => tallyUp(i, 1, mine)); pp += x.last.filter(i => i === 0).length; }
+    if (!e.log || e.id === 'best') continue; let x = e.taught ? lessonStart() : start(e.seed), old = null, n = 0, taught = !!e.taught, pp = 0, was = 0; x.rules = e.rules; const mine = [];
+    for (const c of e.log) { const at = n++; if (c === 'k') { taught = false; continue; } if (c === 'z') { x = old; pp = was; continue; }
+      const step = taught ? LESSON[[0, 1, 3][at]] : null, t = turn(x, { l:'left', r:'right', u:'up', d:'down' }[c], step ? () => step.rnd : dice(e.seed, at), id); old = x; was = pp; x = t.s; for (const f of t.ev.fused) { mine.push(f.r); if (f.r === 0) pp++; } }
     const extra = e.score - x.score; if (x.moves !== e.moves || extra < 0 || extra > pp * GAMMA) continue;
-    for (const w in mine) all[w] = (all[w] || 0) + mine[w];
+    mine.forEach(i => found(i, all));
   } catch {}
-  for (const k of got) { const ways = R.filter(r => r[2] === k); if (ways.length === 1) all[way(ways[0])] ||= 1; } // the only way to that atom
+  for (const k of got) { const ways = R.filter(r => r[2] === k); if (ways.length === 1) found(R.indexOf(ways[0]), all); } // the only way to that atom
   return all;
 }
 const tile = (c, inner) => `<span class="big" aria-hidden="true" style="--c:${c}">${inner}</span>`, chev = '<svg class="chev" aria-hidden="true"><use href="#iChev"/></svg>';
@@ -486,9 +486,9 @@ function earn(fused, won) {
   noRays();
   const first = fused.filter(f => award(R[f.r][2]));
   if (won) { award('nova'); if (!s.undone) award('clean'); }
-  if (fused.length > 2) award('three');
   if (fused.length > 3) award('four');
-  if (R.every(r => did[way(r)])) award('every');
+  if (fused.length > 4) award('high');
+  if (R.every(r => did.includes(way(r)))) award('every');
   if (fused.some(f => [f.a, f.b].some(t => t.k === 'Be8' && t.t <= 1))) award('close');
   if (irons(s.g) > IRONS && fused.some(f => R[f.r][2] === 'Fe56')) award('five');
   if (s.over && !s.won) award('fizzle');
@@ -546,8 +546,8 @@ function pages() {
   $('sci').hidden = !sci; $('page').hidden = sci; $('guide').classList.toggle('deep', trail.length > 1);
   $('guideT').innerHTML = sci ? 'The Science' : p in ATOMS ? '' : p === 'top' ? 'Leaderboard' : `${p === 'feats' ? 'Achievements' : 'Gallery'} <span id="count">${num(p)}</span>`;
   if (sci) $('life').innerHTML ||= LIFE.map(([n, t, d, x], i) => `<div><span class="dot" style="background:${GLOW[i]}"></span><b>${n}, ${t}<span>${d}</span></b>${x}</div>`).join('');
-  const goal = { hundred:`${Math.min(MET, s.met || 0)}/${MET}`, every:`${R.filter(r => did[way(r)]).length}/${R.length}`, all:count('atoms').join('/') };
-  const ways = k => R.filter(r => r[2] === k || r[4].includes(k)).sort((a, b) => (b[2] === k) - (a[2] === k)).map(r => { const n = did[way(r)]; return `<dd class="way${n ? '' : ' no'}">${mini(r[0])}+${mini(r[1])}${arrow}${makes([...r.slice(0, 5), []])}<b>${n ? '×' + pts(n) : 'Not yet'}</b></dd>`; }).join('');
+  const goal = { hundred:`${Math.min(MET, s.met || 0)}/${MET}`, every:`${did.length}/${R.length}`, all:count('atoms').join('/') };
+  const ways = k => R.filter(r => r[2] === k || r[4].includes(k)).sort((a, b) => (b[2] === k) - (a[2] === k)).map(r => { const has = did.includes(way(r)); return `<dd class="way${has ? '' : ' no'}">${mini(r[0])}+${mini(r[1])}${arrow}${makes([...r.slice(0, 5), []])}${has ? '' : '<b>Not yet</b>'}</dd>`; }).join('');
   const html = sci ? '' : p === 'top' ? board20() : p === 'feats' ? FEATS.map(f => got.includes(f[0]) ? card(f[0]) : card(f[0], ' no', f[0] in goal ? `<span class="goal">${goal[f[0]]}</span>` : '')).join('')
     : p === 'atoms' ? `<div class="grid">${Object.keys(ATOMS).map(k => { const has = owned(k); return `<button data-atom="${k}" class="${has ? '' : 'no'}" aria-label="${N[k][3]}${has ? '' : ', not found yet'}"${has ? '' : ' disabled'}>${big(k)}</button>`; }).join('')}</div>`
     : `<div class="atom">${big(p)}<h3>${N[p][3]}</h3><q>${ATOMS[p][0]}</q><dl><div><dt>Inside</dt><dd><span class="dot" style="background:#e5322d"></span> ${plural(N[p][1], 'proton')}, <span class="dot" style="background:#4a6a9e"></span> ${plural(N[p][2], 'neutron')}</dd></div><div><dt>How to make it</dt>${ways(p)}</div><div><dt>Known for</dt><dd>${ATOMS[p][1]}</dd></div><div><dt>Used for</dt><dd>${ATOMS[p][2]}</dd></div></dl></div>`;
@@ -775,7 +775,7 @@ function move(dir) {
   const h0 = heat(s.peak), r = turn(s, dir, l ? () => l.rnd : s.log === undefined ? Math.random : dice(s.seed, s.log.length), id); if (!r) return;
   hush(); board.classList.remove('no'); if (tut.on && tut.step < 5) tut = { ...tut, step:tut.step + 1 };
   past = [s]; // only the last move can be undone
-  s = { ...r.s, ...logged(s, dir[0]), last:r.ev.fused.map(f => f.r) }; s.last.forEach(n => tallyUp(n, 1)); best = Math.max(best, s.score); sel = -1;
+  s = { ...r.s, ...logged(s, dir[0]) }; r.ev.fused.forEach(f => found(f.r)); best = Math.max(best, s.score); sel = -1;
   const born = new Map(r.ev.born.map(b => [b.c, b.from])), split = r.ev.split;
   const drop = (t, c) => { const e = els.get(t.id); if (!e) return; els.delete(t.id); at(e, c); setTimeout(() => e.remove(), 130); };
   for (const f of r.ev.fused) { drop(f.a, f.at); drop(f.b, f.at); }
@@ -845,7 +845,7 @@ function afterglow(on) {
   const have = $('star').querySelector('.fly'); if (!on) { if (have) $('star').querySelectorAll('.fly').forEach(e => e.remove()); return; } if (have || still.matches) return;
   ['Fe56', 'O16', 'Ni56', 'He4', 'Si28', 'Fe56'].forEach((k, i) => $('star').append(flyer(k, 22 + i % 3 * 5, `left:0;top:${[90, 12, 78, 97, 6, 84][i]}%;--d:${34 + i * 5}s;--w:-${8 + i * 9}s`)));
 }
-const undo = () => { if (!past.length || lesson()) return; waiting = []; hush(); noCards(); if (tut.step === 4) tut = { ...tut, step:5 }; const w = s.seenWin && s.won, z = logged(s, 'z'); (s.last || []).forEach(n => tallyUp(n, -1)); s = past.pop(); s = { ...s, ...z, undone:true, ...(w && s.won ? { seenWin:true } : {}) }; msg = 'Undone.'; update(); recall(s.moves); rebuild(); save(); };
+const undo = () => { if (!past.length || lesson()) return; waiting = []; hush(); noCards(); if (tut.step === 4) tut = { ...tut, step:5 }; const w = s.seenWin && s.won, z = logged(s, 'z'); s = past.pop(); s = { ...s, ...z, undone:true, ...(w && s.won ? { seenWin:true } : {}) }; msg = 'Undone.'; update(); recall(s.moves); rebuild(); save(); };
 const fresh = () => { $('gate').hidden = true; hush(); noCards(); if (!lesson()) record(); waiting = []; past = []; if (lesson()) tut = { ...tut, step:0 }; s = lesson() ? lessonStart() : start(); msg = ''; recall(-1); rebuild(); save(); coach(); };
 const wide = matchMedia('(min-width:940px)');
 const guide = o => { $('guide').classList.toggle('open', o); if (o) scrollTo(0, 0); tint(); $('play').inert = o; (o ? $('shut') : $('setBtn')).focus(); };
@@ -955,14 +955,14 @@ function testPanel() {
   const SCENES = { Helium:near(170), Carbon:near(440), Oxygen:near(790), Silicon:near(1190), 'Beryllium splits':[300, [[2, 'Be8'], [12, 'H1']]],
     'Iron 1':[1300, at4('Fe52')], 'Iron 2':[1300, at4('Fe52', ...fe(1))], 'Iron 3':[1300, at4('Fe52', ...fe(2))], Supernova:[1300, at4('Fe52', ...fe(3))], Fizzle:full(0), 'Fizzle at 3 irons':full(3) };
   const DEMOS = { 'Atoms fly out':near(0), 'New stage':near(170), 'First beryllium':[300, [[0, 'He4'], [1, 'He4'], [15, 'He4'], [8, 'H1']]], 'It splits':SCENES['Beryllium splits'], 'First iron':SCENES['Iron 1'] };
-  const but = (...ks) => [...Object.keys(ATOMS), ...FEATS.map(f => f[0])].filter(x => !ks.includes(x)), two = [[0, 'He4'], [1, 'He4'], [8, 'C12'], [9, 'He4'], [15, 'H1']], trio = [[0, 'H1'], [1, 'H1'], [4, 'H1'], [5, 'H1'], [8, 'H1'], [9, 'H1'], [15, 'C12'], [12, 'H1'], [13, 'H1']];
+  const but = (...ks) => [...Object.keys(ATOMS), ...FEATS.map(f => f[0])].filter(x => !ks.includes(x)), two = [[0, 'He4'], [1, 'He4'], [8, 'C12'], [9, 'He4'], [15, 'H1']], rows = [[2, 'H1'], [3, 'H1'], ...[0, 1, 4, 5, 8, 9, 12, 13].map(c => [c, 'H1'])];
   const WINS = { 'New atom':[300, two.slice(2), []], 'Two new atoms':[300, two, []], 'Nothing new':[300, two, but()], 'Last atom':[300, two.slice(2), but('O16', 'all')], 'First supernova':[...SCENES.Supernova, but('nova', 'clean')],
-    'Saved in time':[300, [[0, 'Be8'], [1, 'He4'], [15, 'H1']], but('close')], 'Fifth iron':[1300, at4('Fe52', ...fe(4)), but('five')], '100th positron':[0, [[0, 'H1'], [1, 'H1']], but('hundred'), { met:MET - 1 }], '3 at once':[300, trio.slice(0, 7), but('three')], '4 at once':[300, trio, but('four')], 'Last reaction':[1300, [[0, 'O16'], [1, 'O16'], [15, 'H1']], but('every'), {}, 'O16+O16'], 'First fizzle':[...SCENES.Fizzle, but('fizzle')] };
+    'Saved in time':[300, [[0, 'Be8'], [1, 'He4'], [15, 'H1']], but('close')], 'Fifth iron':[1300, at4('Fe52', ...fe(4)), but('five')], '100th positron':[0, [[0, 'H1'], [1, 'H1']], but('hundred'), { met:MET - 1 }], '4 at once':[300, rows.slice(2), but('four')], '5 at once':[300, rows, but('high')], 'Last reaction':[1300, [[0, 'O16'], [1, 'O16'], [15, 'H1']], but('every'), {}, 'O16+O16'], 'First fizzle':[...SCENES.Fizzle, but('fizzle')] };
   const d = document.createElement('dialog'), open = document.createElement('button'); d.id = 'test'; d.ariaLabel = 'Test';
   d.innerHTML = '<h2>Test</h2><p>Pick a moment, then swipe left.</p><div></div><p>Achievements</p><div></div><p>Tutorial</p><div><button>Opening</button></div>'; document.body.append(d);
   const [play, wins, tips] = d.querySelectorAll('div'); tips.firstChild.onclick = () => { d.close(); teach(); };
   for (const [home, list] of [[play, SCENES], [wins, WINS], [tips, DEMOS]]) for (const [name, [energy, tiles, have, extra, miss]] of Object.entries(list)) { const b = document.createElement('button'); b.textContent = name; home.append(b);
-    b.onclick = () => { d.close(); $('gate').hidden = true; hush(); noCards(); if (have) got = [...have]; if (miss) did = Object.fromEntries(R.map(way).filter(w => w !== miss).map(w => [w, 5])); waiting = []; tut = { on:home === tips, step:5, seen:[] }; const g = Array(16).fill(null); tiles.forEach(([c, k]) => { g[c] = { k, id:id(), ...(k === 'Be8' ? { t:1 } : {}) }; });
+    b.onclick = () => { d.close(); $('gate').hidden = true; hush(); noCards(); if (have) got = [...have]; if (miss) did = R.map(way).filter(w => w !== miss); waiting = []; tut = { on:home === tips, step:5, seen:[] }; const g = Array(16).fill(null); tiles.forEach(([c, k]) => { g[c] = { k, id:id(), ...(k === 'Be8' ? { t:1 } : {}) }; });
       past = []; recall(-1); s = { ...start(), g, energy, peak:energy, maxA:Math.max(...tiles.map(x => A(x[1]))), won:irons(g) >= IRONS, seenWin:irons(g) >= IRONS, ...extra }; msg = `<b>${name}:</b> swipe left.`; stageNow = -1; rebuild(); save(); }; }
   open.textContent = 'Test'; open.className = 'go'; open.onclick = () => d.showModal(); document.querySelector('h1').replaceChildren(open);
   d.onclick = e => { if (e.target === d) d.close(); }; d.showModal();
