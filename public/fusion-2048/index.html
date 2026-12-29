@@ -105,7 +105,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 #fresh{width:98px;padding:0}#dock{display:flex;gap:10px;height:114px}.foot{display:flex;flex-direction:column;justify-content:flex-end}.foot .ico{width:52px;height:52px}.foot svg{width:26px;height:26px}
 #end{position:absolute;inset:0;border-radius:22px;background:#1d0510e6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;z-index:6;animation:fade .5s .25s backwards;cursor:default}
 #end[hidden],#gate[hidden]{display:none}#gate{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:22px;background:#1d0510a6;z-index:8;display:grid;place-items:center}#gate b{background:var(--glow);color:#2a0710;font-size:20px;font-weight:700;border-radius:14px;padding:14px 26px}@keyframes fade{0%{opacity:0}}
-#end .with{display:inline-flex;align-items:center;gap:8px}.with svg{width:22px;height:22px}#end h2{margin:0;font-size:clamp(25px,7vw,34px);line-height:1.08}#end p{margin:0;max-width:34ch}
+#end .with{display:inline-flex;align-items:center;gap:8px}.with svg{width:22px;height:22px}#end h2{margin:0;font-size:clamp(25px,7vw,34px);line-height:1.08}#end p{margin:0;max-width:34ch}#endW{font-weight:500;font-size:18px;line-height:1.3;text-wrap:balance}#endW[hidden]{display:none}#endW:not([hidden])+p{color:var(--dim)}
 #guide{position:fixed;inset:0;background:var(--ink);color:#2a0710;display:flex;flex-direction:column;z-index:10;visibility:hidden;transform:translateY(40px);opacity:0;transition:.2s;padding:0 16px}
 #scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -8px;padding:0 8px 32px}
 #guide.open{visibility:visible;transform:none;opacity:1}
@@ -153,11 +153,22 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 @keyframes flash{0%{opacity:0}12%{opacity:.85}100%{opacity:0}}
 #stage{position:absolute;inset:0;z-index:9;pointer-events:none;display:grid;place-items:center;opacity:0;font-weight:800;font-size:clamp(40px,14vw,76px);letter-spacing:-.02em;color:#fff;text-shadow:0 3px 0 #2a0710,0 0 26px #2a0710,0 0 10px #2a0710;animation:stage 1.6s ease-out}
 @keyframes stage{0%{opacity:0;transform:scale(.3)}16%{opacity:1;transform:scale(1.15)}26%,70%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.1)}}
+/* The supernova: the star goes dark, everything falls into the core, one white flash, then the atoms fly out */
+#sky{position:fixed;inset:0;z-index:12;overflow:hidden;cursor:default;touch-action:none}
+html.dark{--hot:#121a4a!important;--base:#05060f!important}#play>*,#thermo{transition:opacity .4s}.dark #play>:not(#mid),.dark #thermo,.dark #fx{opacity:.15}.dark .bond{display:none}
+.dark .tile .t{transition:opacity .4s,box-shadow .4s;opacity:.3}.dark .tile.core{z-index:3}.dark .tile.core .t{opacity:1;box-shadow:0 0 0 3px #fff,0 0 34px 8px #bcd0ff}
+#sky>*{position:absolute}#sky .bg{inset:0;background:radial-gradient(circle,#dbe5ff,#6f8dff 18%,#2f5bff 40%,#16226a 72%,#0b0d2e)}#sky .white{inset:0;background:#fff}
+#sky .ring{left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax;border-radius:50%;border:3vmax solid #fff6cf}
+#sky .dot{left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px #ffffff80,0 0 36px 16px #fff}
+#sky h2{inset:auto 0 calc(50% + 44px);margin:0;text-align:center;font-size:clamp(44px,15vw,92px);line-height:1;font-weight:800;letter-spacing:-.02em;color:#fff;text-shadow:0 3px 0 #2a0710,0 0 26px #0b0d2e}
+.fly{position:absolute;width:1em;height:1em;margin:-.5em;border-radius:.2em;background:var(--c);color:#2a0710;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -.07em 0 #2a071030}.fly b{font-weight:800;font-size:.42em;line-height:1}.fly span{font-weight:700;font-size:.23em;align-self:flex-start;margin-top:1.15em;line-height:1}.fly .fly{inset:0;width:auto;height:auto;margin:0;font-size:1em;border-radius:.2em}
+/* Afterward a few of them drift behind the page */
+#star .fly{opacity:.7;animation:adrift var(--d) linear var(--w) infinite}@keyframes adrift{0%{transform:translate(-20vw,0) rotate(-20deg)}100%{transform:translate(120vw,-14vh) rotate(40deg)}}
 /* Phone browsers paint the page background behind their toolbars, so it matches the outer ring and the rings fade into it */
 @media(max-width:939px){:root{--edge:color-mix(in oklab,var(--hot) 46%,var(--base))}#star i:nth-child(1){--m:54%!important}#star i:nth-child(2){--m:62%!important}#star i:nth-child(3){--m:70%!important}#star i:nth-child(4){--m:80%!important}html,#star{background:var(--edge)}#star{transition:background-color 1s}#star::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--edge),transparent 90px calc(100% - 110px),var(--edge))}}
 /* Safari 26 keeps the first color it sees behind any fixed layer that fills the screen, and paints its bars with it for good.
    So nothing screen-sized may be fixed at z-index 0 or above: then the bars show the live page background instead, which turns cream while a page is open */
-@media(max-width:939px){html:has(#guide.open){background:var(--ink)}#guide{position:absolute;transform:none}#fx,#flash{position:absolute;inset:auto;left:var(--fx,0);top:var(--fy,0);width:var(--fw,100%);height:var(--fh,100%)}}
+@media(max-width:939px){html:has(#guide.open){background:var(--ink)}#guide{position:absolute;transform:none}#fx,#flash,#sky{position:absolute;inset:auto;left:var(--fx,0);top:var(--fy,0);width:var(--fw,100%);height:var(--fh,100%)}}
 /* Phones: the page stays put and only the guide scrolls. Very short screens still scroll so nothing is out of reach */
 @media(max-width:939px) and (min-height:520px){html,body{overflow:hidden;overscroll-behavior:none}#play{padding-block:8px}#play>#mid{min-height:180px}}
 /* Phones held sideways: board on the left, everything else on the right */
@@ -199,7 +210,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
   <div class="row stats wide"><div>Score<b id="score"></b></div><div>Best<b id="best"></b></div><div>Heaviest<b id="top"></b></div><div>Heat<b id="temp"></b></div></div>
   <div id="mid"><div id="board" role="application" tabindex="0" aria-label="Game board. Use the arrow keys to slide the nuclei."><canvas id="fx" aria-hidden="true"></canvas><div id="cells"></div>
     <button id="gate" hidden><b>Tap to play</b></button>
-    <div id="end" hidden><h2 id="endT"></h2><p id="endP"></p><div class="row"><button id="endR" class="with" aria-label="Leaderboard"><svg aria-hidden="true"><use href="#iRank"/></svg><span></span></button><button id="endS" class="with"><svg aria-hidden="true"><use href="#iShare"/></svg><span>Share</span></button></div><div class="row"><button id="endA"></button><button id="endB" class="go">New star</button></div></div></div>
+    <div id="end" hidden><h2 id="endT"></h2><p id="endW">The iron in your blood was made in exploding stars.</p><p id="endP"></p><div class="row"><button id="endR" class="with" aria-label="Leaderboard"><svg aria-hidden="true"><use href="#iRank"/></svg><span></span></button><button id="endS" class="with"><svg aria-hidden="true"><use href="#iShare"/></svg><span>Share</span></button></div><div class="row"><button id="endA"></button><button id="endB" class="go">New star</button></div></div></div>
     <div id="thermo" role="meter" aria-label="Heat towards the next fuel" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i><span id="nextF"></span><u id="nowF"></u></div></div>
   <div id="dock" class="wide"><div id="info" aria-live="polite"></div>
     <div class="foot"><button id="setBtn" class="ico" aria-label="Menu" title="Menu"><svg aria-hidden="true"><use href="#iGear"/></svg></button></div></div>
@@ -228,7 +239,8 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
   <div class="life" id="life"></div>
   <h3>Why does it end at iron?</h3>
   <ul><li>Fusing iron uses energy instead of releasing it, so nothing holds the core up any more.</li>
-  <li>The core collapses in under a second, and the outer layers blast into space: a <b>supernova</b>.</li>
+  <li>The core collapses in under a second, into a <b>neutron star</b> or a black hole. The outer layers blast into space: a <b>supernova</b>.</li>
+  <li>The blast also makes fresh nickel, <sup>56</sup>Ni. It turns into iron, <sup>56</sup>Fe, over the next few months.</li>
   <li>The oxygen you breathe and the iron in your blood came from stars.</li></ul>
   <h3>Reading a tile</h3>
   <p>Raised number = <span class="dot" style="background:#e5322d"></span> protons + <span class="dot" style="background:#4a6a9e"></span> neutrons.</p>
@@ -438,12 +450,12 @@ const big = k => tile(COL[k], `<span>${A(k)}</span><b>${N[k][0]}</b>`);
 const card = (k, cls = '', end = '') => { const f = FEATS.find(f => f[0] === k), [pic, title, text] = f ? [tile(f[3], f[4][0] === 'i' ? `<svg${k === 'nova' ? '' : ' class="line"'}><use href="#${f[4]}"/></svg>` : `<b>${f[4]}</b>`), f[1], f[2]] : [big(k), N[k][3], ''];
   return `<div class="ach${cls}">${pic}<div>${f ? '' : '<small>New atom</small>'}<b>${title}</b>${text}</div>${end}</div>`; };
 // New ones wait in line in the message box, and each shows for 3 seconds
-let cards = [], cardT = 0;
+let cards = [], cardT = 0, boom = null; // boom: the supernova now playing, and cards wait for it
 const nextCard = () => { clearTimeout(cardT); cardT = 0; if (cards.length) cardT = setTimeout(() => { cards.shift(); nextCard(); paint(); }, 3000); };
 const noRays = () => cells.querySelectorAll('.rays').forEach(e => e.remove());
 const noCards = () => { cards = []; nextCard(); noRays(); };
 const owned = k => k === 'H1' || got.includes(k);
-const award = k => { if (got.includes(k)) return false; got.push(k); cards.push(k); if (!cardT) nextCard(); return true; };
+const award = k => { if (got.includes(k)) return false; got.push(k); cards.push(k); if (!cardT && !boom) nextCard(); return true; };
 const feat = k => { if (award(k)) { paint(); save(); } };
 // Called after each move. Returns the fusions that were new
 function earn(fused, won) {
@@ -549,7 +561,7 @@ function notice(ev, before) {
 // Show whatever comes next: a lesson step, or one waiting tip
 function coach() {
   hush(); if (!$('gate').hidden) return; // it starts after the tap
-  if (!tut.on || !$('end').hidden) { waiting = []; return; }
+  if (!tut.on || boom || !$('end').hidden) { waiting = []; return; }
   if (tut.step === 3 && sel < 0) { sel = 3; paint(); }
   if (tut.step < 5) { const l = LESSON[tut.step]; tipT = setTimeout(() => bubble(l), l.wait); return; }
   waiting = waiting.map(w => ({ ...w, ids:w.ids.filter(i => s.g.some(t => t?.id === i)), some:w.ids.length })).filter(w => !w.some || w.ids.length); // its atoms may be gone by now
@@ -609,7 +621,7 @@ const catchUp = () => { const l = late; late = null; if (l && live() && Date.now
 const say = play => { if (live()) play(); else if (sound) late = { play, at:Date.now() }; };
 // Leaving the game can kill iPhone audio while it still claims to be running, so drop it and start fresh on the next touch
 function rest() { late = null; channel(false); const c = ac; ac = null; try { c?.close().catch(() => {}); } catch {} }
-document.addEventListener('visibilitychange', () => { if (document.hidden) rest(); else gate(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { finale(false); rest(); } else gate(); });
 addEventListener('pagehide', rest); addEventListener('pageshow', e => { if (e.persisted) { rest(); gate(); } });
 // iPhones only allow sound after a tap, and a swipe does not count. So phones ask for one tap on opening or returning
 function gate() { const show = sound && !live() && matchMedia('(pointer:coarse)').matches && $('end').hidden; $('gate').hidden = !show; if (show) hush(); }
@@ -623,12 +635,13 @@ const RING = 1; // seconds each note lasts, fade included
 function key(m, vol, wait = 0) { if (!live() || !piano.length) return;
   const p = piano.reduce((a, b) => Math.abs(b.key - m) < Math.abs(a.key - m) ? b : a), n = ac.createBufferSource(), g = ac.createGain();
   n.buffer = p.buf; n.playbackRate.value = 2 ** ((m - p.key) / 12); n.connect(g); g.connect(out);
-  const t = ac.currentTime + wait; g.gain.setValueAtTime(vol, t); g.gain.setValueAtTime(vol, t + RING * .35); g.gain.linearRampToValueAtTime(0, t + RING); n.start(t); n.stop(t + RING); }
+  const t = ac.currentTime + wait; g.gain.setValueAtTime(vol, t); g.gain.setValueAtTime(vol, t + RING * .35); g.gain.linearRampToValueAtTime(0, t + RING); n.start(t); n.stop(t + RING); return n; }
 // Every fusion has its own note, rising from G to G over four octaves of the G scale (G A B D E) as nuclei get heavier
 const RANK = R.map((r, i) => i).sort((a, b) => A(R[a][2]) - A(R[b][2]) || A(R[a][0]) + A(R[a][1]) - A(R[b][0]) - A(R[b][1]));
 const noteOf = n => 55 + [0, 2, 4, 7, 9][n % 5] + 12 * Math.floor(n / 5), pitch = R.map((r, i) => noteOf(RANK.indexOf(i)));
 // Each new stage has a higher chord, C D Em D7, that finally lands on G when the star goes supernova
-const CHORD = [[60, 64, 67, 72], [62, 66, 69, 74], [64, 67, 71, 76], [66, 69, 72, 74, 78]], NOVA = [43, 55, 59, 62, 67, 71, 74, 79, 83, 86, 91];
+const CHORD = [[60, 64, 67, 72], [62, 66, 69, 74], [64, 67, 71, 76], [66, 69, 72, 74, 78]], NOVA = [43, 55, 59, 62, 67, 71, 74, 79, 83, 86, 91], LAND = [43, 55, 62, 67, 71, 79];
+const BOOM = { dark:.25, fall:.85, flash:1.55, end:4 }; // when each part of the supernova starts, in seconds
 // Moving is silent. Only fusion, fission, a positron meeting an electron, and the end of a game make a sound
 const sfx = {
   fuse:list => [...list].sort((a, b) => pitch[a] - pitch[b]).forEach((i, n) => key(pitch[i], .8, .09 + n * .1)),
@@ -640,7 +653,9 @@ const sfx = {
   fizzle:() => [[79, 0], [74, .2], [71, .42], [67, .68], [62, 1], [59, 1.4], [55, 1.4], [43, 1.4]].forEach(([m, w]) => key(m, .5, .6 + w)),
   // Full, with some iron made: a soft C chord settling onto G, gentler than the supernova
   full:() => { [60, 64, 67, 72].forEach((m, n) => key(m, .32, .6 + n * .05)); [55, 62, 67, 71].forEach((m, n) => key(m, .36, 1.4 + n * .09)); },
-  nova:() => NOVA.forEach((m, n) => key(m, .5, .42 + n * .07))
+  // The core falls faster and faster, then the chord climbs and lands once more. Returns the notes, so a skip can stop them
+  nova:() => [...[55, 50, 47, 43, 38, 35, 31].map((m, n) => key(m, .35, BOOM.fall + .62 * Math.sqrt(n / 7))), key(31, .9, BOOM.flash), key(43, .7, BOOM.flash), ...NOVA.map((m, n) => key(m, .5, BOOM.flash + .1 + n * .1)), ...LAND.map((m, n) => key(m, .4, BOOM.flash + 1.5 + n * .04))],
+  land:() => LAND.forEach((m, n) => key(m, .45, n * .04))
 };
 
 const cells = $('cells'), els = new Map();
@@ -653,7 +668,7 @@ function add(t, c, cls, from = c) {
   at(d, from); cells.append(d); els.set(t.id, d);
   if (from !== c) { d.offsetWidth; at(d, c); }
 }
-function rebuild() { cells.querySelectorAll('.tile').forEach(e => e.remove()); els.clear(); s.g.forEach((t, c) => t && add(t, c)); sel = -1; paint(); }
+function rebuild() { if (boom) finale(false); cells.querySelectorAll('.tile').forEach(e => e.remove()); els.clear(); s.g.forEach((t, c) => t && add(t, c)); sel = -1; paint(); }
 
 // The star goes from red through gold to blue. It warms a little within a stage and jumps when the next one unlocks
 const GLOW = ['#b92d1e', '#d9600f', '#b58000', '#3a90bb', '#2f5bff'];
@@ -707,14 +722,14 @@ function paint() {
     }
   }
   bonds.innerHTML = b;
-  const c = sel < 0 && cards[0], box = c ? card(c, '', chev) : `<div>${sel >= 0 ? about(s.g[sel].k, h) : msg}</div>`;
+  const c = sel < 0 && !boom && cards[0], box = c ? card(c, '', chev) : `<div>${sel >= 0 ? about(s.g[sel].k, h) : msg}</div>`;
   if (box !== boxNow) $('info').innerHTML = boxNow = box; // unchanged stays put, so a card does not pop twice
-  $('info').classList.toggle('new', !!c); $('setBtn').classList.toggle('new', cards.length > 0); $('info').classList.toggle('nil', sel < 0 && !msg && !c);
+  $('info').classList.toggle('new', !!c); $('setBtn').classList.toggle('new', cards.length > 0 && !boom); $('info').classList.toggle('nil', sel < 0 && !msg && !c);
   pages();
-  const end = s.over || (s.won && !s.seenWin); $('end').hidden = !end;
+  const end = s.over || (s.won && !s.seenWin); $('end').hidden = !end || !!boom; afterglow(end && !boom && s.won && !s.seenWin);
   if (end) {
     const win = s.won && !s.seenWin;
-    $('endT').textContent = ending();
+    $('endT').textContent = ending(); $('endW').hidden = !win;
     const keep = win && !s.over; $('endA').innerHTML = keep ? 'Keep fusing' : $('undo').innerHTML; $('endA').ariaLabel = keep ? null : 'Undo'; $('endA').classList.toggle('ico', !keep); $('endA').hidden = !keep && !past.length;
   }
 }
@@ -727,7 +742,7 @@ function about(k, h) {
 }
 
 function move(dir) {
-  if (!$('end').hidden || $('guide').classList.contains('open') || document.querySelector('dialog[open]')) return;
+  if (boom || !$('end').hidden || $('guide').classList.contains('open') || document.querySelector('dialog[open]')) return;
   if (asked) ask(false);
   const l = lesson() && LESSON[tut.step];
   if (l && l.dir !== dir) { board.classList.remove('no'); board.offsetWidth; board.classList.add('no'); return; } // the bubble shakes its head
@@ -754,9 +769,9 @@ function move(dir) {
   if (h1 > h0) msg = `<b>${HEAT[h1][1]}!</b> ${HEAT[h1][2]} unlocked.`;
   else if (split.length) msg = `${mini('Be8')}${arrow}${mini('He4')}+${mini('He4')}<b>Too slow!</b>`;
   else if (f) { const x = R[f.r]; msg = `${mini(x[0])}+${mini(x[1])}${arrow}${makes(x)}${x[2] === 'Fe56' && !past.at(-1).won ? `<b>${irons(s.g)}/${IRONS}</b>` : ''}`; }
-  const won = s.won && !past.at(-1).won, over = s.over, first = earn(r.ev.fused, won); if (won || over) record(); else update(); if (won) nova(); else if (h1 > h0) flare(h1);
+  const won = s.won && !past.at(-1).won, over = s.over; if (won && !still.matches) boom = { t:[], a:[], notes:[] }; const first = earn(r.ev.fused, won); if (won || over) record(); else update(); if (won) nova(); else if (h1 > h0) flare(h1);
   if (r.ev.fused.length || split.length || s.over) say(() => { sfx.fuse(r.ev.fused.map(x => x.r));
-    if (won) sfx.nova(); else if (over) sfx[irons(s.g) ? 'full' : 'fizzle'](); else if (h1 > h0) sfx.stage(h1); else { if (split.length) sfx.split(); sfx.first(first); } });
+    if (won) { if (boom) boom.notes = sfx.nova(); else sfx.land(); } else if (over) sfx[irons(s.g) ? 'full' : 'fizzle'](); else if (h1 > h0) sfx.stage(h1); else { if (split.length) sfx.split(); sfx.first(first); } });
   notice(r.ev, h0);
   // Links wait until thrown-out tiles have landed
   if (r.ev.born.some(b => b.from >= 0)) { bonds.className = 'late'; clearTimeout(lateT); lateT = setTimeout(() => { bonds.className = ''; }, 850); }
@@ -769,6 +784,40 @@ function flare(h) {
   f.id = 'flash'; f.style.cssText = `--c:${GLOW[h]};--x:${b.left + b.width / 2}px;--y:${b.top + b.height / 2}px`;
   n.id = 'stage'; n.textContent = HEAT[h][2].split(' ')[0]; f.ariaHidden = n.ariaHidden = 'true';
   board.append(f, n); f.onanimationend = n.onanimationend = e => e.target.remove();
+}
+// The supernova. The iron core is crushed into a neutron star, so only the lighter atoms fly out, with new nickel that turns into iron
+const flyer = (k, z, css = '') => { const [a, n, c] = k === 'Ni56' ? [56, 'Ni', '#b6e36a'] : [A(k), N[k][0], COL[k]], d = document.createElement('div'); d.className = 'fly'; d.style.cssText = `--c:${c};font-size:${z}px;${css}`; d.innerHTML = `<span>${a}</span><b>${n}</b>`; return d; };
+function nova() {
+  if (!boom) { $('end').animate([{ opacity:0 }, { opacity:1 }], 900); return; } // less motion: only a soft fade
+  const b = boom, root = document.documentElement.classList, sky = document.createElement('div'), after = (t, f) => b.t.push(setTimeout(f, t * 1000)), run = (e, k, t, ease = 'ease-out') => { const a = e.animate(k, { duration:t * 1000, easing:ease, fill:'forwards' }); b.a.push(a); return a; };
+  const put = (html, cls) => { const d = document.createElement(html); d.className = cls; sky.append(d); return d; };
+  sky.id = 'sky'; sky.ariaHidden = 'true'; board.append(sky); b.sky = sky; sky.onclick = () => finale(true);
+  after(BOOM.dark, () => { s.g.forEach(t => t?.k === 'Fe56' && els.get(t.id)?.classList.add('core')); root.add('dark'); tint(); });
+  after(BOOM.fall, () => s.g.forEach((t, c) => { const e = t && els.get(t.id); if (e) run(e, [{ transform:`translate(${c % 4 * 100}%,${(c >> 2) * 100}%)` }, { transform:'translate(150%,150%) scale(.12)' }], BOOM.flash - BOOM.fall, 'cubic-bezier(.7,0,1,.6)'); }));
+  after(BOOM.flash - .1, () => { const w = put('div', 'white'); w.style.zIndex = 9; run(w, [{ opacity:0 }, { opacity:1, offset:.12 }, { opacity:1, offset:.3 }, { opacity:0 }], 1); });
+  after(BOOM.flash + .05, () => {
+    root.remove('dark'); tint(); put('div', 'bg'); const T = BOOM.end - BOOM.flash + .4;
+    for (let i = 0; i < 4; i++) { const o = put('div', 'ring'); o.style.opacity = 0; b.a.push(o.animate([{ transform:'scale(.02)', opacity:.9 }, { transform:'scale(1)', opacity:0 }], { duration:2200, delay:i * 260, easing:'cubic-bezier(.2,.6,.5,1)' })); }
+    put('div', 'dot'); const light = s.g.filter(t => t && t.k !== 'Fe56').map(t => t.k), all = [], z = Math.min(64, Math.max(44, Math.min(W, H) * .15)), rx = Math.min(W * .4, 460), ry = H * .4, turn = Math.random() * 6.283, low = z / 2 - 40, high = -z / 2 - 52 - Math.min(92, Math.max(44, W * .15));
+    const clear = (y, x) => y > low || y < high ? y : high > -H * .44 && (y < (low + high) / 2 || Math.abs(x) < 90) ? high : Math.abs(x) < 90 ? -y : low; // never behind the title
+    for (let i = 0; i < 5 || light.length; i++) { if (i < 5) all.push('Ni56'); if (light.length) all.push(light.shift()); if (light.length > 5 - i) all.push(light.shift()); }
+    all.forEach((k, i) => { const a = turn + i / all.length * 6.283, m = .82 + i % 3 * .14, x = Math.cos(a) * rx * m, y = clear(Math.sin(a) * ry * m, x), q = (i % 2 ? 1 : -1) * (15 + i * 7 % 20), e = flyer(k, z * (k === 'Ni56' ? 1.1 : .75 + (A(k) / 100)), 'left:50%;top:50%'); sky.append(e);
+      run(e, [{ transform:'scale(.1)', easing:'cubic-bezier(.1,.7,.4,1)' }, { transform:`translate(${x}px,${y}px) rotate(${q * .5}deg)`, offset:.42, easing:'linear' }, { transform:`translate(${x * 1.35}px,${y * 1.35}px) rotate(${q}deg)` }], T, 'linear');
+      if (k === 'Ni56') { const f = flyer('Fe56', 0, 'font-size:inherit;opacity:0'); f.style.fontSize = ''; e.append(f); after(1.15 + i % 5 * .12, () => run(f, [{ opacity:0 }, { opacity:1 }], .35)); } });
+    const h = put('h2', ''); h.textContent = 'Supernova!'; run(h, [{ opacity:0, transform:'scale(.3)' }, { opacity:1, transform:'scale(1.12)', offset:.7 }, { opacity:1, transform:'none' }], .45);
+  });
+  after(BOOM.end, () => finale(false));
+}
+// The end of it, or a tap to skip
+function finale(skip) {
+  if (!boom) return; const b = boom; boom = null; b.t.forEach(clearTimeout); document.documentElement.classList.remove('dark');
+  if (skip) { b.notes.forEach(n => { try { n?.stop(); } catch {} }); sfx.land(); }
+  cells.querySelectorAll('.core').forEach(e => e.classList.remove('core')); b.sky.style.pointerEvents = 'none'; b.sky.animate([{ opacity:1 }, { opacity:0 }], { duration:skip ? 200 : 500, fill:'forwards' }).onfinish = () => b.sky.remove();
+  b.a.filter(a => !b.sky.contains(a.effect.target)).forEach(a => a.cancel()); nextCard(); paint();
+}
+function afterglow(on) {
+  const have = $('star').querySelector('.fly'); if (!on) { if (have) $('star').querySelectorAll('.fly').forEach(e => e.remove()); return; } if (have || still.matches) return;
+  ['Fe56', 'O16', 'Ni56', 'He4', 'Si28', 'Fe56'].forEach((k, i) => $('star').append(flyer(k, 22 + i % 3 * 5, `left:0;top:${[90, 12, 78, 97, 6, 84][i]}%;--d:${34 + i * 5}s;--w:-${8 + i * 9}s`)));
 }
 const undo = () => { if (!past.length || lesson()) return; waiting = []; hush(); noCards(); if (tut.step === 4) tut = { ...tut, step:5 }; const w = s.seenWin && s.won, z = logged(s, 'z'); s = past.pop(); s = { ...s, ...z, undone:true, ...(w && s.won ? { seenWin:true } : {}) }; msg = 'Undone.'; update(); recall(s.moves); rebuild(); save(); };
 const fresh = () => { $('gate').hidden = true; hush(); noCards(); if (!lesson()) record(); waiting = []; past = []; if (lesson()) tut = { ...tut, step:0 }; s = lesson() ? lessonStart() : start(); msg = ''; recall(-1); rebuild(); save(); coach(); };
@@ -810,6 +859,7 @@ $('info').onclick = () => { const k = sel < 0 && cards[0]; if (k) show(k in ATOM
 $('shut').onclick = back;
 wide.addEventListener('change', e => { if (e.matches && $('guide').classList.contains('open')) { $('guide').classList.remove('open'); tint(); $('play').inert = false; } });
 addEventListener('keydown', e => {
+  if (boom) { if (['Escape', 'Enter', ' '].includes(e.key)) finale(true); return e.preventDefault(); }
   if (e.key === 'Escape' && $('guide').classList.contains('open')) return back();
   if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || $('guide').contains(e.target)) return;
   const d = { ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down', a:'left', d:'right', w:'up', s:'down' }[e.key];
@@ -817,7 +867,7 @@ addEventListener('keydown', e => {
 });
 // Swipe to move, tap to inspect
 let down = null; const board = $('board');
-board.addEventListener('pointerdown', e => { if (e.target.closest('#end,#skip,#gate')) return; down = [e.clientX, e.clientY]; try { board.setPointerCapture(e.pointerId); } catch {} });
+board.addEventListener('pointerdown', e => { if (e.target.closest('#end,#skip,#gate,#sky')) return; down = [e.clientX, e.clientY]; try { board.setPointerCapture(e.pointerId); } catch {} });
 board.addEventListener('pointermove', e => { if (!down) return; const x = e.clientX - down[0], y = e.clientY - down[1];
   if (Math.max(Math.abs(x), Math.abs(y)) > 26) { down = null; move(Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : (y > 0 ? 'down' : 'up')); } });
 board.addEventListener('pointerup', e => { if (!down) return; down = null; const b = cells.getBoundingClientRect();
@@ -844,7 +894,6 @@ function leave(c, col) { if (still.matches) return; const b = cells.getBoundingC
 const GAMMA = 2;
 function bonus(m) { s = { ...s, score:s.score + GAMMA }; past = past.map(x => m <= x.moves ? { ...x, score:x.score + GAMMA } : x); best = Math.max(best, s.score); update(); tally(); save(); feat('meet'); }
 const recall = m => { parts = parts.filter(p => !(p.m > m)); ghosts = ghosts.filter(o => !(o.m > m)); };
-function nova() { if (still.matches) return; const b = board.getBoundingClientRect(); for (let i = 0; i < 7; i++) pops.push({ x:b.left + b.width / 2, y:b.top + b.height / 2, t:-i * .09, a:i, big:1 }); }
 function tick(dt) {
   const pos = parts.filter(p => p.q > 0), ele = parts.filter(p => p.q < 0);
   for (const p of pos) for (const e of ele) { // opposite charges attract
@@ -855,7 +904,7 @@ function tick(dt) {
   for (const p of parts) { p.age += dt; const v = Math.hypot(p.vx, p.vy) || 1, cap = p.q > 0 ? 80 : 60, base = p.q > 0 ? 34 : 20, w = v > cap ? cap / v : 1 + (base / v - 1) * dt * .8;
     p.vx *= w; p.vy *= w; p.x += p.vx * dt; p.y += p.vy * dt;
     if (p.x < 4 && p.vx < 0 || p.x > W - 4 && p.vx > 0) p.vx *= -1; if (p.y < 4 && p.vy < 0 || p.y > H - 4 && p.vy > 0) p.vy *= -1; }
-  parts = parts.filter(p => !p.gone); for (const o of pops) o.t += dt; pops = pops.filter(o => o.t < (o.big ? 1.3 : 1));
+  parts = parts.filter(p => !p.gone); for (const o of pops) o.t += dt; pops = pops.filter(o => o.t < 1);
   for (const o of ghosts) o.d += 55 * dt; ghosts = ghosts.filter(o => o.d < W + H);
   for (let n = parts.filter(p => p.q < 0).length; n < many; n++) electron(true);
 }
@@ -864,10 +913,10 @@ function draw() {
   for (const o of ghosts) { const x = o.x + o.c * o.d, y = o.y + o.n * o.d; g2.fillStyle = o.col; g2.globalAlpha = .22; g2.beginPath(); g2.arc(x, y, 9, 0, 7); g2.fill(); g2.globalAlpha = 1; g2.beginPath(); g2.arc(x, y, 5, 0, 7); g2.fill(); }
   for (const p of parts) { g2.fillStyle = p.q > 0 ? CP : CE; g2.globalAlpha = .22; g2.beginPath(); g2.arc(p.x, p.y, 9, 0, 7); g2.fill(); g2.globalAlpha = 1; g2.beginPath(); g2.arc(p.x, p.y, 5, 0, 7); g2.fill();
     g2.fillStyle = '#1d0510'; g2.fillRect(p.x - 2.5, p.y - .75, 5, 1.5); if (p.q > 0) g2.fillRect(p.x - .75, p.y - 2.5, 1.5, 5); }
-  for (const o of pops) { if (o.t < 0) continue;
-    if (!o.big) { g2.globalAlpha = Math.min(1, 2 - 2 * o.t); g2.fillStyle = '#fff6cf'; g2.font = '800 16px Rubik,system-ui,sans-serif'; g2.textAlign = 'center'; g2.fillText('+' + GAMMA, o.x, o.y - 12 - 22 * o.t); if (o.t > .55) continue; }
-    const k = o.t / (o.big ? 1.3 : .55), r = (o.big ? Math.max(W, H) * .8 : 30) * Math.sqrt(k); g2.globalAlpha = 1 - k; g2.strokeStyle = '#fff6cf'; g2.lineWidth = (o.big ? 16 : 4) * (1 - k) + 1; g2.beginPath(); g2.arc(o.x, o.y, r, 0, 7); g2.stroke();
-    if (!o.big) for (const z of [1, -1]) { const c = Math.cos(o.a) * z, n = Math.sin(o.a) * z, q = 130 * k; g2.beginPath(); g2.moveTo(o.x + c * q, o.y + n * q); g2.lineTo(o.x + c * (q + 26), o.y + n * (q + 26)); g2.stroke(); } }
+  for (const o of pops) {
+    g2.globalAlpha = Math.min(1, 2 - 2 * o.t); g2.fillStyle = '#fff6cf'; g2.font = '800 16px Rubik,system-ui,sans-serif'; g2.textAlign = 'center'; g2.fillText('+' + GAMMA, o.x, o.y - 12 - 22 * o.t); if (o.t > .55) continue;
+    const k = o.t / .55, r = 30 * Math.sqrt(k); g2.globalAlpha = 1 - k; g2.strokeStyle = '#fff6cf'; g2.lineWidth = 4 * (1 - k) + 1; g2.beginPath(); g2.arc(o.x, o.y, r, 0, 7); g2.stroke();
+    for (const z of [1, -1]) { const c = Math.cos(o.a) * z, n = Math.sin(o.a) * z, q = 130 * k; g2.beginPath(); g2.moveTo(o.x + c * q, o.y + n * q); g2.lineTo(o.x + c * (q + 26), o.y + n * (q + 26)); g2.stroke(); } }
   g2.globalAlpha = 1;
 }
 function loop(t) { const dt = Math.min(.05, (t - lastT) / 1000 || 0); lastT = t; tick(dt); draw(); raf = requestAnimationFrame(loop); }
