@@ -27,13 +27,18 @@ Then open http://localhost:2048/fusion-2048/
 
 **On a phone on the same Wi-Fi:** find your Mac's address with `ipconfig getifaddr "$(route -n get default | awk '/interface/{print $2}')"` and open `http://<that address>:2048/fusion-2048/`. If macOS asks whether Python may accept incoming connections, allow it. Stop the server with Ctrl+C when you are done, as anyone on the same network can open it.
 
+## Home Screen and sharing
+
+- **iPhone:** in Safari, tap Share, then Add to Home Screen. The game opens full screen, with its own save, so it starts from zero there.
+- **Link preview:** the picture is `share.jpg`. Its address is written in full in `index.html`, so change it there if the game ever moves.
+
 ## Test mode
 
 Add `?test` to the address to jump to one swipe before each big moment, such as a stage unlock or the supernova. It keeps a separate save, so your real game is safe.
 
 ## Project layout
 
-The game is one file, `public/fusion-2048/index.html`, plus its piano notes in `piano/`. The folder matches the address it is meant to be served from, `/fusion-2048`.
+The game is one file, `public/fusion-2048/index.html`, plus its piano notes in `piano/`, icons, share picture and `manifest.webmanifest`. The folder matches the address it is meant to be served from, `/fusion-2048`.
 
 Progress is saved in the browser, separately for each address.
 
