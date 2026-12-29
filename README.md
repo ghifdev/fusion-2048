@@ -45,7 +45,7 @@ Cloudflare Workers serves `public/`, set up in `wrangler.jsonc`, so the game sit
 
 ## Test mode
 
-Add `?test` to the address to jump to one swipe before each big moment, such as a stage unlock or the supernova. It keeps a separate save, so your real game is safe.
+Add `?test` to the [GitHub Pages](https://ghifdev.github.io/fusion-2048/?test) or local address (it does nothing on play.ghif.dev) to jump to one swipe before each big moment, such as a stage unlock or the supernova. It keeps a separate save, so your real game is safe.
 
 ## Project layout
 

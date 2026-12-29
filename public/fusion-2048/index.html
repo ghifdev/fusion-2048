@@ -442,8 +442,8 @@ const nuc = k => art[k] ??= (() => {
 
 $('picH').innerHTML = `${mini('H1')}<i></i>${mini('H1')}`; $('picN').innerHTML = nuc('He4');
 let uid = 1; const id = () => uid++;
-// Test mode, opened with ?test, keeps its own save so it never touches a real game
-const TEST = new URLSearchParams(location.search).has('test'), KEY = TEST ? 'fusion2048.test' : 'fusion2048.v1';
+// Test mode, opened with ?test, keeps its own save so it never touches a real game. Only on GitHub Pages and local servers, not on play.ghif.dev
+const TEST = /^(ghifdev\.github\.io|localhost|[\d.]+)$/.test(location.hostname) && new URLSearchParams(location.search).has('test'), KEY = TEST ? 'fusion2048.test' : 'fusion2048.v1';
 const start = (seed = Math.floor(Math.random() * 2 ** 32)) => { const rnd = dice(seed, -1), g = Array(16).fill(null), a = Math.floor(rnd() * 16), b = (a + 1 + Math.floor(rnd() * 15)) % 16;
   g[a] = { k:'H1', id:id() }; g[b] = { k:'H1', id:id() }; return { g, score:0, energy:0, peak:0, maxA:1, moves:0, over:false, won:false, seenWin:false, undone:false, game:Date.now().toString(36) + seed.toString(36), rules:RULES, seed, log:'' }; };
 const logged = (x, c) => x.log === undefined ? {} : { log:x.log + c }; // games from before the log have none
