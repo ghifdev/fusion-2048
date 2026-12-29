@@ -367,8 +367,8 @@ const sfx = {
   split:() => { key(67, .6, .13); key(62, .6, .28); }, // from beryllium's note down
   stage:h => CHORD[h - 1].forEach((m, n) => key(m, .5, .42 + n * .03)),
   flash:() => { key(91, .22); key(98, .18, .06); }, // two gamma rays, high and quiet
-  // Fizzled out: G minor, falling and slowing down to a low G
-  fizzle:() => [[79, 0], [74, .2], [70, .42], [67, .68], [62, 1], [58, 1.4], [55, 1.4], [43, 1.4]].forEach(([m, w]) => key(m, .5, .6 + w)),
+  // Fizzled out: G major, falling and slowing down to a low G
+  fizzle:() => [[79, 0], [74, .2], [71, .42], [67, .68], [62, 1], [59, 1.4], [55, 1.4], [43, 1.4]].forEach(([m, w]) => key(m, .5, .6 + w)),
   // Full, with some iron made: a soft C chord settling onto G, gentler than the supernova
   full:() => { [60, 64, 67, 72].forEach((m, n) => key(m, .32, .6 + n * .05)); [55, 62, 67, 71].forEach((m, n) => key(m, .36, 1.4 + n * .09)); },
   nova:() => NOVA.forEach((m, n) => key(m, .5, .42 + n * .07))
