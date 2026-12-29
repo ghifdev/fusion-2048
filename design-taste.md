@@ -5,7 +5,7 @@ description: The user's design taste for interfaces, games and visual pages. Use
 
 # Design taste
 
-Drawn from one long design session on Fusion 2048, a mobile puzzle game (December 2026). Each rule has the decision behind it, so it can be judged in a new context and not just copied.
+Drawn from two long design sessions on Fusion 2048, a mobile puzzle game (December 2026). Each rule has the decision behind it, so it can be judged in a new context and not just copied.
 
 ## In short
 
@@ -24,6 +24,8 @@ Few words, real objects, phone first. Show the thing itself instead of describin
 - **Give a value a form people already know.** Heat became a thermometer beside the board, not another number or bar.
 - **Keep separate ideas separate.** Score and temperature are different things, so each has its own display.
 - **Use one notation everywhere.** ²H on the tiles and H-2 in the captions was a flaw. When choosing between them, prefer the more formal one.
+
+- **Show one goal at a time.** Five stage marks on the thermometer became one: it fills, unlocks, empties and starts again.
 
 ## 3. Clarity
 
@@ -45,20 +47,41 @@ Few words, real objects, phone first. Show the thing itself instead of describin
 - **Milestones must be unmissable.** A gradual color shift went unnoticed; a flash with the stage name fixed it.
 - **Ambient detail stays quiet.** The first redrawn neutrino, with a label and a trail, was "too obvious". Decoration sits behind everything.
 - **Things of the same kind share one style.** Electron, positron and neutrino look like siblings. The guide button matches the settings button, with no special highlight.
+- **A change must be big enough to see.** The browser bar technically followed the star, but every shade was nearly black, so it looked broken.
 - **Subtle depth is welcome, in small doses.** Tiles are slightly see-through, so particles show behind them.
 
-## 6. Behavior
+## 6. Motion and sound
+
+- **Motion tells the true story.** Beryllium turns into helium where it stands, and the second helium slides out from under it. Blur and stretch effects were rejected.
+- **Same kind of event, same motion.** Hydrogen leaves a fusion the way helium leaves a split.
+- **Silence is the default.** Only meaningful events make a sound. Moving tiles is silent.
+- **One instrument, one key.** Real piano, in G major, because the author is Ghif. Even losing resolves gently in G major, not minor.
+- **Pitch signals progress.** Heavier fusions and later stages sound higher.
+- **Keep notes short.** One second each. Several at once play as a quick arpeggio, low to high.
+
+## 7. Behavior
 
 - **Rules should feel fair and logical.** Undo works once, and a new game cannot be undone.
 - **Guard against painful accidents.** Resetting a game in progress asks "Sure?" first.
+- **Make it challenging.** "Too easy" was a complaint. Thrown-out tiles land as far away as possible, and the win takes four irons.
+- **The biggest moment ends the story.** The game builds to a supernova, not to the first iron, but "Keep fusing" stays for those who want it.
 - **Reward the small events.** A positron meeting an electron scores a bonus.
 
-## 7. Teaching
+## 8. Teaching
+
+- **Teach inside the game, never on a separate page.** The first moves are fixed and guided by an animated finger. After that, a tip pops up the first time each thing happens.
+- **Tips never block play,** show once, and can be skipped at the start or replayed from Settings.
+- **Point at the thing.** Highlight the atoms a tip is about, and don't cover them.
 
 - **Be accurate, because people learn from it.** Show the whole reaction, including the particles that escape.
 - **Bending reality is fine if you know how far you bent it.** Ask "how unrealistic is this?" and be able to answer.
 
-## 8. Working together
+## 9. Working together
+
+- **Mockups and wording before code** for anything big. Tidy the rough wording, wait for the green light, then list the test scenarios.
+- **Merge each finished fix to `main`,** and list what changed every time.
+- **Make things easy to test.** Test mode (`?test`) jumps to one swipe before each big moment. Add a button there for every new moment.
+- **Say what could not be checked,** such as sound or real iPhone Safari, and ask for a look on the phone.
 
 - **Show pictures.** Screenshots at several screen sizes, or options side by side, work better than descriptions.
 - **Give an opinion.** Recommend one option, say why, and change your mind when the pushback is right.
@@ -83,3 +106,4 @@ These were Claude's suggestions, accepted without much comment. Treat them as st
 4. Are the important moments obvious and the decoration quiet?
 5. Do things of the same kind look the same everywhere?
 6. Can one careless tap ruin something?
+7. Does it still work on an iPhone: bars blending in, and sound after the first tap?
