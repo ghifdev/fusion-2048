@@ -62,3 +62,17 @@ The game bends this: hydrogen keeps arriving at every stage, and every earlier f
 
 - Most fusions after carbon need ⁴He, which mostly comes from hydrogen. A real core gets its late helium from atoms broken apart by heat, and the game gets a little from ¹²C and ¹⁶O fusions.
 - Leftover ¹H, ²H and ³He could get stuck on the board if their fusions stop working. Changing what arrives is gentler than switching fusions off.
+
+## Idea: breaking apart
+
+**Not built.** Only beryllium-8 is unstable in the game. In real stars, heat also breaks heavier atoms apart, and that is where the late helium comes from.
+
+| Atom | Breaks into | Costs | From stage | Real? |
+|---|---|---:|---|---|
+| ²⁰Ne | ¹⁶O + ⁴He | 4.73 MeV | Oxygen | Yes, this starts neon burning |
+| ²⁸Si | ²⁴Mg + ⁴He | 9.98 MeV | Silicon | Yes, this starts silicon burning |
+
+- **It could reuse beryllium's rules:** a countdown on the tile, then it splits where it stands and the ⁴He slides out.
+- **It cuts both ways:** you lose progress and a free square, but gain the helium that late fusions need. All 13 fusions from carbon onward either need a ⁴He or throw one out.
+- **It pairs with fuels running out:** less hydrogen arriving, more helium from breaking apart, as in a real core.
+- **Radioactive atoms are a different thing:** ⁴⁴Ti, ⁴⁸Cr and ⁵²Fe are unstable too, but they take hours to years, far slower than fusion in the core.
