@@ -18,13 +18,13 @@ Slide the nuclei around a 4 by 4 board. Two tiles fuse only if the reaction is r
 - **Listen:** every fusion has its own piano note, rising from G to G as nuclei get heavier. Each new stage plays a higher chord, and the supernova falls from iron's high G and climbs back to it. Achievements ring two soft notes.
 - **Gallery:** every atom you fuse for the first time joins it. Tap one for its facts, its uses, and every way to make it. Ones you have not done yet are faded.
 - **Achievements:** ten feats, such as a supernova without Undo or doing every reaction. New star and Undo never reset the gallery or the achievements.
-- **Leaderboard:** the 20 best games on this phone. Type a name or stay Anonymous. It is local for now. Each game keeps its seed and moves, so a shared one can replay and check scores later.
+- **Leaderboard:** the 100 best games this week and of all time, and the 20 best on this phone under Mine. Weeks start on Monday at 00:00 UTC. Type a name or stay Anonymous. Nothing is shared until you tap Post.
 - **Share:** at the end of a game, sends a picture of your board through the phone's share menu.
 - **The Science:** it explains fusion, each stage of a star, the tiles and the particles, and says where the game bends real physics. The full list of fusions is only in [docs/reactions.md](docs/reactions.md), so players can discover it.
 
 ## Run it locally
 
-There is nothing to install or build. With Python 3:
+There is nothing to install or build for the game itself. With Python 3 (the shared leaderboard will say you are offline):
 
 ```bash
 python3 -m http.server 2048 --directory public
@@ -41,7 +41,18 @@ Then open http://localhost:2048/fusion-2048/
 
 ## Hosting
 
-Cloudflare Workers serves `public/`, set up in `wrangler.jsonc`, so the game sits at `/fusion-2048/`. `public/_redirects` sends the bare domain to the game. GitHub Pages also serves a copy from `main`.
+Cloudflare Workers serves `public/`, set up in `wrangler.jsonc`, so the game sits at `/fusion-2048/`. `public/_redirects` sends the bare domain to the game. GitHub Pages also serves a copy from `main`, without the shared leaderboard.
+
+### Shared leaderboard
+
+`worker/index.js` answers `/fusion-2048/api/scores`. Scores are kept in one Durable Object with its own SQLite database, which Cloudflare creates on the first deploy.
+
+- **Checked scores:** the phone sends the game's seed and moves, and the server replays them. `worker/build.mjs` copies the engine out of `index.html` on every deploy, so both always use the same rules. The positron bonus is the one part it cannot replay, so it only checks the most it could be. It does not stop bots that really play.
+- **Raising `RULES`:** the server accepts rules from `OLDEST` up to the current ones, so games in progress can still be posted. Raise `OLDEST` in `worker/index.js`, and the 3 in `sendable` in `index.html`, if older games became unfair.
+- **Names:** `worker/names.js` tidies them and refuses rude ones.
+- **Stored:** name, score, moves, heaviest atom, time, seed and move log. No accounts, and no internet addresses.
+
+To run it locally with the leaderboard, use `npx wrangler dev` and open the address it prints, plus `/fusion-2048/`.
 
 ## Test mode
 
@@ -49,7 +60,7 @@ Add `?test` to the [GitHub Pages](https://ghifdev.github.io/fusion-2048/?test) o
 
 ## Project layout
 
-The game is one file, `public/fusion-2048/index.html`, plus its piano notes in `piano/`, icons, share picture and `manifest.webmanifest`. The folder matches the address it is meant to be served from, `/fusion-2048`.
+The game is one file, `public/fusion-2048/index.html`, plus its piano notes in `piano/`, icons, share picture and `manifest.webmanifest`. The shared leaderboard's server is in `worker/`. The folder matches the address it is meant to be served from, `/fusion-2048`.
 
 Progress is saved in the browser, separately for each address.
 

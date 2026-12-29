@@ -2,5 +2,12 @@
   // Cloudflare serves public/, so the game is at play.ghif.dev/fusion-2048/
   "name": "play",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" }
+  "assets": { "directory": "./public" },
+  // Anything that is not a file goes to the Worker: the shared leaderboard
+  "main": "worker/index.js",
+  // Copies the game's own engine out of index.html, so the server replays games by the same rules
+  "build": { "command": "node worker/build.mjs", "watch_dir": "public/fusion-2048" },
+  // The scores live in one Durable Object with its own SQLite database. Cloudflare creates it on the first deploy
+  "durable_objects": { "bindings": [{ "name": "BOARD", "class_name": "Board" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Board"] }]
 }

@@ -127,7 +127,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 .big sup{font-size:.6em;line-height:0;vertical-align:.55em}
 .ach div{min-width:0}#guideT{white-space:nowrap}#guideT span{font-size:.8em}@media(max-width:385px){#guide #guideT{font-size:23px}}.goal{flex:none;margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums}.atom .way{display:flex;align-items:center;gap:3px;padding:4px 0;font-weight:700}.way .mini{flex:0 1 42px;height:34px;font-size:15px}.way .arr{width:24px;flex:none;color:#a8331b}.way>b{margin-left:auto;white-space:nowrap;font-weight:800;padding-left:6px}.way.no>:not(b){opacity:.45}.way.no>b{font-size:14px;font-weight:500;color:#2a0710a8}
 /* Leaderboard: rank, name, score and heaviest atom. The newest is yellow, with a box for the name */
-.lb{display:grid;grid-template-columns:28px minmax(0,1fr) auto 44px;gap:10px;align-items:center;min-height:56px;padding:0 8px;border-top:1px solid #2a071026;font-size:17px;font-weight:800}.lb i{font-style:normal;text-align:center;color:#a8331b}.lb div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.lb small{display:block;font-size:14px;font-weight:400;color:#2a0710a8}
+.lb{display:grid;grid-template-columns:34px minmax(0,1fr) auto 44px;gap:10px;align-items:center;min-height:56px;padding:0 8px;border-top:1px solid #2a071026;font-size:17px;font-weight:800}.lb i{font-style:normal;text-align:center;color:#a8331b}.lb div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.lb small{display:block;font-size:14px;font-weight:400;color:#2a0710a8}
 .lb .big{width:44px;height:36px;border-radius:9px}.lb .big b{font-size:16px}.lb .big span{font-size:11px;margin-top:7px}.lb .big svg{width:26px;height:26px}
 .lb.me{background:#ffd873;border-radius:14px;border-color:transparent;min-height:70px}.lb.me+.lb{border-color:transparent}
 .lb input{font:700 17px Rubik,system-ui,sans-serif;width:100%;height:44px;padding:0 10px;border:2px solid #2a0710;border-radius:10px;background:#fff8ea;color:#2a0710}.lb input::placeholder{color:#2a0710a0;opacity:1}
@@ -210,6 +210,11 @@ html.bright{--hot:#5c82ff!important;--base:#1c2f9c!important}.bright #end{backgr
 #guide .grid .no .big{background:color-mix(in oklab,var(--c) 12%,transparent);color:var(--c);box-shadow:inset 0 0 0 2px color-mix(in oklab,var(--c) 60%,transparent)}
 .lb.me{color:#2a0710}.lb.me i{color:#a8331b}.way.no>:not(b){opacity:.55}
 #info.new .ach small{color:#a8331b}
+/* The shared boards. A game not posted yet has a Post button, and your row always stays in sight: it waits at the bottom until you scroll to it */
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#fff1dc1a;border-radius:14px;padding:4px;margin-bottom:8px}#guide .tabs button{background:none;border:0;padding:0;border-radius:11px;font-weight:700}#guide .tabs [aria-pressed=true]{background:var(--ink);color:#2a0710}
+.lb.me small{color:#2a0710b8}.lb.post{padding-block:12px}#guide .lb #post{grid-column:2/-1;background:#2a0710;font-weight:700}#post:disabled{opacity:.5}.lb p{grid-column:2/-1;margin:0!important;font-size:15px;font-weight:700}
+.tabs~.me{position:sticky;top:0;bottom:-24px;z-index:1}#endR{white-space:nowrap}@media(max-width:380px){#endR i{display:none}}#endR i{font-style:normal}
+.lb.pin{margin-top:14px;grid-template-columns:minmax(34px,max-content) minmax(0,1fr) auto 44px;box-shadow:0 0 0 14px #2a0814,0 60px 0 14px #2a0814}
 /* One edge for everything: 12px from the screen. The board's glowing ring is 4px and counts as part of it */
 #play>#mid{padding:4px 0 4px 4px}#thermo{margin:0}
 #info{padding:0 14px}@media(max-width:380px){#info{padding:0 8px}}
@@ -412,9 +417,26 @@ function turn(s, dir, rnd, id) {
   return { s:{ ...s, g, energy, score, maxA, moves:s.moves + 1, peak, over:stuck(g, heat(peak)), won:s.won || irons(g) >= IRONS }, ev };
 }
 // Every game has a seed, and every turn rolls its own dice from it. So the seed plus the log of moves can replay a whole game,
-// which will let a shared leaderboard check scores. In the log: l r u d are swipes, z is Undo, k is skipping the tutorial.
+// which is how the shared leaderboard checks scores. In the log: l r u d are swipes, z is Undo, k is skipping the tutorial.
 // Only the positron bonus cannot be replayed. It is at most 2 points for each two protons fused
 const dice = (seed, n) => { let a = seed ^ Math.imul(n + 1, 0x9E3779B9); return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+const GAMMA = 2; // points when a positron meets an electron
+// Where the two hydrogens of a new game land, in the tutorial and from a seed. The tutorial's first swipes have fixed dice too
+const TAUGHT = [1, 4], RND = [.75, .8, .17];
+const deal = seed => { const rnd = dice(seed, -1), a = Math.floor(rnd() * 16); return [a, (a + 1 + Math.floor(rnd() * 15)) % 16]; };
+// Plays a logged game again: how it ended, every reaction done (undone ones too), and how many proton pairs fused. Null if a move is impossible
+function replay({ seed, rules, log, taught }) {
+  let uid = 0, old = null, pairs = 0, was = 0; const id = () => ++uid, g = Array(16).fill(null), done = [];
+  for (const c of taught ? TAUGHT : deal(seed)) g[c] = { k:'H1', id:id() };
+  let x = { g, score:0, energy:0, peak:0, maxA:1, moves:0, over:false, won:false, rules };
+  for (let at = 0; at < log.length; at++) {
+    const c = log[at]; if (c === 'k') { taught = false; continue; }
+    if (c === 'z') { if (!old) return null; x = old; pairs = was; old = null; continue; }
+    const t = turn(x, { l:'left', r:'right', u:'up', d:'down' }[c], taught && at < RND.length ? () => RND[at] : dice(seed, at), id); if (!t) return null;
+    old = x; was = pairs; x = t.s; for (const f of t.ev.fused) { done.push(f.r); if (f.r === 0) pairs++; }
+  }
+  return { ...x, done, pairs };
+}
 // ---- engine end ----
 
 const $ = i => document.getElementById(i);
@@ -444,7 +466,7 @@ $('picH').innerHTML = `${mini('H1')}<i></i>${mini('H1')}`; $('picN').innerHTML =
 let uid = 1; const id = () => uid++;
 // Test mode, opened with ?test, keeps its own save so it never touches a real game. Only on GitHub Pages and local servers, not on play.ghif.dev
 const TEST = /^(ghifdev\.github\.io|localhost|[\d.]+)$/.test(location.hostname) && new URLSearchParams(location.search).has('test'), KEY = TEST ? 'fusion2048.test' : 'fusion2048.v1';
-const start = (seed = Math.floor(Math.random() * 2 ** 32)) => { const rnd = dice(seed, -1), g = Array(16).fill(null), a = Math.floor(rnd() * 16), b = (a + 1 + Math.floor(rnd() * 15)) % 16;
+const start = (seed = Math.floor(Math.random() * 2 ** 32)) => { const g = Array(16).fill(null), [a, b] = deal(seed);
   g[a] = { k:'H1', id:id() }; g[b] = { k:'H1', id:id() }; return { g, score:0, energy:0, peak:0, maxA:1, moves:0, over:false, won:false, seenWin:false, undone:false, game:Date.now().toString(36) + seed.toString(36), rules:RULES, seed, log:'' }; };
 const logged = (x, c) => x.log === undefined ? {} : { log:x.log + c }; // games from before the log have none
 let s = start(), past = [], best = 0, hints = true, sound = true, inside = false, sel = -1, msg = '', got = [], did = [], scores = [], who = '', mine = '';
@@ -503,11 +525,9 @@ const way = r => r[0] + '+' + r[1], found = (n, list = did) => { const w = way(R
 function recount(games) {
   const all = [];
   for (const e of games) try {
-    if (!e.log || e.id === 'best') continue; let x = e.taught ? lessonStart() : start(e.seed), old = null, n = 0, taught = !!e.taught, pp = 0, was = 0; x.rules = e.rules; const mine = [];
-    for (const c of e.log) { const at = n++; if (c === 'k') { taught = false; continue; } if (c === 'z') { x = old; pp = was; continue; }
-      const step = taught ? LESSON[[0, 1, 3][at]] : null, t = turn(x, { l:'left', r:'right', u:'up', d:'down' }[c], step ? () => step.rnd : dice(e.seed, at), id); old = x; was = pp; x = t.s; for (const f of t.ev.fused) { mine.push(f.r); if (f.r === 0) pp++; } }
-    const extra = e.score - x.score; if (x.moves !== e.moves || extra < 0 || extra > pp * GAMMA) continue;
-    mine.forEach(i => found(i, all));
+    if (!e.log || e.id === 'best') continue; const x = replay(e), extra = e.score - x.score;
+    if (x.moves !== e.moves || extra < 0 || extra > x.pairs * GAMMA) continue;
+    x.done.forEach(i => found(i, all));
   } catch {}
   for (const k of got) { const ways = R.filter(r => r[2] === k); if (ways.length === 1) found(R.indexOf(ways[0]), all); } // the only way to that atom
   return all;
@@ -548,15 +568,69 @@ function earn(fused, won) {
 // The 20 best games on this phone, one entry per game. It updates if the game goes on after a supernova or an Undo
 const TOP = 20, NAME = 16, LINK = 'https://play.ghif.dev/fusion-2048/';
 const pts = n => n.toLocaleString('en'), esc = x => x.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), heaviest = () => Object.keys(N).find(k => A(k) === s.maxA) || 'H1';
+const entry = name => { const { score, moves, rules, seed, log, taught } = s; return { id:s.game, name, score, moves, top:heaviest(), nova:s.won, rules, seed, log, taught }; };
 function record() {
   if (!s.moves || !s.score) return;
-  const old = scores.find(e => e.id === s.game), { score, moves, rules, seed, log, taught } = s;
-  scores = scores.filter(e => e !== old).concat({ id:s.game, name:old ? old.name : who, score, moves, top:heaviest(), nova:s.won, rules, seed, log, taught }).sort((a, b) => b.score - a.score || a.moves - b.moves).slice(0, TOP); mine = s.game;
+  const old = scores.find(e => e.id === s.game);
+  scores = scores.filter(e => e !== old).concat(entry(old ? old.name : who)).sort((a, b) => b.score - a.score || a.moves - b.moves).slice(0, TOP); mine = s.game;
 }
 const update = () => { if (mine === s.game) record(); };
 const rank = () => scores.findIndex(e => e.id === s.game) + 1;
 const novaTile = '<span class="big" aria-hidden="true" style="--c:#2f5bff"><svg><use href="#iNova"/></svg></span>';
-const board20 = () => scores.map((e, i) => `<div class="lb${e.id === mine ? ' me' : ''}"><i>${i + 1}</i>${e.id === mine ? `<input id="name" maxlength="${NAME}" placeholder="Anonymous" aria-label="Your name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">` : `<div>${esc(e.name) || 'Anonymous'}<small>${e.moves ? plural(e.moves, 'move') : 'Earlier game'}</small></div>`}<span>${pts(e.score)}</span>${e.nova ? novaTile : e.top in COL ? big(e.top) : ''}</div>`).join('') || '<p>Finish a game to start the list.</p>';
+const line = (n, e, cls = '') => `<div class="lb${cls}"><i>${pts(n)}</i><div>${esc(e.name) || 'Anonymous'}<small>${e.moves ? plural(e.moves, 'move') : 'Earlier game'}</small></div><span>${pts(e.score)}</span>${e.nova ? novaTile : e.top in COL ? big(e.top) : ''}</div>`;
+const typed = (n, e, cls, more = '') => `<div class="lb me${cls}"><i>${pts(n)}</i><input id="name" maxlength="${NAME}" placeholder="Anonymous" aria-label="Your name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><span>${pts(e.score)}</span>${e.nova ? novaTile : e.top in COL ? big(e.top) : ''}${more}</div>`;
+const board20 = () => scores.map((e, i) => e.id === mine ? typed(i + 1, e, '') : line(i + 1, e)).join('') || '<p>Finish a game to start the list.</p>';
+
+// ---- The shared boards ----
+// They live next to the game on play.ghif.dev. The copy on GitHub Pages only has the scores on this phone, and test mode has made-up ones
+const SHARED = TEST || location.hostname !== 'ghifdev.github.io', API = 'api/scores';
+const OOPS = { name:'Try another name.', game:'This score couldn’t be checked.', busy:'Too many at once. Try again in 10 minutes.', off:'You’re offline. Your score is safe in Mine.' };
+let tab = SHARED ? 'week' : 'mine', net = {}, asking = {}, sending = false, oops = '';
+const last = () => scores.find(e => e.id === mine) || (mine && s.game === mine && s.score ? entry(who) : null); // the newest game, even if it is not in the 20 best
+const sendable = e => !!e?.log && e.seed !== undefined && e.rules >= 3;
+const mark = () => { const e = last(); return sendable(e) ? `${e.id} ${e.score} ${e.moves}` : ''; };
+async function call(b, body) {
+  if (TEST) return demo(b, body);
+  const e = last(), q = new URLSearchParams({ board:b, ...(sendable(e) ? { seed:e.seed, score:e.score, moves:e.moves } : {}) });
+  const a = await fetch(body ? API : `${API}?${q}`, { signal:AbortSignal.timeout(10000), ...(body ? { method:'POST', body:JSON.stringify(body) } : {}) }), d = await a.json();
+  if (body ? !d.error && d.name === undefined : !Array.isArray(d.rows)) throw new Error('Not a board'); return d;
+}
+async function ask(b) {
+  if (asking[b]) return; asking[b] = true; const m = mark();
+  try { net[b] = { ...await call(b), mark:m }; } catch { net[b] = { off:true, mark:m }; }
+  asking[b] = false; pages(); tally();
+  // A positron can still score after a game is posted, so its row follows by itself
+  const e = last(); if (posted(net[b], e) && e.score > net[b].posted.score) lateP ||= setTimeout(async () => { lateP = 0; try { if (!(await call(b, parcel(last()))).error) ask(b); } catch {} }, 3000);
+}
+let lateP = 0;
+const parcel = ({ name, score, moves, rules, seed, log, taught }) => ({ name, score, moves, rules, seed, log, taught });
+const posted = (d, e) => !!d?.posted && !!d.mark && d.mark === mark() && d.posted.name === e.name && d.posted.moves === e.moves && d.posted.score <= e.score;
+// Ask again when the newest game has changed, but not on every move of a game that goes on
+const sync = b => { if (SHARED && net[b]?.mark !== mark() && (mine !== s.game || s.over || s.won && !s.seenWin)) ask(b); };
+async function post() {
+  const e = last(); if (sending || !sendable(e)) return; clearTimeout(lateP); lateP = 0; $('name')?.blur(); sending = true; oops = ''; pages();
+  try { const d = await call(tab, parcel(e));
+    if (d.error) oops = d.error in OOPS ? d.error : 'game'; else { who = d.name; const x = scores.find(x => x.id === e.id); if (x) x.name = who; save(); net = {}; await ask(tab); }
+  } catch { oops = 'off'; }
+  sending = false; pages();
+}
+function shared(b) {
+  const d = net[b]; if (!d) return '<p>Loading…</p>'; if (d.off) return `<p>${OOPS.off}</p>`;
+  const e = last(), now = !!d.mark && d.mark === mark(), sent = posted(d, e), ask = now && !sent;
+  const rows = d.rows.filter(r => !(ask && r.me)), far = now && (ask ? d.place > 100 : !rows.some(r => r.me));
+  const form = cls => typed(d.place, e, ' post' + cls, `<button id="post"${sending ? ' disabled' : ''}>Post</button>${oops ? `<p role="alert">${OOPS[oops]}</p>` : ''}`);
+  const list = rows.map((r, i) => line(i + 1 + (ask && i + 1 >= d.place), r, r.me ? ' me' : '')); if (ask && !far) list.splice(d.place - 1, 0, form(''));
+  return (rows.length ? '' : `<p>No stars yet${b === 'week' ? ' this week' : ''}. Be the first!</p>`) + list.slice(0, 100).join('') + (far ? ask ? form(' pin') : line(d.place, e, ' me pin') : '');
+}
+const tabs = () => SHARED ? `<div class="tabs">${[['week', 'This week'], ['all', 'All time'], ['mine', 'Mine']].map(([k, x]) => `<button data-tab="${k}" aria-pressed="${k === tab}">${x}</button>`).join('')}</div>` : '';
+// Test mode: made-up scores, and Post keeps yours until the page reloads
+let kept = null;
+function demo(b, body) {
+  if (body) { kept = { name:body.name, score:body.score, moves:body.moves }; return { name:body.name }; }
+  const e = last(), rows = ['Nova', 'Mei', '', 'Tomas', 'Priya', '', 'Jun', 'Leo', '', 'Ada'].map((name, i) => ({ name, score:2310 - i * 240, moves:402 - i * 22, top:i < 3 ? 'Fe56' : ['Fe56', 'Si28', 'S32'][i % 3], nova:i < 3 })), at = e ? rows.filter(r => r.score >= e.score).length : 0;
+  const sent = kept && kept.moves === e?.moves ? kept : null; if (sent && b === 'week') rows.splice(at, 0, { ...e, ...sent, me:true });
+  return { rows, place:b === 'week' ? at + 1 : 134, posted:sent };
+}
 const ending = () => s.won ? 'Supernova!' : 'Your star fizzled out';
 // A square picture of the final board
 function picture() {
@@ -594,10 +668,12 @@ function pages() {
   if (sci) $('life').innerHTML ||= LIFE.map(([n, t, d, x], i) => `<div><span class="dot" style="background:${GLOW[i]}"></span><b>${n}, ${t}<span>${d}</span></b>${x}</div>`).join('');
   const goal = { hundred:`${Math.min(MET, s.met || 0)}/${MET}`, every:`${did.length}/${R.length}`, all:count('atoms').join('/') };
   const ways = k => R.filter(r => r[2] === k || r[4].includes(k)).sort((a, b) => (b[2] === k) - (a[2] === k)).map(r => { const has = did.includes(way(r)); return `<dd class="way${has ? '' : ' no'}">${mini(r[0])}+${mini(r[1])}${arrow}${makes([...r.slice(0, 5), []])}${has ? '' : '<b>Not yet</b>'}</dd>`; }).join('');
-  const html = sci ? '' : p === 'top' ? board20() : p === 'feats' ? FEATS.map(f => got.includes(f[0]) ? card(f[0]) : card(f[0], ' no', f[0] in goal ? `<span class="goal">${goal[f[0]]}</span>` : '')).join('')
+  const html = sci ? '' : p === 'top' ? tabs() + (tab === 'mine' ? board20() : shared(tab)) : p === 'feats' ? FEATS.map(f => got.includes(f[0]) ? card(f[0]) : card(f[0], ' no', f[0] in goal ? `<span class="goal">${goal[f[0]]}</span>` : '')).join('')
     : p === 'atoms' ? `<div class="grid">${Object.keys(ATOMS).map(k => { const has = owned(k); return `<button data-atom="${k}" class="${has ? '' : 'no'}" aria-label="${N[k][3]}${has ? '' : ', not found yet'}"${has ? '' : ' disabled'}>${big(k)}</button>`; }).join('')}</div>`
     : `<div class="atom">${big(p)}<q>${ATOMS[p][0]}</q><dl><div><dt>Inside</dt><dd><span class="dot" style="background:#e5322d"></span> ${plural(N[p][1], 'proton')}, <span class="dot" style="background:#4a6a9e"></span> ${plural(N[p][2], 'neutron')}</dd></div><div><dt>How to fuse</dt>${ways(p)}</div><div><dt>Known for</dt><dd>${ATOMS[p][1]}</dd></div><div><dt>Used for</dt><dd>${ATOMS[p][2]}</dd></div></dl></div>`;
-  if (html !== pageNow) { $('page').innerHTML = pageNow = html; if ($('name')) $('name').value = scores.find(e => e.id === mine).name; }
+  if (html !== pageNow && document.activeElement?.id !== 'name') { // never while a name is being typed
+    $('page').innerHTML = pageNow = html; if ($('name')) $('name').value = last().name; }
+  if (p === 'top' && tab !== 'mine' && (wide.matches || $('guide').classList.contains('open'))) sync(tab);
   document.querySelectorAll('#set [data-to]').forEach(b => { if (b.dataset.to in { feats:1, atoms:1 }) b.querySelector('i').textContent = num(b.dataset.to); });
 }
 
@@ -608,10 +684,10 @@ const lesson = () => tut.on && tut.step < 4;
 const finger = matchMedia('(pointer:coarse)').matches, together = k => finger ? 'Swipe them together!' : `Press <b>${k}</b> to push them together!`;
 // row and hand are in tiles from the top left of the board. rnd decides where the next atom lands
 const LESSON = [
-  { say:finger ? 'Swipe to move <b>all</b> the atoms.' : 'Press <b>→</b> or drag to move <b>all</b> the atoms.', row:2.12, dir:'right', hand:[2.2, 1.3, .6, 0], rnd:.75, wait:300 },
-  { say:`Linked atoms can fuse. ${together('↑')}`, row:2.12, dir:'up', hand:[3.55, 1.15, 0, -.6], rnd:.8, wait:400 },
+  { say:finger ? 'Swipe to move <b>all</b> the atoms.' : 'Press <b>→</b> or drag to move <b>all</b> the atoms.', row:2.12, dir:'right', hand:[2.2, 1.3, .6, 0], rnd:RND[0], wait:300 },
+  { say:`Linked atoms can fuse. ${together('↑')}`, row:2.12, dir:'up', hand:[3.55, 1.15, 0, -.6], rnd:RND[1], wait:400 },
   { say:`You made a heavier atom! <b>${finger ? 'Tap' : 'Click'} it</b> to see what it fuses with.`, row:1.25, cell:3, hand:[3.55, .6], wait:700 },
-  { say:`It fuses with ${mini('H1')}. ${together('←')}`, row:1.25, dir:'left', hand:[2, .45, -.6, 0], rnd:.17, wait:100 },
+  { say:`It fuses with ${mini('H1')}. ${together('←')}`, row:1.25, dir:'left', hand:[2, .45, -.6, 0], rnd:RND[2], wait:100 },
   { say:`Keep going! Make ${IRONS} ${mini('Fe56')} to set off a supernova.`, wait:700 }
 ];
 const TIPS = { // most urgent first
@@ -621,7 +697,7 @@ const TIPS = { // most urgent first
   iron:{ say:`${mini('Fe56')} fuses with nothing, so it stays. <b>${IRONS - 1} more to go!</b>`, wait:600 },
   out:{ say:'Some fusions throw atoms out.', wait:800 }
 };
-const lessonStart = () => { const n = start(); n.g.fill(null); n.g[1] = { k:'H1', id:id() }; n.g[4] = { k:'H1', id:id() }; n.taught = true; return n; };
+const lessonStart = () => { const n = start(); n.g.fill(null); TAUGHT.forEach(c => { n.g[c] = { k:'H1', id:id() }; }); n.taught = true; return n; };
 function hush() { clearTimeout(tipT); const lit = tip?.ids; tip = null; for (const i of ['tip', 'skip', 'hand']) $(i)?.remove(); $('thermo').classList.remove('look'); $('dock').classList.remove('dim'); if (lit) paint(); }
 // Remember what just happened, to explain it when its turn comes
 function notice(ev, before) {
@@ -763,7 +839,8 @@ function gauge(h, f) {
   else if (!gaugeT || h < stageNow) { clearTimeout(gaugeT); gaugeT = 0; set(h, f); }
   stageNow = h; $('thermo').ariaValueNow = Math.round(f * 100);
 }
-const tally = () => { $('score').textContent = s.score.toLocaleString('en'); $('best').textContent = best.toLocaleString('en'); $('endP').textContent = `${plural(pts(s.score), 'point')} in ${plural(s.moves, 'move')}.`; const n = rank(); $('endR').lastElementChild.textContent = n ? '#' + n : 'Scores'; };
+const tally = () => { $('score').textContent = s.score.toLocaleString('en'); $('best').textContent = best.toLocaleString('en'); $('endP').textContent = `${plural(pts(s.score), 'point')} in ${plural(s.moves, 'move')}.`; const game = m => m?.split(' ')[0], n = SHARED ? game(net.week?.mark) && game(net.week.mark) === s.game && net.week.place : rank();
+  $('endR').lastElementChild.innerHTML = n ? `#${pts(n)}${SHARED ? '<i> this week</i>' : ''}` : 'Scores'; if (!$('end').hidden) sync('week'); };
 // Phone browsers color their toolbars from theme-color or the page background, and only read plain colors reliably
 const dab = Object.assign(document.createElement('canvas'), { width:1, height:1 }).getContext('2d', { willReadFrequently:true });
 function tint() {
@@ -803,7 +880,7 @@ function paint() {
   if (c) chime(c);
   $('info').classList.toggle('new', !!c); $('setBtn').classList.toggle('new', cards.length > 0 && !boom); $('info').classList.toggle('nil', sel < 0 && !msg && !c);
   pages();
-  const end = s.over || (s.won && !s.seenWin); $('end').hidden = !end || !!boom; afterglow(end && !boom && s.won && !s.seenWin);
+  const end = s.over || (s.won && !s.seenWin); $('end').hidden = !end || !!boom; if (end && !boom) sync('week'); afterglow(end && !boom && s.won && !s.seenWin);
   if (end) {
     const win = s.won && !s.seenWin;
     $('endT').textContent = ending(); const n = irons(s.g), lost = !win && !s.won, goal = lost && !n && Object.keys(ATOMS).find(k => !owned(k)), hole = x => `<span class="hole">${x}</span>`;
@@ -905,14 +982,14 @@ const fresh = () => { $('gate').hidden = true; hush(); noCards(); if (!lesson())
 const wide = matchMedia('(min-width:940px)');
 const guide = o => { $('guide').classList.toggle('open', o); if (o) scrollTo(0, 0); tint(); $('play').inert = o; (o ? $('shut') : $('setBtn')).focus(); };
 const view = () => { pages(); $('scroll').scrollTop = 0; };
-const show = (way, menu) => { trail = way; viaMenu = menu; view(); if (!wide.matches) guide(true); };
+const show = (way, menu) => { trail = way; viaMenu = menu; oops = ''; if (way[0] === 'top' && tab !== 'mine') ask(tab); view(); if (!wide.matches) guide(true); };
 // One step back: from an atom to the gallery, from a page to the menu
 const menu = () => $('set').showModal();
 const back = () => { if (trail.length > 1) { trail.pop(); view(); } else if (!wide.matches) { guide(false); if (viaMenu) menu(); } };
-$('endS').onclick = share; $('endR').onclick = () => show(['top'], false);
-$('page').addEventListener('input', e => { const x = scores.find(x => x.id === mine); if (e.target.id === 'name' && x) { who = x.name = e.target.value.trim().slice(0, NAME); save(); } });
+$('endS').onclick = share; $('endR').onclick = () => { if (SHARED) tab = 'week'; show(['top'], false); };
+$('page').addEventListener('input', e => { if (e.target.id !== 'name') return; who = e.target.value.trim().slice(0, NAME); const x = scores.find(x => x.id === mine); if (x) x.name = who; save(); });
 $('page').addEventListener('keydown', e => { if (e.target.id === 'name' && e.key === 'Enter') e.target.blur(); });
-$('page').addEventListener('focusout', e => { if (e.target.id === 'name') scrollTo(0, 0); }); // iPhones scroll the page up for the keyboard
+$('page').addEventListener('focusout', e => { if (e.target.id === 'name') { scrollTo(0, 0); setTimeout(pages, 400); } }); // iPhones scroll the page up for the keyboard
 $('undo').onclick = undo; $('endB').onclick = fresh;
 // A new game cannot be undone, so a game in progress takes a second tap. Too quick a second tap is ignored as a double tap
 $('fresh').onclick = () => { $('set').close(); fresh(); };
@@ -929,7 +1006,8 @@ const touch = on => document.documentElement.classList.toggle('touch', on);
 touch(finger); addEventListener('pointerdown', () => touch(true), true); addEventListener('keydown', () => touch(false), true);
 for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, wake, true);
 $('set').addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (b) { $('set').close(); show([b.dataset.to], true); } });
-$('page').onclick = e => { const b = e.target.closest('[data-atom]'); if (b) { trail.push(b.dataset.atom); view(); } };
+$('page').onclick = e => { const b = e.target.closest('[data-atom]'); if (b) { trail.push(b.dataset.atom); view(); }
+  const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; oops = ''; if (tab !== 'mine') ask(tab); view(); $('page').querySelector(`[data-tab=${tab}]`).focus(); } if (e.target.id === 'post') post(); };
 // Tapping the card of something new opens it
 $('info').onclick = () => { const k = sel < 0 && cards[0]; if (k) show(k in ATOMS ? (wide.matches ? ['atoms', k] : [k]) : ['feats'], false); };
 $('shut').onclick = back;
@@ -967,7 +1045,6 @@ function positron(c) { if (still.matches) return bonus(s.moves); const b = cells
 function leave(c, col) { if (still.matches) return; const b = cells.getBoundingClientRect(), a = Math.random() * 6.283;
   ghosts.push({ x:b.left + (c % 4 + .5) * b.width / 4, y:b.top + ((c >> 2) + .5) * b.height / 4, c:Math.cos(a), n:Math.sin(a), d:0, m:s.moves, col }); }
 // A positron and an electron turn into two gamma rays, one point each
-const GAMMA = 2;
 function bonus(m) { const plus = x => ({ ...x, score:x.score + GAMMA, met:(x.met || 0) + 1 }); s = plus(s); past = past.map(x => m <= x.moves ? plus(x) : x); best = Math.max(best, s.score); update(); tally(); save(); if (s.met >= MET) feat('hundred'); }
 const recall = m => { parts = parts.filter(p => !(p.m > m)); ghosts = ghosts.filter(o => !(o.m > m)); };
 function tick(dt) {
@@ -1015,7 +1092,7 @@ function testPanel() {
   const [play, wins, tips] = d.querySelectorAll('div'); tips.firstChild.onclick = () => { d.close(); teach(); };
   for (const [home, list] of [[play, SCENES], [wins, WINS], [tips, DEMOS]]) for (const [name, [energy, tiles, have, extra, miss]] of Object.entries(list)) { const b = document.createElement('button'); b.textContent = name; home.append(b);
     b.onclick = () => { d.close(); $('gate').hidden = true; hush(); noCards(); if (have) got = [...have]; if (miss) did = R.map(way).filter(w => w !== miss); waiting = []; tut = { on:home === tips, step:5, seen:[] }; const g = Array(16).fill(null); tiles.forEach(([c, k]) => { g[c] = { k, id:id(), ...(k === 'Be8' ? { t:1 } : {}) }; });
-      past = []; recall(-1); s = { ...start(), g, energy, peak:energy, maxA:Math.max(...tiles.map(x => A(x[1]))), won:irons(g) >= IRONS, seenWin:irons(g) >= IRONS, ...extra }; msg = `<b>${name}:</b> swipe left.`; stageNow = -1; rebuild(); save(); }; }
+      past = []; recall(-1); s = { ...start(), score:1100, moves:250, g, energy, peak:energy, maxA:Math.max(...tiles.map(x => A(x[1]))), won:irons(g) >= IRONS, seenWin:irons(g) >= IRONS, ...extra }; msg = `<b>${name}:</b> swipe left.`; stageNow = -1; rebuild(); save(); }; }
   open.textContent = 'Test'; open.className = 'go'; open.onclick = () => d.showModal(); document.querySelector('h1').replaceChildren(open);
   d.onclick = e => { if (e.target === d) d.close(); }; d.showModal();
 }
