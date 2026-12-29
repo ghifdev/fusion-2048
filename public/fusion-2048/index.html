@@ -85,6 +85,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 #guide .lock{color:#8a2413;font-weight:500}#guide .open2{color:#7a4a00;font-weight:500}
 .rx .arr{justify-self:center}.rx{display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr) 38px minmax(0,1fr) 58px;align-items:center;gap:4px;border-top:1px solid #2a071026;padding:8px 6px;text-align:center}
 .rx.now{background:#ffd873;border-radius:10px}
+#test{border:0;border-radius:20px;background:var(--ink);color:#2a0710;width:min(380px,calc(100vw - 32px));padding:20px}#test::backdrop{background:#1d0510b0}#test h2{margin:0;font-size:26px;line-height:1.1}#test p{margin:4px 0 12px}#test div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#test button{background:#2a0710}
 #set{border:0;border-radius:20px;background:var(--ink);color:#2a0710;width:min(380px,calc(100vw - 32px));padding:20px}
 #set::backdrop{background:#1d0510b0}#set h2{margin:0 0 6px;font-size:26px;line-height:1.1}
 #set label{display:flex;align-items:center;gap:14px;min-height:60px;border-top:1px solid #2a071026;cursor:pointer}#set label span{flex:1;font-size:14px;line-height:1.3}#set label b{display:block;font-size:16px}
@@ -290,7 +291,8 @@ const nuc = k => art[k] ??= (() => {
 const chip = k => `<span class="chip" style="--c:${COL[k]}">${nuc(k)}<span>${lab(k)}</span></span>`;
 
 let uid = 1; const id = () => uid++;
-const KEY = 'fusion2048.v1';
+// Test mode, opened with ?test, keeps its own save so it never touches a real game
+const TEST = new URLSearchParams(location.search).has('test'), KEY = TEST ? 'fusion2048.test' : 'fusion2048.v1';
 const start = () => { const g = Array(16).fill(null), a = Math.floor(Math.random() * 16), b = (a + 1 + Math.floor(Math.random() * 15)) % 16;
   g[a] = { k:'H1', id:id() }; g[b] = { k:'H1', id:id() }; return { g, score:0, energy:0, peak:0, maxA:1, moves:0, over:false, won:false, seenWin:false }; };
 let s = start(), past = [], best = 0, hints = true, sound = true, inside = false, sel = -1, msg = '';
@@ -463,7 +465,7 @@ function table(h) {
 }
 
 function move(dir) {
-  if (!$('end').hidden || $('guide').classList.contains('open') || $('set').open) return;
+  if (!$('end').hidden || $('guide').classList.contains('open') || document.querySelector('dialog[open]')) return;
   if (asked) ask(false);
   const h0 = heat(s.peak), r = turn(s, dir, Math.random, id); if (!r) return;
   past = [s]; // only the last move can be undone
@@ -524,7 +526,7 @@ $('guideBtn').onclick = () => guide(true); $('shut').onclick = () => guide(false
 matchMedia('(min-width:940px)').addEventListener('change', e => { if (e.matches && $('guide').classList.contains('open')) { $('guide').classList.remove('open'); $('play').inert = false; } });
 addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('guide').classList.contains('open')) return guide(false);
-  if (e.ctrlKey || e.metaKey || e.altKey || $('set').open || $('guide').contains(e.target)) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || $('guide').contains(e.target)) return;
   const d = { ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down', a:'left', d:'right', w:'up', s:'down' }[e.key];
   if (d) { e.preventDefault(); $('gate').hidden = true; move(d); }
 });
@@ -584,10 +586,24 @@ function draw() {
 function loop(t) { const dt = Math.min(.05, (t - lastT) / 1000 || 0); lastT = t; tick(dt); draw(); raf = requestAnimationFrame(loop); }
 const run = () => { cancelAnimationFrame(raf); if (still.matches) { parts = parts.filter(p => p.q < 0); pops = []; ghosts = []; draw(); } else raf = requestAnimationFrame(loop); };
 
+// Boards one swipe left away from each big moment
+function testPanel() {
+  const at4 = (k, ...rest) => [[0, k], [1, 'He4'], ...rest], fe = n => [...Array(n).keys()].map(i => [15 - i, 'Fe56']);
+  const near = e => [e, [[0, 'He3'], [1, 'He3'], [8, 'C12'], [12, 'H1']]], full = n => [1300, [...Array(15).keys()].map(i => [i + 1, i > 14 - n ? 'Fe56' : ['S32', 'Ar36', 'Ca40'][i % 3]])];
+  const SCENES = { Helium:near(170), Carbon:near(440), Oxygen:near(790), Silicon:near(1190), 'Beryllium splits':[300, [[2, 'Be8'], [12, 'H1']]],
+    'Iron 1':[1300, at4('Fe52')], 'Iron 2':[1300, at4('Fe52', ...fe(1))], 'Iron 3':[1300, at4('Fe52', ...fe(2))], Supernova:[1300, at4('Fe52', ...fe(3))], Fizzle:full(0), 'Core full':full(2) };
+  const d = document.createElement('dialog'), open = document.createElement('button'); d.id = 'test'; d.ariaLabel = 'Test';
+  d.innerHTML = '<h2>Test</h2><p>Pick a moment, then swipe left.</p><div></div>'; document.body.append(d);
+  for (const [name, [energy, tiles]] of Object.entries(SCENES)) { const b = document.createElement('button'); b.textContent = name; d.lastChild.append(b);
+    b.onclick = () => { d.close(); $('gate').hidden = true; const g = Array(16).fill(null); tiles.forEach(([c, k]) => { g[c] = { k, id:id(), ...(k === 'Be8' ? { t:1 } : {}) }; });
+      past = []; recall(-1); s = { ...start(), g, energy, peak:energy, maxA:Math.max(...tiles.map(x => A(x[1]))) }; msg = `<b>${name}:</b> swipe left.`; stageNow = -1; rebuild(); save(); }; }
+  open.textContent = 'Test'; open.className = 'go'; open.onclick = () => d.showModal(); document.querySelector('h1').replaceChildren(open);
+  d.onclick = e => { if (e.target === d) d.close(); }; d.showModal();
+}
 const boot = d => {
   tune();
   if (d?.s) load(d); else { try { load(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch {} }
-  rebuild(); size(); gate(); for (let i = 0; i < many; i++) electron(false); run();
+  rebuild(); size(); gate(); if (TEST) testPanel(); for (let i = 0; i < many; i++) electron(false); run();
   const seen = new ResizeObserver(size); seen.observe(board); seen.observe(document.body); addEventListener('resize', size); $('play').addEventListener('scroll', size); addEventListener('scroll', size); still.addEventListener('change', run);
 };
 const hot = window.claude?.hot; hot?.snapshot?.(pack);

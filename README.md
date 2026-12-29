@@ -26,6 +26,10 @@ Then open http://localhost:2048/fusion-2048/
 
 **On a phone on the same Wi-Fi:** find your Mac's address with `ipconfig getifaddr "$(route -n get default | awk '/interface/{print $2}')"` and open `http://<that address>:2048/fusion-2048/`. If macOS asks whether Python may accept incoming connections, allow it. Stop the server with Ctrl+C when you are done, as anyone on the same network can open it.
 
+## Test mode
+
+Add `?test` to the address to jump to one swipe before each big moment, such as a stage unlock or the supernova. It keeps a separate save, so your real game is safe.
+
 ## Project layout
 
 The game is one file, `public/fusion-2048/index.html`, plus its piano notes in `piano/`. The folder matches the address it is meant to be served from, `/fusion-2048`.
