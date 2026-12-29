@@ -9,8 +9,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Fusion 2048">
 <meta property="og:description" content="Fuse hydrogen into iron and set off a supernova.">
-<meta property="og:url" content="https://ghifdev.github.io/fusion-2048/">
-<meta property="og:image" content="https://ghifdev.github.io/fusion-2048/share.jpg">
+<meta property="og:url" content="https://play.ghif.dev/fusion-2048/">
+<meta property="og:image" content="https://play.ghif.dev/fusion-2048/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Fusion 2048, with hydrogen, helium and iron tiles on a glowing star">
@@ -546,7 +546,7 @@ function earn(fused, won) {
 
 // ---- Leaderboard and sharing ----
 // The 20 best games on this phone, one entry per game. It updates if the game goes on after a supernova or an Undo
-const TOP = 20, NAME = 16, LINK = 'https://ghifdev.github.io/fusion-2048/';
+const TOP = 20, NAME = 16, LINK = 'https://play.ghif.dev/fusion-2048/';
 const pts = n => n.toLocaleString('en'), esc = x => x.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), heaviest = () => Object.keys(N).find(k => A(k) === s.maxA) || 'H1';
 function record() {
   if (!s.moves || !s.score) return;
