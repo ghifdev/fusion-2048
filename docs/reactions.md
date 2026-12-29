@@ -48,5 +48,17 @@ Taken from the game's code.
 | Carbon branches | ¹²C + ¹²C → ²³Na + ¹H, or ²³Mg + n | Skip | |
 | Carbon and oxygen branches | ¹²C + ¹⁶O → ²⁷Al + ¹H, or ²⁷Si + n | Skip | |
 | Oxygen branches | ¹⁶O + ¹⁶O → ³¹P + ¹H, or ³¹S + n | Skip | |
+| Neon burning | ²⁰Ne + ²⁰Ne → ²⁴Mg + ¹⁶O, 4.59 MeV (checked). Really two steps: heat breaks one ²⁰Ne into ¹⁶O + ⁴He, then that ⁴He fuses with another ²⁰Ne | Maybe, with the oxygen stage | Easier: two neons fuse without a helium. Decide after full games |
 | Broken by heat | ²⁰Ne → ¹⁶O + ⁴He; ²⁸Si → ²⁴Mg + ⁴He | Skip | |
 | Nickel decay | ⁵⁶Ni → ⁵⁶Co → ⁵⁶Fe | Maybe, as a win animation | |
+
+## Each stage uses up the last one
+
+In a real star, a new stage starts because the core has run out of the fuel before it. By helium burning the core has no hydrogen left, by carbon burning no helium, and so on. The older fuels only keep burning in shells around the core, like the layers of an onion.
+
+The game bends this: hydrogen keeps arriving at every stage, and every earlier fusion still works.
+
+**Difficulty idea, not built:** make older fuels run out as the star heats up. Two things to watch:
+
+- Most fusions after carbon need ⁴He, which mostly comes from hydrogen. A real core gets its late helium from atoms broken apart by heat, and the game gets a little from ¹²C and ¹⁶O fusions.
+- Leftover ¹H, ²H and ³He could get stuck on the board if their fusions stop working. Changing what arrives is gentler than switching fusions off.
