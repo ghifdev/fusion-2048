@@ -348,11 +348,16 @@ const RANK = R.map((r, i) => i).sort((a, b) => A(R[a][2]) - A(R[b][2]) || A(R[a]
 const noteOf = n => 55 + [0, 2, 4, 7, 9][n % 5] + 12 * Math.floor(n / 5), pitch = R.map((r, i) => noteOf(RANK.indexOf(i)));
 // Each new stage has a higher chord, C D Em D7, that finally lands on G when the star goes supernova
 const CHORD = [[60, 64, 67, 72], [62, 66, 69, 74], [64, 67, 71, 76], [66, 69, 72, 74, 78]], NOVA = [43, 55, 59, 62, 67, 71, 74, 79, 83, 86, 91];
-// Only fusion and fission make a sound
+// Moving is silent. Only fusion, fission, a positron meeting an electron, and the end of a game make a sound
 const sfx = {
   fuse:list => [...list].sort((a, b) => pitch[a] - pitch[b]).forEach((i, n) => key(pitch[i], .8, .09 + n * .1)),
   split:() => { key(67, .6, .13); key(62, .6, .28); }, // from beryllium's note down
   stage:h => CHORD[h - 1].forEach((m, n) => key(m, .5, .42 + n * .03)),
+  flash:() => { key(91, .22); key(98, .18, .06); }, // two gamma rays, high and quiet
+  // Fizzled out: G minor, falling and slowing down to a low G
+  fizzle:() => [[79, 0], [74, .2], [70, .42], [67, .68], [62, 1], [58, 1.4], [55, 1.4], [43, 1.4]].forEach(([m, w]) => key(m, .5, .6 + w)),
+  // Full of iron: a soft C chord settling onto G, gentler than the supernova
+  full:() => { [60, 64, 67, 72].forEach((m, n) => key(m, .32, .6 + n * .05)); [55, 62, 67, 71].forEach((m, n) => key(m, .36, 1.4 + n * .09)); },
   nova:() => NOVA.forEach((m, n) => key(m, .5, .42 + n * .07))
 };
 
@@ -465,9 +470,9 @@ function move(dir) {
   if (h1 > h0) msg = `<b>${HEAT[h1][1]}!</b> ${HEAT[h1][2]} unlocked.`;
   else if (split.length) msg = `${mini('Be8')}${arrow}${mini('He4')}+${mini('He4')}<b>Too slow!</b>`;
   else if (f) { const x = R[f.r]; msg = `${mini(x[0])}+${mini(x[1])}${arrow}${makes(x)}`; }
-  const won = s.won && !past.at(-1).won; if (won) nova(); else if (h1 > h0) flare(h1);
-  if (r.ev.fused.length || split.length) say(() => { sfx.fuse(r.ev.fused.map(x => x.r));
-    if (won) sfx.nova(); else if (h1 > h0) sfx.stage(h1); else if (split.length) sfx.split(); });
+  const won = s.won && !past.at(-1).won, over = s.over; if (won) nova(); else if (h1 > h0) flare(h1);
+  if (r.ev.fused.length || split.length || s.over) say(() => { sfx.fuse(r.ev.fused.map(x => x.r));
+    if (won) sfx.nova(); else if (over) sfx[s.won ? 'full' : 'fizzle'](); else if (h1 > h0) sfx.stage(h1); else if (split.length) sfx.split(); });
   // Links wait until thrown-out tiles have landed
   if (r.ev.born.some(b => b.from >= 0)) { bonds.className = 'late'; clearTimeout(lateT); lateT = setTimeout(() => { bonds.className = ''; }, 850); }
   paint(); save();
@@ -538,7 +543,7 @@ function tick(dt) {
   const pos = parts.filter(p => p.q > 0), ele = parts.filter(p => p.q < 0);
   for (const p of pos) for (const e of ele) { // opposite charges attract
     if (e.gone || p.gone) continue; const x = e.x - p.x, y = e.y - p.y, d = Math.hypot(x, y) || 1;
-    if (d < 11 && p.age > .35) { p.gone = e.gone = true; bonus(p.m); pops.push({ x:(p.x + e.x) / 2, y:(p.y + e.y) / 2, t:0, a:Math.random() * 6.283 }); }
+    if (d < 11 && p.age > .35) { p.gone = e.gone = true; sfx.flash(); bonus(p.m); pops.push({ x:(p.x + e.x) / 2, y:(p.y + e.y) / 2, t:0, a:Math.random() * 6.283 }); }
     else if (d < 190) { const f = 5200 / (d + 25) * dt; p.vx += x / d * f; p.vy += y / d * f; e.vx -= x / d * f; e.vy -= y / d * f; }
   }
   for (const p of parts) { p.age += dt; const v = Math.hypot(p.vx, p.vy) || 1, cap = p.q > 0 ? 80 : 60, base = p.q > 0 ? 34 : 20, w = v > cap ? cap / v : 1 + (base / v - 1) * dt * .8;
