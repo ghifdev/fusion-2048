@@ -245,6 +245,8 @@ function turn(s, dir, rnd, id) {
   const g = m.g, ev = { fused:m.fused, split:[], born:[] };
   let energy = s.energy, score = s.score, maxA = s.maxA;
   const put = (c, k, from) => { g[c] = { k, id:id() }; ev.born.push({ c, from }); };
+  // Whatever a fusion or a split throws out lands as far away as it can, so it breaks up the board. Ties are random
+  const far = from => { const e = empties(g), m = Math.max(...e.map(c => dist(c, from))), best = e.filter(c => dist(c, from) === m); return best.length ? best[Math.floor(rnd() * best.length)] : -1; };
   const by = [];
   for (const f of m.fused) {
     g[f.at] = { k:g[f.at].k, id:id(), ...(g[f.at].t ? { t:g[f.at].t, fresh:true } : {}) };
@@ -254,12 +256,12 @@ function turn(s, dir, rnd, id) {
   for (let c = 0; c < 16; c++) {
     const t = g[c]; if (!t || t.k !== 'Be8') continue;
     if (t.fresh) { g[c] = { k:t.k, id:t.id, t:t.t }; continue; }
-    const left = Math.max(0, t.t - 1), e = empties(g).sort((a, b) => dist(a, c) - dist(b, c));
-    if (left === 0 && e.length) { g[c] = { k:'He4', id:id() }; put(e[0], 'He4', c); energy += 0.09; ev.split.push({ c, id:t.id }); }
+    const left = Math.max(0, t.t - 1), to = left ? -1 : far(c);
+    if (to >= 0) { g[c] = { k:'He4', id:id() }; put(to, 'He4', c); energy += 0.09; ev.split.push({ c, id:t.id }); }
     else g[c] = { ...t, t:left };
   }
   const pick = () => { const e = empties(g); return e.length ? e[Math.floor(rnd() * e.length)] : -1; };
-  if (by.length) by.forEach(([k, from]) => { const c = pick(); if (c >= 0) put(c, k, from); });
+  if (by.length) by.forEach(([k, from]) => { const c = far(from); if (c >= 0) put(c, k, from); });
   const c = pick(); if (c >= 0) put(c, rnd() < 0.9 ? 'H1' : 'H2', -1); // fresh fuel
   const peak = Math.max(s.peak, energy);
   return { s:{ ...s, g, energy, score, maxA, moves:s.moves + 1, peak, over:stuck(g, heat(peak)), won:s.won || irons(g) >= IRONS }, ev };
