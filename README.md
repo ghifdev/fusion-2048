@@ -15,8 +15,8 @@ Slide the nuclei around a 4 by 4 board. Two tiles fuse only if the reaction is r
 - **Learn as you play:** a new player's first three swipes are guided, then tips pop up the first time each thing happens. Skip it at the start, or replay it from Settings.
 - **Supernova:** the fourth iron crushes the core into a neutron star. Your lighter atoms fly out with fresh nickel-56, which turns into iron. Tap to skip.
 - **Listen:** every fusion has its own piano note, rising from G to G as nuclei get heavier. Each new stage plays a higher chord, and the supernova lands on G major.
-- **Gallery:** every atom you fuse for the first time joins it. Tap one for its facts, its uses and a word from the atom itself.
-- **Achievements:** eight feats, such as a supernova without Undo. New star and Undo never reset the gallery or the achievements.
+- **Gallery:** every atom you fuse for the first time joins it. Tap one for its facts, its uses, and every way to make it, with how many times you have done each.
+- **Achievements:** ten feats, such as a supernova without Undo or doing every reaction. New star and Undo never reset the gallery or the achievements.
 - **Leaderboard:** the 20 best games on this phone. Type a name or stay Anonymous. It is local for now. Each game keeps its seed and moves, so a shared one can replay and check scores later.
 - **Share:** at the end of a game, sends a picture of your board through the phone's share menu.
 - **The Science:** it explains fusion, each stage of a star, the tiles and the particles, and says where the game bends real physics. The full list of fusions is only in [docs/reactions.md](docs/reactions.md), so players can discover it.
