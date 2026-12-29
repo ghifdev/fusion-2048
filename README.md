@@ -13,7 +13,8 @@ Slide the nuclei around a 4 by 4 board. Two tiles fuse only if the reaction is r
 - **Beryllium-8 is unstable:** hit it with another helium-4 within 3 moves, or it splits.
 - **Learn as you play:** a new player's first three swipes are guided, then tips pop up the first time each thing happens. Skip it at the start, or replay it from Settings.
 - **Listen:** every fusion has its own piano note, rising from G to G as nuclei get heavier. Each new stage plays a higher chord, and the supernova lands on G major.
-- The reaction guide in the game lists every valid fusion, and says where the game bends real physics.
+- **Achievements:** the trophy holds one for each atom you fuse for the first time, and one for the supernova. New star and Undo do not reset them.
+- **The Science:** the book explains the tiles and particles, and says where the game bends real physics. The full list of fusions is only in [docs/reactions.md](docs/reactions.md), so players can discover it.
 
 ## Run it locally
 

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Fusion 2048</title>
-<meta name="claude:search" content="A 2048-style sliding puzzle about nuclear fusion in a star. The player swipes atomic nuclei around a four by four board, fusing hydrogen into helium, carbon and finally iron using only real reactions, with a guide to every valid merge. Dark red star background with colourful tiles showing each element's symbol and number, sound effects, plus drifting electrons, positrons and neutrinos.">
+<meta name="claude:search" content="A 2048-style sliding puzzle about nuclear fusion in a star. The player swipes atomic nuclei around a four by four board, fusing hydrogen into helium, carbon and finally iron using only real reactions, and collects achievements along the way. Dark red star background with colourful tiles showing each element's symbol and number, sound effects, plus drifting electrons, positrons and neutrinos.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#67191d">
 <!-- Link previews need full addresses -->
@@ -92,17 +92,17 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 #info{background:#1d0510b8;border-radius:14px;padding:0 13px;flex:1;font-size:15px;display:flex;flex-direction:column;justify-content:center}
 #info.nil{background:none}#dock.dim #info>div{opacity:0}#info b{font-weight:700}#info>div{display:flex;align-items:center;gap:6px}#info>div:not(:has(.mini)){display:block}
 .mini{flex:0 1 40px;height:40px;border-radius:9px;background:var(--c);color:#2a0710;box-shadow:inset 0 -3px 0 #2a071030;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;line-height:1}
-.mini sup,.chip sup{font-size:.72em;line-height:1;align-self:flex-start;vertical-align:baseline;position:relative;top:-.35em}.mini sup{align-self:center}
+.mini sup{font-size:.72em;line-height:1;align-self:flex-start;vertical-align:baseline;position:relative;top:-.35em}.mini sup{align-self:center}
 .pt{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);color:#2a0710;box-shadow:inset 0 0 0 1.5px #2a071050;font-weight:800;font-size:15px;line-height:1}.pt sup{font-size:.75em!important;line-height:1!important;position:relative;top:-.3em;vertical-align:baseline}
-.arr{flex:none;width:30px;height:20px;margin-inline:6px;color:var(--glow)}.opts .arr{width:24px;height:16px}.rx .arr{color:#a8331b;margin:0}
-.opts .pt{width:22px;height:22px;font-size:12px}#guide .pt{width:20px;height:20px;font-size:12px;vertical-align:-4px}.rx .e:has(.pt){display:flex;align-items:center;justify-content:flex-end;gap:1px}
-.opts.more{max-height:114px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;padding-block:3px 24px;mask-image:linear-gradient(#000 74%,transparent)}
+.arr{flex:none;width:30px;height:20px;margin-inline:6px;color:var(--glow)}.opts .arr{width:24px;height:16px}
+.opts .pt{width:22px;height:22px;font-size:12px}#guide .pt{width:20px;height:20px;font-size:12px;vertical-align:-4px}
+.opts.more{max-height:144px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;padding-block:3px 24px;mask-image:linear-gradient(#000 74%,transparent)}
 .opts{flex:1;display:grid;gap:3px;margin-left:4px;padding-left:10px;border-left:2px solid #fff1dc40}
 .opts>div{display:flex;align-items:center;gap:4px}.opts .mini{flex:0 1 auto;width:34px;height:25px;border-radius:7px;font-size:13px}
 #top .mini{width:36px;height:23px;border-radius:7px;font-size:14px}
 @media(max-width:380px){#info{padding:0 8px}#info>div{gap:3px}#info .mini{font-size:14px}#info .arr{width:22px;margin-inline:1px}#info .opts .mini{font-size:12px}}
-@media(max-width:350px){.opts{padding-left:6px;margin-left:0}.opts>div{gap:2px}.opts .mini{font-size:11px}.chip svg{display:none}}
-#fresh{width:98px;padding:0}#dock{display:flex;gap:10px;height:114px}.foot{display:flex;flex-direction:column;gap:10px}.foot .ico{width:52px;height:52px}.foot svg{width:26px;height:26px}
+@media(max-width:350px){.opts{padding-left:6px;margin-left:0}.opts>div{gap:2px}.opts .mini{font-size:11px}}
+#fresh{width:98px;padding:0}#dock{display:flex;gap:10px;height:144px}.foot{display:flex;flex-direction:column;gap:6px}.foot .ico{width:52px;height:44px}.foot svg{width:24px;height:24px}
 #end{position:absolute;inset:0;border-radius:22px;background:#1d0510e6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;z-index:6;animation:fade .5s .25s backwards;cursor:default}
 #end[hidden],#gate[hidden]{display:none}#gate{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:22px;background:#1d0510a6;z-index:8;display:grid;place-items:center}#gate b{background:var(--glow);color:#2a0710;font-size:20px;font-weight:700;border-radius:14px;padding:14px 26px}@keyframes fade{0%{opacity:0}}
 #end h2{margin:0;font-size:clamp(25px,7vw,34px);line-height:1.08}#end p{margin:0;max-width:34ch}
@@ -112,22 +112,27 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 #guide h2{margin:0;flex:1;font-size:28px;line-height:1.05;font-weight:800}
 #guide header button{background:#2a0710}
 #guide h3{margin:24px 0 2px;font-size:19px;line-height:1.2}#guide p{margin:4px 0 8px;max-width:64ch}
-#guide .lock{color:#8a2413;font-weight:500}#guide .open2{color:#7a4a00;font-weight:500}
-.rx .arr{justify-self:center}.rx{display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr) 38px minmax(0,1fr) 58px;align-items:center;gap:4px;border-top:1px solid #2a071026;padding:8px 6px;text-align:center}
-.rx.now{background:#ffd873;border-radius:10px}
-#test{border:0;border-radius:20px;background:var(--ink);color:#2a0710;width:min(380px,calc(100vw - 32px));padding:20px}#test::backdrop{background:#1d0510b0}#test h2{margin:0;font-size:26px;line-height:1.1}#test p{margin:4px 0 12px}#test div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#test button{background:#2a0710}
+#guide [hidden]{display:none}#count{color:#a8331b}
+/* Achievements: a big tile, a title and what to do. The newest one also shows for a moment in the message box */
+.ach{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid #2a071026;font-size:15px;line-height:1.3}.ach div>b{display:block;font-size:18px;font-weight:800;line-height:1.25}
+.big{flex:none;width:68px;height:68px;border-radius:14px;background:var(--c);color:#2a0710;display:flex;align-items:center;justify-content:center;gap:1px;box-shadow:inset 0 -4px 0 #2a071030,inset 0 2px 0 #ffffff80}
+.big b{font-weight:800;font-size:27px;line-height:1;letter-spacing:-.02em}.big span{font-weight:700;font-size:15px;line-height:1;align-self:flex-start;margin-top:17px}.big svg{width:52px;height:52px;color:#fff}
+.ach.no{color:#2a0710a8}.no .big{background:#2a07111a;box-shadow:none;color:#2a071090}.no .big svg{color:#2a071060}
+#info.new{background:var(--ink);color:#2a0710;box-shadow:0 0 0 3px var(--glow),0 0 24px #ffcf4a90}#info.new>div.ach{display:flex;border:0;padding:0;gap:14px;animation:tip .25s ease-out}#info.new .big b,#info.new .ach b{font-weight:800}
+#cup.new{background:var(--glow);color:#2a0710;border-color:var(--glow)}
+.rays{position:absolute;z-index:5;width:25%;height:25%;pointer-events:none;animation:rays 1.6s ease-out both}.rays svg{position:absolute;left:-32%;top:-32%;width:164%;height:164%}
+@keyframes rays{0%,8%{opacity:0;transform:scale(.5)}25%{opacity:1;transform:scale(1.08)}40%,75%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.15)}}
+#test{max-height:calc(100% - 24px);overflow-y:auto;border:0;border-radius:20px;background:var(--ink);color:#2a0710;width:min(380px,calc(100vw - 32px));padding:20px}#test::backdrop{background:#1d0510b0}#test h2{margin:0;font-size:26px;line-height:1.1}#test p{margin:4px 0 12px}#test div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#test button{background:#2a0710}
 #set{border:0;border-radius:20px;background:var(--ink);color:#2a0710;width:min(380px,calc(100vw - 32px));padding:20px}
 #replay{background:#2a0710;min-width:92px}#set::backdrop{background:#1d0510b0}#set h2{margin:0 0 6px;font-size:26px;line-height:1.1}
 #set label{display:flex;align-items:center;gap:14px;min-height:60px;border-top:1px solid #2a071026;cursor:pointer}#set label span{flex:1;font-size:14px;line-height:1.3}#set label b{display:block;font-size:16px}
 #set input{appearance:none;width:52px;height:30px;flex:none;margin:0;border-radius:15px;background:#8d6f68;position:relative;cursor:pointer;transition:background-color .15s}#set input::before{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}#set input:checked{background:#a8331b}#set input:checked::before{transform:translateX(22px)}
 #sndRow{padding:0 0 12px}#sndRow button{background:#2a0710}#sndRow p{margin:8px 0 0;font-size:14px}#sndRow p:empty{display:none}
 #set :focus-visible{outline-color:#2a0710}#setX{width:100%;margin-top:10px}
-#guide sup{font-size:.72em;line-height:0}.chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;background:var(--c);color:#2a0710;border-radius:9px;padding:4px 6px;font-weight:700;font-size:14px;white-space:nowrap}
-.chip svg{width:26px;height:26px;flex:none}
-.rx .e{font-weight:700;font-size:14px;text-align:right}
+#guide sup{font-size:.72em;line-height:0}
 #guide ul{padding-left:20px;margin:6px 0}#guide li{margin:5px 0;max-width:64ch}
 .dot{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-1px}
-@media(min-width:940px){#app{gap:0;height:100%}#play{flex:1;max-width:none;overflow:auto}#guide{position:relative;visibility:visible;transform:none;opacity:1;width:430px;flex:none;height:100%;padding:0 22px 32px}#guideBtn,#shut{display:none}}
+@media(min-width:940px){#app{gap:0;height:100%}#play{flex:1;max-width:none;overflow:auto}#guide{position:relative;visibility:visible;transform:none;opacity:1;width:430px;flex:none;height:100%;padding:0 22px 32px}#shut{display:none}}
 /* A new stage unlocks: one flash in its color, and its name */
 #flash{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--x) var(--y),#fff,color-mix(in oklab,var(--c),#fff 35%) 45%,var(--c));animation:flash 1.1s ease-out}
 @keyframes flash{0%{opacity:0}12%{opacity:.85}100%{opacity:0}}
@@ -158,6 +163,8 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="iUndo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="iBook" viewBox="0 0 24 24"><path d="M12 7v13M12 7a4 4 0 0 0-4-3H2v13h7a3 3 0 0 1 3 3 3 3 0 0 1 3-3h7V4h-6a4 4 0 0 0-4 3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="iCup" viewBox="0 0 24 24"><path d="M7 3h10v6.5a5 5 0 0 1-10 0zM7 5H3v1.5a4 4 0 0 0 4 4M17 5h4v1.5a4 4 0 0 1-4 4M12 14.5V20M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="iNova" viewBox="-50 -50 100 100"><path d="M0-48 9-22 34-34 22-9 48 0 22 9 34 34 9 22 0 48-9 22-34 34-22 9-48 0-22-9-34-34-9-22z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></symbol>
 <symbol id="iGear" viewBox="0 0 24 24"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1M5 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0M9.8 12a2.2 2.2 0 1 0 4.4 0 2.2 2.2 0 1 0-4.4 0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="iArr" viewBox="0 0 30 20"><path d="M3 10h22M17 3l8 7-8 7" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="iHand" viewBox="0 0 24 24"><path d="M10 9.5V4a2 2 0 0 0-4 0v10l-1-.9a2 2 0 0 0-2.7 2.9l3.7 3.7C7.5 21.2 9.2 22 12 22h2a8 8 0 0 0 8-8v-3a2 2 0 0 0-4 0v-1a2 2 0 0 0-4 0V9a2 2 0 0 0-4 0z" fill="#fff1dc" stroke="#2a0710" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 9v2M14 10v1.5M18 11v1.5" stroke="#2a0710" stroke-width="1.4" stroke-linecap="round"/></symbol>
@@ -172,7 +179,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
     <div id="end" hidden><h2 id="endT"></h2><p id="endP"></p><div class="row"><button id="endA"></button><button id="endB" class="go">New star</button></div></div></div>
     <div id="thermo" role="meter" aria-label="Heat towards the next fuel" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i><span id="nextF"></span><u id="nowF"></u></div></div>
   <div id="dock" class="wide"><div id="info" aria-live="polite"></div>
-    <div class="foot"><button id="guideBtn" class="ico" aria-label="Guide" title="Guide"><svg aria-hidden="true"><use href="#iBook"/></svg></button><button id="setBtn" class="ico" aria-label="Settings" title="Settings"><svg aria-hidden="true"><use href="#iGear"/></svg></button></div></div>
+    <div class="foot"><button id="cup" class="ico" aria-label="Achievements" title="Achievements"><svg aria-hidden="true"><use href="#iCup"/></svg></button><button id="guideBtn" class="ico" aria-label="The Science" title="The Science"><svg aria-hidden="true"><use href="#iBook"/></svg></button><button id="setBtn" class="ico" aria-label="Settings" title="Settings"><svg aria-hidden="true"><use href="#iGear"/></svg></button></div></div>
 </main>
 <dialog id="set" aria-labelledby="setT"><h2 id="setT">Settings</h2>
   <label><span><b>Sound effects</b></span><input type="checkbox" role="switch" id="snd"></label>
@@ -181,10 +188,11 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
   <label><span><b>Protons and neutrons</b>Draw what is inside each tile</span><input type="checkbox" role="switch" id="inside"></label>
   <label id="tutRow"><span><b>Tutorial</b>Show the tips again in a new game</span><button id="replay">Replay</button></label>
   <button id="setX" class="go">Done</button></dialog>
-<aside id="guide" aria-label="Reaction guide">
-  <header><h2>What fuses with what</h2><button id="shut">Back</button></header>
-  <p>Raised number = <span class="dot" style="background:#e5322d"></span> protons + <span class="dot" style="background:#4a6a9e"></span> neutrons. Yellow = on your board now.</p>
-  <div id="table"></div>
+<aside id="guide" aria-labelledby="guideT">
+  <header><h2 id="guideT"></h2><button id="shut">Back</button></header>
+  <div id="achs"></div>
+  <div id="sci" hidden><h3>Reading a tile</h3>
+  <p>Raised number = <span class="dot" style="background:#e5322d"></span> protons + <span class="dot" style="background:#4a6a9e"></span> neutrons.</p>
   <h3>Floating particles</h3>
   <ul><li><span class="dot" style="background:#1f9fc4"></span> <b>Electrons</b> just drift.</li>
   <li><span class="pt" style="--c:#ff5fc0">e<sup>+</sup></span> <b>Positrons</b> fly out when two protons fuse, and vanish if they hit an electron: +2 points.</li>
@@ -196,7 +204,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
   <li>The last step really makes nickel-56, which slowly turns into iron-56.</li>
   <li>A real star collapses once its iron core outweighs the Sun, not at 4 irons.</li>
   <li>Temperatures are approximate.</li></ul>
-  <p>Piano: Salamander Grand Piano by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/" style="color:inherit">CC BY 3.0</a>, shortened.</p>
+  <p>Piano: Salamander Grand Piano by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/" style="color:inherit">CC BY 3.0</a>, shortened.</p></div>
 </aside></div>
 <script>
 {
@@ -328,23 +336,51 @@ const nuc = k => art[k] ??= (() => {
   }
   return `<svg viewBox="-50 -50 100 100" aria-hidden="true">${out.reverse().join('')}</svg>`;
 })();
-const chip = k => `<span class="chip" style="--c:${COL[k]}">${nuc(k)}<span>${lab(k)}</span></span>`;
 
 let uid = 1; const id = () => uid++;
 // Test mode, opened with ?test, keeps its own save so it never touches a real game
 const TEST = new URLSearchParams(location.search).has('test'), KEY = TEST ? 'fusion2048.test' : 'fusion2048.v1';
 const start = () => { const g = Array(16).fill(null), a = Math.floor(Math.random() * 16), b = (a + 1 + Math.floor(Math.random() * 15)) % 16;
   g[a] = { k:'H1', id:id() }; g[b] = { k:'H1', id:id() }; return { g, score:0, energy:0, peak:0, maxA:1, moves:0, over:false, won:false, seenWin:false }; };
-let s = start(), past = [], best = 0, hints = true, sound = true, inside = false, sel = -1, msg = '';
-const pack = () => ({ s, past, bestScore:best, hints, sound, inside, tut });
+let s = start(), past = [], best = 0, hints = true, sound = true, inside = false, sel = -1, msg = '', got = [];
+const pack = () => ({ s, past, bestScore:best, hints, sound, inside, tut, got });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch {} };
 const load = d => { if (!d?.s?.g || d.s.g.length !== 16 || d.s.g.some(t => t && !Object.hasOwn(N, t.k))) return;
-  s = d.s; past = Array.isArray(d.past) ? d.past.slice(-1) : []; best = +d.bestScore || 0; hints = d.hints !== false; sound = d.sound !== false; inside = d.inside === true;
+  s = d.s; past = Array.isArray(d.past) ? d.past.slice(-1) : []; best = +d.bestScore || 0; hints = d.hints !== false; sound = d.sound !== false; inside = d.inside === true; got = ACH.map(a => a[0]).filter(k => Array.isArray(d.got) && d.got.includes(k));
   if (d.tut) tut = { on:d.tut.on === true, step:Math.min(5, Math.max(0, d.tut.step | 0)), seen:Array.isArray(d.tut.seen) ? d.tut.seen : [] };
   // Fresh ids, so old and new tiles never clash
   [s, ...past].forEach(x => { x.g.forEach(t => { if (t) t.id = id(); }); if (x.energy === undefined) { x.energy = x.score; x.score = 0; } x.peak ??= x.energy; // older saves kept energy as the score
     x.won = irons(x.g) >= IRONS; x.seenWin = x.won && !!x.seenWin; // older saves won at the first iron
     x.over = stuck(x.g, heat(x.peak)); }); };
+
+// ---- Achievements ----
+// What earns it, title, what to do. A nucleus is earned by fusing it for the first time. They outlast New star and Undo
+const ACH = [['H2','It Takes Two'], ['He3','Helium Lite'], ['He4','Up, Up and Away'], ['Be8','Blink and It’s Gone'], ['C12','Carbon Dating'], ['O16','Breathing Room'],
+  ['Ne20','Open Late'], ['Mg24','Bright Spark'], ['Si28','Welcome to the Valley'], ['S32','Fire and Brimstone'], ['Ar36','Lazy by Name'], ['Ca40','Good Bones'],
+  ['Ti44','Titan Up'], ['Cr48','Chrome Finish'], ['Fe52','Almost Ironed Out'], ['Fe56','Pumping Iron']].map(([k, t]) => [k, t, `Fuse your first ${N[k][3].toLowerCase()}`]).concat([['nova', 'Out with a Bang', 'Set off your first supernova']]);
+const big = k => k === 'nova' ? '<span class="big" aria-hidden="true" style="--c:#2f5bff"><svg><use href="#iNova"/></svg></span>' : `<span class="big" aria-hidden="true" style="--c:${COL[k]}"><span>${A(k)}</span><b>${N[k][0]}</b></span>`;
+const card = ([k, title, text], cls = '') => `<div class="ach${cls}">${big(k)}<div><b>${title}</b>${text}</div></div>`;
+// New ones wait in line, and each shows for 3 seconds
+let cards = [], cardT = 0;
+const nextCard = () => { clearTimeout(cardT); if (cards.length) cardT = setTimeout(() => { cards.shift(); paint(); nextCard(); }, 3000); };
+const noRays = () => cells.querySelectorAll('.rays').forEach(e => e.remove());
+const noCards = () => { clearTimeout(cardT); cards = []; noRays(); };
+// Returns the fusions that were new
+function earn(fused, won) {
+  noRays();
+  const add = k => { if (got.includes(k)) return false; got.push(k); cards.push(ACH.find(a => a[0] === k)); return true; }, idle = !cards.length;
+  const first = fused.filter(f => add(R[f.r][2])); if (won) add('nova');
+  for (const f of first) { const d = document.createElement('div'); d.className = 'rays'; d.style.left = f.at % 4 * 25 + '%'; d.style.top = (f.at >> 2) * 25 + '%';
+    d.innerHTML = `<svg viewBox="-50 -50 100 100" aria-hidden="true">${[...Array(12).keys()].map(i => `<path d="M0-40V-${i % 2 ? 45 : 49}" transform="rotate(${i * 30 + 15})" stroke="#ffcf4a" stroke-width="3.4" stroke-linecap="round"/>`).join('')}</svg>`; cells.append(d); setTimeout(() => d.remove(), 1600); }
+  if (idle) nextCard(); return first.map(f => f.r);
+}
+// The side page shows either the achievements or the science
+let side = 'achs';
+function pages() {
+  $('achs').hidden = side !== 'achs'; $('sci').hidden = side !== 'sci';
+  $('guideT').innerHTML = side === 'sci' ? 'The Science' : `Achievements <span id="count">${got.length}/${ACH.length}</span>`;
+  $('achs').innerHTML = ACH.map(a => card(a, got.includes(a[0]) ? '' : ' no')).join('');
+}
 
 // ---- Tutorial ----
 // The first three swipes are fixed, so everyone sees the same lesson. After that, tips pop up the first time each thing happens
@@ -472,6 +508,7 @@ const CHORD = [[60, 64, 67, 72], [62, 66, 69, 74], [64, 67, 71, 76], [66, 69, 72
 // Moving is silent. Only fusion, fission, a positron meeting an electron, and the end of a game make a sound
 const sfx = {
   fuse:list => [...list].sort((a, b) => pitch[a] - pitch[b]).forEach((i, n) => key(pitch[i], .8, .09 + n * .1)),
+  first:list => list.forEach((i, n) => key(pitch[i] + 12, .4, .4 + n * .1)), // a first fusion echoes an octave higher
   split:() => { key(67, .6, .13); key(62, .6, .28); }, // from beryllium's note down
   stage:h => CHORD[h - 1].forEach((m, n) => key(m, .5, .42 + n * .03)),
   flash:() => { key(91, .22); key(98, .18, .06); }, // two gamma rays, high and quiet
@@ -521,6 +558,7 @@ function tint() {
   dab.fillStyle = getComputedStyle(document.documentElement).backgroundColor; dab.fillRect(0, 0, 1, 1);
   document.querySelector('meta[name=theme-color]').content = '#' + [...dab.getImageData(0, 0, 1, 1).data].slice(0, 3).map(x => x.toString(16).padStart(2, '0')).join('');
 }
+let boxNow = null;
 function paint() {
   const h = heat(s.peak), next = HEAT[h + 1];
   const f = climb(s); document.documentElement.style.setProperty('--hot', `color-mix(in oklab,${GLOW[Math.min(4, h + 1)]} ${Math.round(f * 30)}%,${GLOW[h]})`);
@@ -545,8 +583,10 @@ function paint() {
     }
   }
   bonds.innerHTML = b;
-  $('info').innerHTML = `<div>${sel >= 0 ? about(s.g[sel].k, h) : msg}</div>`; $('info').classList.toggle('nil', sel < 0 && !msg);
-  table(h);
+  const c = sel < 0 && cards[0], box = c ? card(c) : `<div>${sel >= 0 ? about(s.g[sel].k, h) : msg}</div>`;
+  if (box !== boxNow) $('info').innerHTML = boxNow = box; // unchanged stays put, so a card does not pop twice
+  $('info').classList.toggle('new', !!c); $('cup').classList.toggle('new', cards.length > 0); $('info').classList.toggle('nil', sel < 0 && !msg && !c);
+  pages();
   const end = s.over || (s.won && !s.seenWin); $('end').hidden = !end;
   if (end) {
     const win = s.won && !s.seenWin;
@@ -555,23 +595,12 @@ function paint() {
     const keep = win && !s.over; $('endA').innerHTML = keep ? 'Keep fusing' : $('undo').innerHTML; $('endA').ariaLabel = keep ? null : 'Undo'; $('endA').classList.toggle('ico', !keep); $('endA').hidden = !keep && !past.length;
   }
 }
-// The tapped tile, then one row per fusion open to it, partners on the board first. Past four rows the list scrolls
+// The tapped tile, then one row per fusion open to it, partners on the board first. Past five rows the list scrolls
 function about(k, h) {
   const other = r => r[0] === k ? r[1] : r[0], here = r => s.g.some((t, c) => t && c !== sel && t.k === other(r));
   const all = R.filter(r => r[0] === k || r[1] === k), ok = all.filter(r => needs(r) <= h).sort((a, b) => here(b) - here(a));
   if (!ok.length) return mini(k) + (all.length ? 'needs more heat' : 'fuses with nothing');
-  return `${mini(k)}<div class="opts${ok.length > 4 ? ' more' : ''}">${ok.map(r => `<div>+${mini(other(r))}${arrow}${makes(r)}</div>`).join('')}</div>`;
-}
-// Tiles a reaction throws back onto the board, such as "+ 2×¹H"
-const back = r => r[4].length ? `+ ${r[4].length > 1 ? r[4].length + '×' : ''}${lab(r[4][0])}` : '';
-const extra = r => r[2] === 'Be8' ? `${BE_LIFE} moves` : r[2] === 'Fe56' ? `${IRONS} to win` : r[5].length ? r[5].map(x => '+' + pt(x)).join('') : back(r);
-let tableKey = '';
-function table(h) {
-  const have = {}; s.g.forEach(t => { if (t) have[t.k] = (have[t.k] || 0) + 1; });
-  const on = r => needs(r) <= h && (r[0] === r[1] ? have[r[0]] > 1 : have[r[0]] && have[r[1]]);
-  const key = h + R.map(r => on(r) ? 1 : 0).join(''); if (key === tableKey) return; tableKey = key;
-  $('table').innerHTML = HEAT.map((x, l) => `<h3>${x[2]}</h3><p class="${l > h ? 'lock' : 'open2'}">${x[1]}${l > h ? ', locked' : ''}</p>` +
-    R.map(r => needs(r) !== l ? '' : `<div class="rx${on(r) ? ' now' : ''}">${chip(r[0])}<span>+</span>${chip(r[1])}${arrow}${chip(r[2])}<span class="e">${extra(r)}</span></div>`).join('')).join('');
+  return `${mini(k)}<div class="opts${ok.length > 5 ? ' more' : ''}">${ok.map(r => `<div>+${mini(other(r))}${arrow}${makes(r)}</div>`).join('')}</div>`;
 }
 
 function move(dir) {
@@ -602,9 +631,9 @@ function move(dir) {
   if (h1 > h0) msg = `<b>${HEAT[h1][1]}!</b> ${HEAT[h1][2]} unlocked.`;
   else if (split.length) msg = `${mini('Be8')}${arrow}${mini('He4')}+${mini('He4')}<b>Too slow!</b>`;
   else if (f) { const x = R[f.r]; msg = `${mini(x[0])}+${mini(x[1])}${arrow}${makes(x)}${x[2] === 'Fe56' && !past.at(-1).won ? `<b>${irons(s.g)}/${IRONS}</b>` : ''}`; }
-  const won = s.won && !past.at(-1).won, over = s.over; if (won) nova(); else if (h1 > h0) flare(h1);
+  const won = s.won && !past.at(-1).won, over = s.over, first = earn(r.ev.fused, won); if (won) nova(); else if (h1 > h0) flare(h1);
   if (r.ev.fused.length || split.length || s.over) say(() => { sfx.fuse(r.ev.fused.map(x => x.r));
-    if (won) sfx.nova(); else if (over) sfx[irons(s.g) ? 'full' : 'fizzle'](); else if (h1 > h0) sfx.stage(h1); else if (split.length) sfx.split(); });
+    if (won) sfx.nova(); else if (over) sfx[irons(s.g) ? 'full' : 'fizzle'](); else if (h1 > h0) sfx.stage(h1); else { if (split.length) sfx.split(); sfx.first(first); } });
   notice(r.ev, h0);
   // Links wait until thrown-out tiles have landed
   if (r.ev.born.some(b => b.from >= 0)) { bonds.className = 'late'; clearTimeout(lateT); lateT = setTimeout(() => { bonds.className = ''; }, 850); }
@@ -618,9 +647,12 @@ function flare(h) {
   n.id = 'stage'; n.textContent = HEAT[h][2].split(' ')[0]; f.ariaHidden = n.ariaHidden = 'true';
   board.append(f, n); f.onanimationend = n.onanimationend = e => e.target.remove();
 }
-const undo = () => { if (!past.length || lesson()) return; waiting = []; hush(); if (tut.step === 4) tut = { ...tut, step:5 }; const w = s.seenWin && s.won; s = past.pop(); if (w && s.won) s = { ...s, seenWin:true }; msg = 'Undone.'; recall(s.moves); rebuild(); save(); };
-const fresh = () => { $('gate').hidden = true; hush(); waiting = []; past = []; if (lesson()) tut = { ...tut, step:0 }; s = lesson() ? lessonStart() : start(); msg = ''; recall(-1); rebuild(); save(); coach(); };
-const guide = o => { $('guide').classList.toggle('open', o); $('play').inert = o; (o ? $('shut') : $('guideBtn')).focus(); };
+const undo = () => { if (!past.length || lesson()) return; waiting = []; hush(); noCards(); if (tut.step === 4) tut = { ...tut, step:5 }; const w = s.seenWin && s.won; s = past.pop(); if (w && s.won) s = { ...s, seenWin:true }; msg = 'Undone.'; recall(s.moves); rebuild(); save(); };
+const fresh = () => { $('gate').hidden = true; hush(); noCards(); waiting = []; past = []; if (lesson()) tut = { ...tut, step:0 }; s = lesson() ? lessonStart() : start(); msg = ''; recall(-1); rebuild(); save(); coach(); };
+// On a wide screen the side page is always there, and the buttons only switch what it shows
+const wide = matchMedia('(min-width:940px)');
+const guide = o => { $('guide').classList.toggle('open', o); $('play').inert = o; (o ? $('shut') : $(side === 'sci' ? 'guideBtn' : 'cup')).focus(); };
+const show = p => { side = p; pages(); $('guide').scrollTop = 0; if (!wide.matches) guide(true); };
 $('undo').onclick = undo; $('endB').onclick = fresh;
 // A new game cannot be undone, so a game in progress takes a second tap. Too quick a second tap is ignored as a double tap
 let asked = 0, askT = 0;
@@ -640,8 +672,8 @@ $('sndTest').onclick = testSound;
 $('set').onclick = e => { if (e.target === $('set')) $('set').close(); };
 $('snd').onchange = e => { sound = e.target.checked; wake(); if (!sound) channel(false); if (sound) setTimeout(() => key(67, .8), 60); paint(); save(); };
 for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, wake, true);
-$('guideBtn').onclick = () => guide(true); $('shut').onclick = () => guide(false);
-matchMedia('(min-width:940px)').addEventListener('change', e => { if (e.matches && $('guide').classList.contains('open')) { $('guide').classList.remove('open'); $('play').inert = false; } });
+$('cup').onclick = () => show('achs'); $('guideBtn').onclick = () => show('sci'); $('shut').onclick = () => guide(false);
+wide.addEventListener('change', e => { if (e.matches && $('guide').classList.contains('open')) { $('guide').classList.remove('open'); $('play').inert = false; } });
 addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('guide').classList.contains('open')) return guide(false);
   if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || $('guide').contains(e.target)) return;
@@ -713,11 +745,13 @@ function testPanel() {
   const SCENES = { Helium:near(170), Carbon:near(440), Oxygen:near(790), Silicon:near(1190), 'Beryllium splits':[300, [[2, 'Be8'], [12, 'H1']]],
     'Iron 1':[1300, at4('Fe52')], 'Iron 2':[1300, at4('Fe52', ...fe(1))], 'Iron 3':[1300, at4('Fe52', ...fe(2))], Supernova:[1300, at4('Fe52', ...fe(3))], Fizzle:full(0), 'Core full':full(2) };
   const DEMOS = { 'Atoms fly out':near(0), 'New stage':near(170), 'First beryllium':[300, [[0, 'He4'], [1, 'He4'], [15, 'He4'], [8, 'H1']]], 'It splits':SCENES['Beryllium splits'], 'First iron':SCENES['Iron 1'] };
+  const but = k => ACH.map(a => a[0]).filter(x => x !== k), two = [[0, 'He4'], [1, 'He4'], [8, 'C12'], [9, 'He4'], [15, 'H1']];
+  const WINS = { 'New atom':[300, two.slice(2), but('O16')], 'Two at once':[300, two, []], 'Already have it':[300, two, but()], 'First supernova':[...SCENES.Supernova, but('nova')] };
   const d = document.createElement('dialog'), open = document.createElement('button'); d.id = 'test'; d.ariaLabel = 'Test';
-  d.innerHTML = '<h2>Test</h2><p>Pick a moment, then swipe left.</p><div></div><p>Tutorial</p><div><button>Opening</button></div>'; document.body.append(d);
-  const [play, tips] = d.querySelectorAll('div'); tips.firstChild.onclick = () => { d.close(); teach(); };
-  for (const [home, list] of [[play, SCENES], [tips, DEMOS]]) for (const [name, [energy, tiles]] of Object.entries(list)) { const b = document.createElement('button'); b.textContent = name; home.append(b);
-    b.onclick = () => { d.close(); $('gate').hidden = true; hush(); waiting = []; tut = { on:home === tips, step:5, seen:[] }; const g = Array(16).fill(null); tiles.forEach(([c, k]) => { g[c] = { k, id:id(), ...(k === 'Be8' ? { t:1 } : {}) }; });
+  d.innerHTML = '<h2>Test</h2><p>Pick a moment, then swipe left.</p><div></div><p>Achievements</p><div></div><p>Tutorial</p><div><button>Opening</button></div>'; document.body.append(d);
+  const [play, wins, tips] = d.querySelectorAll('div'); tips.firstChild.onclick = () => { d.close(); teach(); };
+  for (const [home, list] of [[play, SCENES], [wins, WINS], [tips, DEMOS]]) for (const [name, [energy, tiles, have]] of Object.entries(list)) { const b = document.createElement('button'); b.textContent = name; home.append(b);
+    b.onclick = () => { d.close(); $('gate').hidden = true; hush(); noCards(); if (have) got = [...have]; waiting = []; tut = { on:home === tips, step:5, seen:[] }; const g = Array(16).fill(null); tiles.forEach(([c, k]) => { g[c] = { k, id:id(), ...(k === 'Be8' ? { t:1 } : {}) }; });
       past = []; recall(-1); s = { ...start(), g, energy, peak:energy, maxA:Math.max(...tiles.map(x => A(x[1]))) }; msg = `<b>${name}:</b> swipe left.`; stageNow = -1; rebuild(); save(); }; }
   open.textContent = 'Test'; open.className = 'go'; open.onclick = () => d.showModal(); document.querySelector('h1').replaceChildren(open);
   d.onclick = e => { if (e.target === d) d.close(); }; d.showModal();
