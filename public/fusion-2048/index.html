@@ -417,7 +417,7 @@ const FEATS = [
 ];
 const tile = (c, inner) => `<span class="big" aria-hidden="true" style="--c:${c}">${inner}</span>`, chev = '<svg class="chev" aria-hidden="true"><use href="#iChev"/></svg>';
 const big = k => tile(COL[k], `<span>${A(k)}</span><b>${N[k][0]}</b>`);
-const card = (k, cls = '', end = '') => { const f = FEATS.find(f => f[0] === k), [pic, title, text] = f ? [tile(f[3], f[4][0] === 'i' ? `<svg${k === 'nova' ? '' : ' class="line"'}><use href="#${f[4]}"/></svg>` : `<b>${f[4]}</b>`), f[1], f[2]] : [big(k), N[k][3], `“${ATOMS[k][0]}”`];
+const card = (k, cls = '', end = '') => { const f = FEATS.find(f => f[0] === k), [pic, title, text] = f ? [tile(f[3], f[4][0] === 'i' ? `<svg${k === 'nova' ? '' : ' class="line"'}><use href="#${f[4]}"/></svg>` : `<b>${f[4]}</b>`), f[1], f[2]] : [big(k), N[k][3], ''];
   return `<div class="ach${cls}">${pic}<div>${f ? '' : '<small>New atom</small>'}<b>${title}</b>${text}</div>${end}</div>`; };
 // New ones wait in line in the message box, and each shows for 3 seconds
 let cards = [], cardT = 0;
