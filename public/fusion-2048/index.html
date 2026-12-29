@@ -27,12 +27,11 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 .stats{justify-content:space-between;font-size:14px;color:var(--dim)}
 .stats b{display:block;font-size:20px;line-height:1.15;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
 .stats div:last-child{text-align:right}
-/* Thermometer: five equal steps above the bulb, one for each kind of burning */
+/* Thermometer: the bulb is the fuel burning now, the top is the next one. It fills, unlocks, empties and starts again */
 #thermo{--b:26px;position:relative;width:22px;margin-bottom:-2px;border-radius:11px;background:var(--deep);box-shadow:0 0 0 2px #fff1dc40}
 #thermo u{position:absolute;left:-4px;bottom:0;width:30px;height:30px;border-radius:50%;background:var(--glow);color:#2a0710;font:700 13px/30px Rubik,sans-serif;text-align:center;text-decoration:none}
 #fill{position:absolute;inset:auto 0 0;height:calc(var(--b) + (100% - var(--b))*var(--f,0));background:var(--glow);border-radius:11px;transition:height .6s}
-#thermo span{position:absolute;inset-inline:1px;top:calc((100% - var(--b))*(1 - var(--at)));border-top:2px solid #fff1dc80;background:var(--deep);color:var(--dim);font:700 12px/18px Rubik,sans-serif;text-align:center}
-#thermo .lit{background:none;border-color:#2a071080;color:#2a0710}
+#thermo span{position:absolute;inset:0 0 auto;height:22px;border-radius:11px;background:var(--deep);color:var(--dim);font:700 13px/22px Rubik,sans-serif;text-align:center;transition:.2s .4s}#thermo .lit{background:var(--glow);color:#2a0710}#thermo span:empty{display:none}
 /* The board takes all the room the rest leaves, up to the full width, and stays square */
 #play>#mid{flex:0 1 min(100vw - 56px,540px);min-height:240px;display:flex;gap:10px}
 #board{position:relative;height:100%;aspect-ratio:1;flex:none;background:var(--deep);border-radius:22px;box-shadow:0 0 0 4px color-mix(in oklab,var(--hot),#ffb347 55%),0 0 46px 6px color-mix(in oklab,var(--hot),#ff9a3c 40%);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
@@ -133,7 +132,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
   <div id="mid"><div id="board" role="application" tabindex="0" aria-label="Game board. Use the arrow keys to slide the nuclei."><canvas id="fx" aria-hidden="true"></canvas><div id="cells"></div>
     <button id="gate" hidden><b>Tap to play</b></button>
     <div id="end" hidden><h2 id="endT"></h2><p id="endP"></p><div class="row"><button id="endA"></button><button id="endB" class="go">New star</button></div></div></div>
-    <div id="thermo" role="meter" aria-label="Heat" aria-valuemin="0" aria-valuemax="5"><i id="fill"></i><u>H</u></div></div>
+    <div id="thermo" role="meter" aria-label="Heat towards the next fuel" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i><span id="nextF"></span><u id="nowF"></u></div></div>
   <div id="dock" class="wide"><div id="info" aria-live="polite"></div>
     <div class="foot"><button id="guideBtn" class="ico" aria-label="Guide" title="Guide"><svg aria-hidden="true"><use href="#iBook"/></svg></button><button id="setBtn" class="ico" aria-label="Settings" title="Settings"><svg aria-hidden="true"><use href="#iGear"/></svg></button></div></div>
 </main>
@@ -388,7 +387,16 @@ function warm(to) { // count up to the new temperature
   if (from === to) { shown = to; $('temp').textContent = degText(to); } else step(t0);
 }
 
-['He', 'C', 'O', 'Si'].forEach((x, i) => { const e = document.createElement('span'); e.textContent = x; e.style.setProperty('--at', (i + 1) / 5); $('thermo').append(e); });
+const FUEL = ['H', 'He', 'C', 'O', 'Si'];
+let stageNow = -1, gaugeT = 0;
+// With every fuel unlocked there is nothing left to fill up for, so it stays full
+function gauge(h, f) {
+  const set = (h, f) => { $('fill').style.setProperty('--f', f); $('nowF').textContent = FUEL[h]; $('nextF').textContent = FUEL[h + 1] || ''; $('nextF').classList.toggle('lit', f === 1); };
+  const level = h === FUEL.length - 1 ? 1 : f, up = stageNow >= 0 && h > stageNow && !still.matches;
+  if (up) { set(stageNow, 1); clearTimeout(gaugeT); gaugeT = setTimeout(() => { gaugeT = 0; paint(); }, 900); } // reach the top first, then start over
+  else if (!gaugeT || h < stageNow) { clearTimeout(gaugeT); gaugeT = 0; set(h, level); }
+  stageNow = h; $('thermo').ariaValueNow = Math.round(level * 100);
+}
 const tally = () => { $('score').textContent = s.score.toLocaleString('en'); $('best').textContent = best.toLocaleString('en'); if (s.over && !(s.won && !s.seenWin)) $('endP').textContent = `${s.score.toLocaleString('en')} points in ${s.moves} moves.`; };
 // Phone browsers color their toolbars from theme-color or the page background, and only read plain colors reliably
 const dab = Object.assign(document.createElement('canvas'), { width:1, height:1 }).getContext('2d', { willReadFrequently:true });
@@ -402,8 +410,7 @@ function paint() {
   tint(); tally();
   $('top').innerHTML = mini(Object.keys(N).find(k => A(k) === s.maxA) || 'H1');
   warm(degrees(s.peak));
-  const th = $('thermo'); $('fill').style.setProperty('--f', (h + f) / 5); th.ariaValueNow = (h + f).toFixed(1);
-  th.ariaValueText = degText(degrees(s.peak)) + (next ? `. ${next[2]} at ${next[1]}` : ''); th.querySelectorAll('span').forEach((e, i) => e.classList.toggle('lit', h > i));
+  gauge(h, f); $('thermo').ariaValueText = degText(degrees(s.peak)) + (next ? `. ${next[2]} at ${next[1]}` : '. Every fuel unlocked');
   $('undo').disabled = !past.length;
   $('hint').checked = hints; $('snd').checked = sound; $('inside').checked = inside; cells.classList.toggle('inside', inside);
   s.g.forEach((t, c) => { if (!t) return; const e = els.get(t.id); if (!e) return;
