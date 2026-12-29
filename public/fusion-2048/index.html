@@ -51,14 +51,14 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 @keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.14);filter:none}}
 @keyframes in{0%{transform:scale(0);opacity:0}}
 .be .t{animation:shake .5s infinite alternate}.be.pop .t{animation:pop .24s .1s backwards,shake .5s .4s infinite alternate}
-/* Thrown out of a fusion or a split: seen all the way from where it came from */
-.out{z-index:2;transition:transform .45s .12s cubic-bezier(.2,.8,.3,1)}.out .t{animation:out .45s .12s backwards}
-@keyframes out{0%{transform:scale(.3);opacity:0}25%{opacity:1}70%{transform:scale(1.08)}}
-.gone{z-index:3}.gone .t{animation:gone .6s .1s both}.gone em{display:none}
-@keyframes gone{30%{transform:scale(1.15,.95);opacity:.9}100%{transform:scale(1.7,.9);opacity:0;filter:blur(9px)}}
+/* Thrown out of a fusion or a split: slides out from under the tile it came from, over everything else */
+.out{z-index:2;transition:transform .42s .22s cubic-bezier(.3,.1,.3,1)}.out .t{animation:fade .08s .2s backwards}.src{z-index:3}
+/* Beryllium turns into helium where it stands */
+.swap .t{animation:fade .01s .13s backwards}.gone{z-index:4}.gone .t{animation:gone .2s .13s both}.gone em{display:none}
+@keyframes gone{100%{opacity:0}}
 @keyframes shake{0%,100%{rotate:-1.5deg}50%{rotate:1.5deg}}
 .bond{position:absolute;background:var(--glow);border-radius:9px;opacity:.95}
-.late .bond{animation:fade .2s .5s backwards}
+.late .bond{animation:fade .2s .6s backwards}
 .pick .t{box-shadow:0 0 0 4px var(--ink)}.mate .t{box-shadow:0 0 0 4px var(--glow)}.off .t{opacity:.35}
 #info{background:#1d0510b8;border-radius:14px;padding:0 13px;flex:1;font-size:15px;display:flex;flex-direction:column;justify-content:center}
 #info b{font-weight:700}#info>div{display:flex;align-items:center;gap:6px}#info>div:not(:has(.mini)){display:block}
@@ -444,13 +444,14 @@ function move(dir) {
   const born = new Map(r.ev.born.map(b => [b.c, b.from])), split = r.ev.split;
   const drop = (t, c) => { const e = els.get(t.id); if (!e) return; els.delete(t.id); at(e, c); setTimeout(() => e.remove(), 130); };
   for (const f of r.ev.fused) { drop(f.a, f.at); drop(f.b, f.at); }
-  if (!still.matches) for (const { c, id } of split) { const e = els.get(id); if (!e) continue; els.delete(id); at(e, c); e.className = 'c tile gone'; setTimeout(() => e.remove(), 700); }
+  if (!still.matches) for (const { c, id } of split) { const e = els.get(id); if (!e) continue; els.delete(id); at(e, c); e.className = 'c tile gone'; setTimeout(() => e.remove(), 400); }
   const kept = new Set(s.g.filter(Boolean).map(t => t.id));
   for (const [i, e] of els) if (!kept.has(i)) { els.delete(i); e.remove(); }
   s.g.forEach((t, c) => { if (!t) return; const e = els.get(t.id);
-    if (e) { at(e, c); e.classList.remove('pop', 'in', 'out'); }
+    if (e) { at(e, c); e.classList.remove('pop', 'in', 'out', 'swap', 'src'); }
     else if (born.has(c)) add(t, c, born.get(c) < 0 ? 'in' : 'out', born.get(c) < 0 ? c : born.get(c));
-    else add(t, c, 'pop'); });
+    else add(t, c, split.some(x => x.c === c) ? 'swap' : 'pop'); });
+  for (const b of r.ev.born) if (b.from >= 0) els.get(s.g[b.from]?.id)?.classList.add('src');
   for (const f of r.ev.fused) {
     if (f.r === 0) positron(f.at);
     if (R[f.r][5].includes('n')) leave(f.at, CN);
@@ -463,7 +464,7 @@ function move(dir) {
   say(() => { sfx.slide(); r.ev.fused.forEach((x, i) => sfx.fuse(R[x.r][2], i));
     if (won) sfx.win(); else if (over) sfx.lose(); else if (h1 > h0) sfx.heat(); else if (split.length) sfx.split(); });
   // Links wait until thrown-out tiles have landed
-  if (r.ev.born.some(b => b.from >= 0)) { bonds.className = 'late'; clearTimeout(lateT); lateT = setTimeout(() => { bonds.className = ''; }, 750); }
+  if (r.ev.born.some(b => b.from >= 0)) { bonds.className = 'late'; clearTimeout(lateT); lateT = setTimeout(() => { bonds.className = ''; }, 850); }
   paint(); save();
 }
 let lateT = 0;
