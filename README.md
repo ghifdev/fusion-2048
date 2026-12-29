@@ -11,6 +11,7 @@ Slide the nuclei around a 4 by 4 board. Two tiles fuse only if the reaction is r
 - **Move:** swipe, or use the arrow keys or WASD.
 - **Inspect:** tap a tile to see what it fuses with.
 - **Beryllium-8 is unstable:** hit it with another helium-4 within 3 moves, or it splits.
+- **Learn as you play:** a new player's first three swipes are guided, then tips pop up the first time each thing happens. Skip it at the start, or replay it from Settings.
 - **Listen:** every fusion has its own piano note, rising from G to G as nuclei get heavier. Each new stage plays a higher chord, and the supernova lands on G major.
 - The reaction guide in the game lists every valid fusion, and says where the game bends real physics.
 

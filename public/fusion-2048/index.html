@@ -31,7 +31,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 #thermo{--b:26px;position:relative;width:22px;margin-bottom:-2px;border-radius:11px;background:var(--deep);box-shadow:0 0 0 2px #fff1dc40}
 #thermo u{position:absolute;left:-4px;bottom:0;width:30px;height:30px;border-radius:50%;background:var(--glow);color:#2a0710;font:700 13px/30px Rubik,sans-serif;text-align:center;text-decoration:none}
 #fill{position:absolute;inset:auto 0 0;height:calc(var(--b) + (100% - var(--b))*var(--f,0));background:var(--glow);border-radius:11px;transition:height .6s}
-#thermo span{position:absolute;inset:0 0 auto;height:22px;border-radius:11px;background:var(--deep);color:var(--dim);font:700 13px/22px Rubik,sans-serif;text-align:center;transition:.2s .4s}#thermo .lit{background:var(--glow);color:#2a0710}#thermo span:empty{display:none}
+#thermo span{position:absolute;inset:0 0 auto;height:22px;border-radius:11px;background:var(--deep);color:var(--dim);font:700 13px/22px Rubik,sans-serif;text-align:center;transition:.2s .4s}#thermo .lit{background:var(--glow);color:#2a0710}#thermo span:empty{display:none}#thermo.look{box-shadow:0 0 0 4px var(--glow)}
 /* The board takes all the room the rest leaves, up to the full width, and stays square */
 #play>#mid{flex:0 1 min(100vw - 56px,540px);min-height:240px;display:flex;gap:10px}
 #board{position:relative;height:100%;aspect-ratio:1;flex:none;background:var(--deep);border-radius:22px;box-shadow:0 0 0 4px color-mix(in oklab,var(--hot),#ffb347 55%),0 0 46px 6px color-mix(in oklab,var(--hot),#ff9a3c 40%);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
@@ -50,6 +50,16 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 @keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.14);filter:none}}
 @keyframes in{0%{transform:scale(0);opacity:0}}
 .be .t{animation:shake .5s infinite alternate}.be.pop .t{animation:pop .24s .1s backwards,shake .5s .4s infinite alternate}
+/* Tutorial: a speech bubble on the board, a finger that shows the move, and a way out */
+#tip{position:absolute;left:16px;right:16px;z-index:7;background:var(--ink);color:#2a0710;border-radius:16px;padding:.6em .8em;font-size:var(--fs,18px);line-height:1.3;font-weight:500;text-align:center;box-shadow:0 6px 24px #0008;pointer-events:none;animation:tip .25s ease-out}
+@keyframes tip{0%{opacity:0;scale:.85}}#tip b{font-weight:800}#tip .mini{display:inline-flex;height:1.6em;padding:0 .4em;border-radius:.4em;font-size:.9em;vertical-align:baseline;box-shadow:inset 0 0 0 1.5px #2a071040}
+#tip::after{content:"";position:absolute;left:var(--tx);width:18px;height:18px;margin-left:-9px;background:inherit;rotate:45deg;display:none}#tip.up::after{display:block;top:-7px}#tip.down::after{display:block;bottom:-7px}#tip.side{right:22px}#tip.side::after{display:block;left:auto;right:-7px;top:50%;margin-top:-9px}
+#skip{position:absolute;z-index:9;left:50%;transform:translateX(-50%);white-space:nowrap}
+#hand{position:absolute;z-index:8;width:70px;height:70px;margin:-8px 0 0 -23px;filter:drop-shadow(0 4px 8px #0008);pointer-events:none;animation:swipe 1.7s infinite}#hand svg{width:100%;height:100%}#hand .arr{display:none}
+#hand.tap{animation:tap 1.3s infinite}@keyframes swipe{0%{opacity:0;translate:calc(var(--dx)*-1) calc(var(--dy)*-1)}20%{opacity:1;translate:calc(var(--dx)*-1) calc(var(--dy)*-1)}70%{opacity:1;translate:var(--dx) var(--dy)}90%,100%{opacity:0;translate:var(--dx) var(--dy)}}
+@keyframes tap{0%,100%{translate:12px 16px}40%,55%{translate:0 0;scale:.92}}
+#board.no #tip{animation:no .3s}@keyframes no{25%{translate:-7px 0}75%{translate:7px 0}}
+@media(prefers-reduced-motion:reduce){#hand:not(.tap) .arr{display:block;position:absolute;left:-8px;top:-34px;width:44px;height:30px;margin:0;rotate:var(--turn)}}
 /* Thrown out of a fusion or a split: slides out from under the tile it came from, over everything else */
 .out{z-index:2;transition:transform .42s .22s cubic-bezier(.3,.1,.3,1)}.out .t{animation:fade .08s .2s backwards}.src{z-index:3}
 /* Beryllium turns into helium where it stands */
@@ -60,7 +70,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 .late .bond{animation:fade .2s .6s backwards}
 .pick .t{box-shadow:0 0 0 4px var(--ink)}.mate .t{box-shadow:0 0 0 4px var(--glow)}.off .t{opacity:.35}
 #info{background:#1d0510b8;border-radius:14px;padding:0 13px;flex:1;font-size:15px;display:flex;flex-direction:column;justify-content:center}
-#info b{font-weight:700}#info>div{display:flex;align-items:center;gap:6px}#info>div:not(:has(.mini)){display:block}
+#info.nil{background:none}#dock.dim #info>div{opacity:0}#info b{font-weight:700}#info>div{display:flex;align-items:center;gap:6px}#info>div:not(:has(.mini)){display:block}
 .mini{flex:0 1 40px;height:40px;border-radius:9px;background:var(--c);color:#2a0710;box-shadow:inset 0 -3px 0 #2a071030;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;line-height:1}
 .mini sup,.chip sup{font-size:.72em;line-height:1;align-self:flex-start;vertical-align:baseline;position:relative;top:-.35em}.mini sup{align-self:center}
 .pt{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);color:#2a0710;box-shadow:inset 0 0 0 1.5px #2a071050;font-weight:800;font-size:15px;line-height:1}.pt sup{font-size:.75em!important;line-height:1!important;position:relative;top:-.3em;vertical-align:baseline}
@@ -74,7 +84,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 @media(max-width:350px){.opts{padding-left:6px;margin-left:0}.opts>div{gap:2px}.opts .mini{font-size:11px}.chip svg{display:none}}
 #fresh{width:98px;padding:0}#dock{display:flex;gap:10px;height:114px}.foot{display:flex;flex-direction:column;gap:10px}.foot .ico{width:52px;height:52px}.foot svg{width:26px;height:26px}
 #end{position:absolute;inset:0;border-radius:22px;background:#1d0510e6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;z-index:6;animation:fade .5s .25s backwards;cursor:default}
-#end[hidden],#gate[hidden]{display:none}#gate{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:22px;background:#1d0510a6;z-index:5;display:grid;place-items:center}#gate b{background:var(--glow);color:#2a0710;font-size:20px;font-weight:700;border-radius:14px;padding:14px 26px}@keyframes fade{0%{opacity:0}}
+#end[hidden]{display:none}@keyframes fade{0%{opacity:0}}
 #end h2{margin:0;font-size:clamp(25px,7vw,34px);line-height:1.08}#end p{margin:0;max-width:34ch}
 #guide{position:fixed;inset:0;background:var(--ink);color:#2a0710;overflow-y:auto;overscroll-behavior:contain;z-index:10;visibility:hidden;transform:translateY(40px);opacity:0;transition:.2s;padding:0 16px 32px}
 #guide.open{visibility:visible;transform:none;opacity:1}
@@ -87,7 +97,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 .rx.now{background:#ffd873;border-radius:10px}
 #test{border:0;border-radius:20px;background:var(--ink);color:#2a0710;width:min(380px,calc(100vw - 32px));padding:20px}#test::backdrop{background:#1d0510b0}#test h2{margin:0;font-size:26px;line-height:1.1}#test p{margin:4px 0 12px}#test div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#test button{background:#2a0710}
 #set{border:0;border-radius:20px;background:var(--ink);color:#2a0710;width:min(380px,calc(100vw - 32px));padding:20px}
-#set::backdrop{background:#1d0510b0}#set h2{margin:0 0 6px;font-size:26px;line-height:1.1}
+#replay{background:#2a0710;min-width:92px}#set::backdrop{background:#1d0510b0}#set h2{margin:0 0 6px;font-size:26px;line-height:1.1}
 #set label{display:flex;align-items:center;gap:14px;min-height:60px;border-top:1px solid #2a071026;cursor:pointer}#set label span{flex:1;font-size:14px;line-height:1.3}#set label b{display:block;font-size:16px}
 #set input{appearance:none;width:52px;height:30px;flex:none;margin:0;border-radius:15px;background:#8d6f68;position:relative;cursor:pointer;transition:background-color .15s}#set input::before{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}#set input:checked{background:#a8331b}#set input:checked::before{transform:translateX(22px)}
 #sndRow{padding:0 0 12px}#sndRow button{background:#2a0710}#sndRow p{margin:8px 0 0;font-size:14px}#sndRow p:empty{display:none}
@@ -124,6 +134,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 <symbol id="iBook" viewBox="0 0 24 24"><path d="M12 7v13M12 7a4 4 0 0 0-4-3H2v13h7a3 3 0 0 1 3 3 3 3 0 0 1 3-3h7V4h-6a4 4 0 0 0-4 3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="iGear" viewBox="0 0 24 24"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1M5 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0M9.8 12a2.2 2.2 0 1 0 4.4 0 2.2 2.2 0 1 0-4.4 0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="iArr" viewBox="0 0 30 20"><path d="M3 10h22M17 3l8 7-8 7" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="iHand" viewBox="0 0 24 24"><path d="M10 9.5V4a2 2 0 0 0-4 0v10l-1-.9a2 2 0 0 0-2.7 2.9l3.7 3.7C7.5 21.2 9.2 22 12 22h2a8 8 0 0 0 8-8v-3a2 2 0 0 0-4 0v-1a2 2 0 0 0-4 0V9a2 2 0 0 0-4 0z" fill="#fff1dc" stroke="#2a0710" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 9v2M14 10v1.5M18 11v1.5" stroke="#2a0710" stroke-width="1.4" stroke-linecap="round"/></symbol>
 <radialGradient id="gp" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff9a85"/><stop offset=".45" stop-color="#e5322d"/><stop offset="1" stop-color="#8f1420"/></radialGradient>
 <radialGradient id="gn" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#b9cdec"/><stop offset=".45" stop-color="#4a6a9e"/><stop offset="1" stop-color="#22365c"/></radialGradient></defs></svg>
 <div id="app">
@@ -131,7 +142,6 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
   <div class="row wide"><h1>Fusion 2048</h1><button id="undo" class="ico" aria-label="Undo" title="Undo"><svg aria-hidden="true"><use href="#iUndo"/></svg></button><button id="fresh">New star</button></div>
   <div class="row stats wide"><div>Score<b id="score"></b></div><div>Best<b id="best"></b></div><div>Heaviest<b id="top"></b></div><div>Heat<b id="temp"></b></div></div>
   <div id="mid"><div id="board" role="application" tabindex="0" aria-label="Game board. Use the arrow keys to slide the nuclei."><canvas id="fx" aria-hidden="true"></canvas><div id="cells"></div>
-    <button id="gate" hidden><b>Tap to play</b></button>
     <div id="end" hidden><h2 id="endT"></h2><p id="endP"></p><div class="row"><button id="endA"></button><button id="endB" class="go">New star</button></div></div></div>
     <div id="thermo" role="meter" aria-label="Heat towards the next fuel" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i><span id="nextF"></span><u id="nowF"></u></div></div>
   <div id="dock" class="wide"><div id="info" aria-live="polite"></div>
@@ -142,6 +152,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
   <div id="sndRow"><button id="sndTest">Test sound</button><p id="sndMsg" aria-live="polite"></p></div>
   <label><span><b>Hints</b>Glowing links between tiles that can fuse</span><input type="checkbox" role="switch" id="hint"></label>
   <label><span><b>Protons and neutrons</b>Draw what is inside each tile</span><input type="checkbox" role="switch" id="inside"></label>
+  <label id="tutRow"><span><b>Tutorial</b>Show the tips again in a new game</span><button id="replay">Replay</button></label>
   <button id="setX" class="go">Done</button></dialog>
 <aside id="guide" aria-label="Reaction guide">
   <header><h2>What fuses with what</h2><button id="shut">Back</button></header>
@@ -298,15 +309,83 @@ const TEST = new URLSearchParams(location.search).has('test'), KEY = TEST ? 'fus
 const start = () => { const g = Array(16).fill(null), a = Math.floor(Math.random() * 16), b = (a + 1 + Math.floor(Math.random() * 15)) % 16;
   g[a] = { k:'H1', id:id() }; g[b] = { k:'H1', id:id() }; return { g, score:0, energy:0, peak:0, maxA:1, moves:0, over:false, won:false, seenWin:false }; };
 let s = start(), past = [], best = 0, hints = true, sound = true, inside = false, sel = -1, msg = '';
-const HELLO = 'Swipe to fuse. Tap a tile to see its matches.';
-const pack = () => ({ s, past, bestScore:best, hints, sound, inside });
+const pack = () => ({ s, past, bestScore:best, hints, sound, inside, tut });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch {} };
 const load = d => { if (!d?.s?.g || d.s.g.length !== 16 || d.s.g.some(t => t && !Object.hasOwn(N, t.k))) return;
   s = d.s; past = Array.isArray(d.past) ? d.past.slice(-1) : []; best = +d.bestScore || 0; hints = d.hints !== false; sound = d.sound !== false; inside = d.inside === true;
+  if (d.tut) tut = { on:d.tut.on === true, step:Math.min(5, Math.max(0, d.tut.step | 0)), seen:Array.isArray(d.tut.seen) ? d.tut.seen : [] };
   // Fresh ids, so old and new tiles never clash
   [s, ...past].forEach(x => { x.g.forEach(t => { if (t) t.id = id(); }); if (x.energy === undefined) { x.energy = x.score; x.score = 0; } x.peak ??= x.energy; // older saves kept energy as the score
     x.won = irons(x.g) >= IRONS; x.seenWin = x.won && !!x.seenWin; // older saves won at the first iron
     x.over = stuck(x.g, heat(x.peak)); }); };
+
+// ---- Tutorial ----
+// The first three swipes are fixed, so everyone sees the same lesson. After that, tips pop up the first time each thing happens
+let tut = { on:false, step:5, seen:[] }, tip = null, tipT = 0, waiting = [];
+const lesson = () => tut.on && tut.step < 4;
+const finger = matchMedia('(pointer:coarse)').matches, together = k => finger ? 'Swipe them together!' : `Press <b>${k}</b> to push them together!`;
+// row and hand are in tiles from the top left of the board. rnd decides where the next atom lands
+const LESSON = [
+  { say:finger ? 'Swipe to move <b>all</b> the atoms.' : 'Press <b>→</b> or drag to move <b>all</b> the atoms.', row:2.12, dir:'right', hand:[2.2, 1.3, .6, 0], rnd:.75, wait:300 },
+  { say:`Linked atoms can fuse. ${together('↑')}`, row:2.12, dir:'up', hand:[3.55, 1.15, 0, -.6], rnd:.8, wait:400 },
+  { say:`You made a heavier atom! <b>${finger ? 'Tap' : 'Click'} it</b> to see what it fuses with.`, row:1.25, cell:3, hand:[3.55, .6], wait:700 },
+  { say:`It fuses with ${mini('H1')}. ${together('←')}`, row:1.25, dir:'left', hand:[2, .45, -.6, 0], rnd:.17, wait:100 },
+  { say:`Keep going! Make ${IRONS} ${mini('Fe56')} to set off a supernova.`, wait:700 }
+];
+const TIPS = { // most urgent first
+  Be:{ say:`Unstable! Fuse it with ${mini('He4')} before it splits.`, wait:600 },
+  split:{ say:'Too late, it split! Bring them together to try again.', wait:800 },
+  stage:{ say:'Your star is hotter! Heavier atoms can fuse now.', wait:1700, side:true },
+  iron:{ say:`${mini('Fe56')} fuses with nothing, so it stays. <b>${IRONS - 1} more to go!</b>`, wait:600 },
+  out:{ say:'Some fusions throw atoms out.', wait:800 }
+};
+const lessonStart = () => { const n = start(); n.g.fill(null); n.g[1] = { k:'H1', id:id() }; n.g[4] = { k:'H1', id:id() }; return n; };
+function hush() { clearTimeout(tipT); const lit = tip?.ids; tip = null; for (const i of ['tip', 'skip', 'hand']) $(i)?.remove(); $('thermo').classList.remove('look'); $('dock').classList.remove('dim'); if (lit) paint(); }
+// Remember what just happened, to explain it when its turn comes
+function notice(ev, before) {
+  if (!tut.on || tut.step < 4) return;
+  const add = (k, cs = []) => { if (!tut.seen.includes(k) && !waiting.some(w => w.k === k)) waiting.push({ k, ids:cs.map(c => s.g[c]?.id) }); };
+  const be = ev.fused.find(f => R[f.r][2] === 'Be8'), out = ev.born.filter(b => b.from >= 0 && !ev.split.some(x => x.c === b.from)), sp = ev.split[0];
+  if (be) add('Be', [be.at]); if (sp) add('split', [sp.c, ev.born.find(b => b.from === sp.c)?.c]);
+  if (heat(s.peak) > before) add('stage'); if (irons(s.g) === 1 && ev.fused.some(f => R[f.r][2] === 'Fe56')) add('iron', [s.g.findIndex(t => t?.k === 'Fe56')]);
+  if (out.length) add('out', out.map(b => b.c));
+}
+// Show whatever comes next: a lesson step, or one waiting tip
+function coach() {
+  hush(); if (!tut.on || !$('end').hidden) { waiting = []; return; }
+  if (tut.step === 3 && sel < 0) { sel = 3; paint(); }
+  if (tut.step < 5) { const l = LESSON[tut.step]; tipT = setTimeout(() => bubble(l), l.wait); return; }
+  waiting = waiting.map(w => ({ ...w, ids:w.ids.filter(i => s.g.some(t => t?.id === i)), some:w.ids.length })).filter(w => !w.some || w.ids.length); // its atoms may be gone by now
+  const k = Object.keys(TIPS).find(k => waiting.some(w => w.k === k)); if (!k) return;
+  const w = waiting.find(w => w.k === k);
+  tipT = setTimeout(() => { waiting = waiting.filter(x => x !== w); tut.seen.push(k); save(); bubble({ ...TIPS[k], ids:w.ids.length ? w.ids : null }); }, TIPS[k].wait);
+}
+function bubble(l) {
+  tip = l; const b = document.createElement('div'); b.id = 'tip'; b.role = 'status'; b.innerHTML = l.say; board.append(b);
+  if (l.row) {
+    const x = document.createElement('button'); x.id = 'skip'; x.textContent = 'Skip tutorial'; x.onclick = () => { tut = { ...tut, on:false, step:5 }; waiting = []; hush(); sel = -1; paint(); save(); }; board.append(x);
+    const h = document.createElement('div'); h.id = 'hand'; h.ariaHidden = 'true'; h.className = l.dir ? '' : 'tap'; h.innerHTML = '<svg><use href="#iHand"/></svg><svg class="arr"><use href="#iArr"/></svg>'; board.append(h);
+  }
+  if (l.side) $('thermo').classList.add('look');
+  if (l.ids) paint(); place();
+}
+// Put the bubble where it hides the least, close to what it talks about. If the board is crowded, it goes below
+function place() {
+  const b = $('tip'); if (!b) return;
+  const H = board.clientHeight, q = H / 4; b.style.setProperty('--fs', Math.min(20, Math.max(14, q * .215)) + 'px'); b.className = tip.side ? 'side' : ''; b.style.right = '';
+  const h = b.offsetHeight;
+  if (tip.row) { const y = tip.row * q, [x0, y0, dx = 0, dy = 0] = tip.hand, st = $('hand').style; b.style.top = y + 'px'; $('skip').style.top = Math.min(H - 48, y + h + 8) + 'px';
+    st.left = x0 * q + 'px'; st.top = y0 * q + 'px'; st.setProperty('--dx', dx * q + 'px'); st.setProperty('--dy', dy * q + 'px'); st.setProperty('--turn', Math.atan2(dy, dx) + 'rad');
+    if (!tip.dir) { b.className = 'up'; b.style.setProperty('--tx', '92%'); } return; }
+  const mine = c => tip.ids?.includes(s.g[c]?.id), aim = s.g.findIndex((t, c) => mine(c)), hidden = y => s.g.reduce((n, t, c) => { const top = (c >> 2) * q; return t && y < top + q - 6 && y + h > top + 6 ? n + (mine(c) ? 20 : 1) : n; }, 0);
+  let best = [1e9, 8]; for (let y = 8; y <= H - h - 8; y += 4) { const cost = hidden(y) + (aim < 0 ? Math.abs(y + h / 2 - H / 2) : Math.abs(y + h / 2 - ((aim >> 2) + .5) * q)) / H; if (cost < best[0]) best = [cost, y]; }
+  const dock = $('dock').getBoundingClientRect(), bb = board.getBoundingClientRect(), below = dock.top >= bb.bottom && dock.height >= h;
+  let y = best[1]; $('dock').classList.toggle('dim', best[0] > 3 && below);
+  if (best[0] > 3 && below) { y = dock.top - bb.top + (dock.height - h) / 2; b.className = ''; b.style.right = bb.right - $('info').getBoundingClientRect().right + 12 + 'px'; }
+  else if (aim >= 0) { const top = (aim >> 2) * q; b.style.setProperty('--tx', Math.min(92, Math.max(8, ((aim % 4 + .5) * q - 16) / b.offsetWidth * 100)) + '%'); if (Math.abs(y - top - q) < 14) b.className = 'up'; else if (Math.abs(y + h - top) < 14) b.className = 'down'; }
+  b.style.top = y + 'px';
+}
+function teach() { tut = { on:true, step:0, seen:[] }; waiting = []; fresh(); }
 
 // Sound effects, made on the fly. Browsers only allow audio after a tap or key press.
 let ac = null, out = null, born = 0, quiet = null, late = null;
@@ -333,10 +412,8 @@ const catchUp = () => { const l = late; late = null; if (l && live() && Date.now
 const say = play => { if (live()) play(); else if (sound) late = { play, at:Date.now() }; };
 // Leaving the game can kill iPhone audio while it still claims to be running, so drop it and start fresh on the next touch
 function rest() { late = null; channel(false); const c = ac; ac = null; try { c?.close().catch(() => {}); } catch {} }
-document.addEventListener('visibilitychange', () => { if (document.hidden) rest(); else gate(); });
-addEventListener('pagehide', rest); addEventListener('pageshow', e => { if (e.persisted) { rest(); gate(); } });
-// On phones a swipe may not be allowed to switch sound on, but a tap always is. So ask for one tap on opening or returning.
-function gate() { $('gate').hidden = !(sound && !live() && matchMedia('(pointer:coarse)').matches && $('end').hidden); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) rest(); });
+addEventListener('pagehide', rest); addEventListener('pageshow', e => { if (e.persisted) rest(); });
 // Plays one note each way, so it is clear which way works on this device
 function testSound() {
   if (!sound) { $('sndMsg').textContent = 'Turn on Sound effects first.'; return; }
@@ -420,15 +497,15 @@ function paint() {
   $('top').innerHTML = mini(Object.keys(N).find(k => A(k) === s.maxA) || 'H1');
   warm(s.won && !s.seenWin ? NOVA_DEG : degrees(s));
   gauge(h, f); $('thermo').ariaValueText = degText(degrees(s)) + (next ? `. ${next[2]} at ${next[1]}` : `. ${irons(s.g)} of ${IRONS} irons`);
-  $('undo').disabled = !past.length;
+  $('undo').disabled = !past.length || lesson();
   $('hint').checked = hints; $('snd').checked = sound; $('inside').checked = inside; cells.classList.toggle('inside', inside);
   s.g.forEach((t, c) => { if (!t) return; const e = els.get(t.id); if (!e) return;
     if (t.k === 'Be8') { e.querySelector('em').textContent = t.t; }
-    const mate = sel >= 0 && c !== sel && react(s.g[sel].k, t.k, h) !== undefined;
-    e.classList.toggle('pick', c === sel); e.classList.toggle('mate', mate); e.classList.toggle('off', sel >= 0 && c !== sel && !mate); });
+    const lit = tip?.ids, mate = lit ? lit.includes(t.id) : sel >= 0 && c !== sel && react(s.g[sel].k, t.k, h) !== undefined;
+    e.classList.toggle('pick', c === sel); e.classList.toggle('mate', mate); e.classList.toggle('off', (lit || sel >= 0 && c !== sel) && !mate); });
   // Glowing links between tiles that would fuse if pushed together
   let b = '';
-  if (hints && sel < 0) for (let c = 0; c < 16; c++) if (s.g[c]) for (const d of [1, 4]) {
+  if ((hints || lesson()) && sel < 0) for (let c = 0; c < 16; c++) if (s.g[c]) for (const d of [1, 4]) {
     let n = c + d; while (n < 16 && (d === 4 || n % 4) && !s.g[n]) n += d;
     if (n < 16 && (d === 4 || n % 4) && react(s.g[c].k, s.g[n].k, h) !== undefined) {
       // Only the gap between the two tiles, as a line behind them would show through
@@ -437,7 +514,7 @@ function paint() {
     }
   }
   bonds.innerHTML = b;
-  $('info').innerHTML = `<div>${sel >= 0 ? about(s.g[sel].k, h) : msg || HELLO}</div>`;
+  $('info').innerHTML = `<div>${sel >= 0 ? about(s.g[sel].k, h) : msg}</div>`; $('info').classList.toggle('nil', sel < 0 && !msg);
   table(h);
   const end = s.over || (s.won && !s.seenWin); $('end').hidden = !end;
   if (end) {
@@ -469,7 +546,10 @@ function table(h) {
 function move(dir) {
   if (!$('end').hidden || $('guide').classList.contains('open') || document.querySelector('dialog[open]')) return;
   if (asked) ask(false);
-  const h0 = heat(s.peak), r = turn(s, dir, Math.random, id); if (!r) return;
+  const l = lesson() && LESSON[tut.step];
+  if (l && l.dir !== dir) { board.classList.remove('no'); board.offsetWidth; board.classList.add('no'); return; } // the bubble shakes its head
+  const h0 = heat(s.peak), r = turn(s, dir, l ? () => l.rnd : Math.random, id); if (!r) return;
+  hush(); board.classList.remove('no'); if (tut.on && tut.step < 5) tut = { ...tut, step:tut.step + 1 };
   past = [s]; // only the last move can be undone
   s = r.s; best = Math.max(best, s.score); sel = -1;
   const born = new Map(r.ev.born.map(b => [b.c, b.from])), split = r.ev.split;
@@ -494,9 +574,10 @@ function move(dir) {
   const won = s.won && !past.at(-1).won, over = s.over; if (won) nova(); else if (h1 > h0) flare(h1);
   if (r.ev.fused.length || split.length || s.over) say(() => { sfx.fuse(r.ev.fused.map(x => x.r));
     if (won) sfx.nova(); else if (over) sfx[irons(s.g) ? 'full' : 'fizzle'](); else if (h1 > h0) sfx.stage(h1); else if (split.length) sfx.split(); });
+  notice(r.ev, h0);
   // Links wait until thrown-out tiles have landed
   if (r.ev.born.some(b => b.from >= 0)) { bonds.className = 'late'; clearTimeout(lateT); lateT = setTimeout(() => { bonds.className = ''; }, 850); }
-  paint(); save();
+  paint(); save(); coach();
 }
 let lateT = 0;
 function flare(h) {
@@ -506,8 +587,8 @@ function flare(h) {
   n.id = 'stage'; n.textContent = HEAT[h][2].split(' ')[0]; f.ariaHidden = n.ariaHidden = 'true';
   board.append(f, n); f.onanimationend = n.onanimationend = e => e.target.remove();
 }
-const undo = () => { if (!past.length) return; const w = s.seenWin && s.won; s = past.pop(); if (w && s.won) s = { ...s, seenWin:true }; msg = 'Undone.'; recall(s.moves); rebuild(); save(); };
-const fresh = () => { $('gate').hidden = true; past = []; s = start(); msg = ''; recall(-1); rebuild(); save(); };
+const undo = () => { if (!past.length || lesson()) return; waiting = []; hush(); if (tut.step === 4) tut = { ...tut, step:5 }; const w = s.seenWin && s.won; s = past.pop(); if (w && s.won) s = { ...s, seenWin:true }; msg = 'Undone.'; recall(s.moves); rebuild(); save(); };
+const fresh = () => { hush(); waiting = []; past = []; if (lesson()) tut = { ...tut, step:0 }; s = lesson() ? lessonStart() : start(); msg = ''; recall(-1); rebuild(); save(); coach(); };
 const guide = o => { $('guide').classList.toggle('open', o); $('play').inert = o; (o ? $('shut') : $('guideBtn')).focus(); };
 $('undo').onclick = undo; $('endB').onclick = fresh;
 // A new game cannot be undone, so a game in progress takes a second tap. Too quick a second tap is ignored as a double tap
@@ -518,8 +599,11 @@ addEventListener('pointerdown', e => { if (asked && e.target !== $('fresh')) ask
 $('endA').onclick = () => { if (s.won && !s.seenWin && !s.over) { s = { ...s, seenWin:true }; paint(); save(); } else undo(); };
 $('hint').onchange = e => { hints = e.target.checked; paint(); save(); };
 $('inside').onchange = e => { inside = e.target.checked; paint(); save(); };
+// Replaying starts a new game, so a game in progress takes a second tap
+let sure = false; const askReplay = on => { sure = on; $('replay').textContent = on ? 'Sure?' : 'Replay'; };
+$('replay').onclick = e => { e.preventDefault(); if (s.moves && !s.over && !sure) return askReplay(true); $('set').close(); teach(); };
+$('set').onclose = () => askReplay(false);
 $('setBtn').onclick = () => $('set').showModal(); $('setX').onclick = () => $('set').close();
-$('gate').onclick = () => { $('gate').hidden = true; wake(); };
 $('sndTest').onclick = testSound;
 $('set').onclick = e => { if (e.target === $('set')) $('set').close(); };
 $('snd').onchange = e => { sound = e.target.checked; wake(); if (!sound) channel(false); if (sound) setTimeout(() => key(67, .8), 60); paint(); save(); };
@@ -530,15 +614,17 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('guide').classList.contains('open')) return guide(false);
   if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || $('guide').contains(e.target)) return;
   const d = { ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down', a:'left', d:'right', w:'up', s:'down' }[e.key];
-  if (d) { e.preventDefault(); $('gate').hidden = true; move(d); }
+  if (d) { e.preventDefault(); move(d); }
 });
 // Swipe to move, tap to inspect
 let down = null; const board = $('board');
-board.addEventListener('pointerdown', e => { if (e.target.closest('#end,#gate')) return; down = [e.clientX, e.clientY]; try { board.setPointerCapture(e.pointerId); } catch {} });
+board.addEventListener('pointerdown', e => { if (e.target.closest('#end,#skip')) return; down = [e.clientX, e.clientY]; try { board.setPointerCapture(e.pointerId); } catch {} });
 board.addEventListener('pointermove', e => { if (!down) return; const x = e.clientX - down[0], y = e.clientY - down[1];
   if (Math.max(Math.abs(x), Math.abs(y)) > 26) { down = null; move(Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : (y > 0 ? 'down' : 'up')); } });
 board.addEventListener('pointerup', e => { if (!down) return; down = null; const b = cells.getBoundingClientRect();
   const c = Math.floor((e.clientX - b.left) / b.width * 4) + 4 * Math.floor((e.clientY - b.top) / b.height * 4);
+  if (lesson()) { if (LESSON[tut.step].cell === c) { tut = { ...tut, step:3 }; sel = c; paint(); save(); coach(); } return; }
+  if (tip) { hush(); if (tut.step === 4) { tut = { ...tut, step:5 }; save(); } return; } // the first tap only closes the tip
   sel = s.g[c] && c !== sel ? c : -1; paint(); });
 board.addEventListener('pointercancel', () => { down = null; });
 
@@ -547,7 +633,7 @@ const cv = $('fx'), g2 = cv.getContext('2d'); let W = 0, H = 0, parts = [], pops
 const CE = '#6fe3ff', CP = '#ff5fc0', CV = PT.v[2], CN = PT.n[2], many = 13;
 const drift = (x, y, q, v) => { const a = Math.random() * 6.283; return { x, y, q, vx:Math.cos(a) * v, vy:Math.sin(a) * v, age:0 }; };
 function size() { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g2.setTransform(d, 0, 0, d, 0, 0);
-  const b = board.getBoundingClientRect(), st = $('star').style; for (const [k, v] of [['--fx', -b.left], ['--fy', -b.top], ['--fw', W], ['--fh', H]]) board.style.setProperty(k, v + 'px'); st.setProperty('--x', b.left + b.width / 2 + 'px'); st.setProperty('--y', b.top + b.height / 2 + 'px'); st.setProperty('--s', b.width + 'px'); if (still.matches) draw(); }
+  const b = board.getBoundingClientRect(), st = $('star').style; for (const [k, v] of [['--fx', -b.left], ['--fy', -b.top], ['--fw', W], ['--fh', H]]) board.style.setProperty(k, v + 'px'); st.setProperty('--x', b.left + b.width / 2 + 'px'); st.setProperty('--y', b.top + b.height / 2 + 'px'); st.setProperty('--s', b.width + 'px'); place(); if (still.matches) draw(); }
 function electron(edge) { const p = drift(Math.random() * W, Math.random() * H, -1, 16 + Math.random() * 14); if (edge) { if (Math.random() < .5) p.x = Math.random() < .5 ? -8 : W + 8; else p.y = Math.random() < .5 ? -8 : H + 8; } parts.push(p); }
 // Each positron remembers its move, so undoing that move takes it back too
 function positron(c) { if (still.matches) return bonus(s.moves); const b = cells.getBoundingClientRect(), x = b.left + (c % 4 + .5) * b.width / 4, y = b.top + ((c >> 2) + .5) * b.height / 4; parts.push({ ...drift(x, y, 1, 70), m:s.moves });
@@ -594,18 +680,21 @@ function testPanel() {
   const near = e => [e, [[0, 'He3'], [1, 'He3'], [8, 'C12'], [12, 'H1']]], full = n => [1300, [...Array(15).keys()].map(i => [i + 1, i > 14 - n ? 'Fe56' : ['S32', 'Ar36', 'Ca40'][i % 3]])];
   const SCENES = { Helium:near(170), Carbon:near(440), Oxygen:near(790), Silicon:near(1190), 'Beryllium splits':[300, [[2, 'Be8'], [12, 'H1']]],
     'Iron 1':[1300, at4('Fe52')], 'Iron 2':[1300, at4('Fe52', ...fe(1))], 'Iron 3':[1300, at4('Fe52', ...fe(2))], Supernova:[1300, at4('Fe52', ...fe(3))], Fizzle:full(0), 'Core full':full(2) };
+  const DEMOS = { 'Atoms fly out':near(0), 'New stage':near(170), 'First beryllium':[300, [[0, 'He4'], [1, 'He4'], [15, 'He4'], [8, 'H1']]], 'It splits':SCENES['Beryllium splits'], 'First iron':SCENES['Iron 1'] };
   const d = document.createElement('dialog'), open = document.createElement('button'); d.id = 'test'; d.ariaLabel = 'Test';
-  d.innerHTML = '<h2>Test</h2><p>Pick a moment, then swipe left.</p><div></div>'; document.body.append(d);
-  for (const [name, [energy, tiles]] of Object.entries(SCENES)) { const b = document.createElement('button'); b.textContent = name; d.lastChild.append(b);
-    b.onclick = () => { d.close(); $('gate').hidden = true; const g = Array(16).fill(null); tiles.forEach(([c, k]) => { g[c] = { k, id:id(), ...(k === 'Be8' ? { t:1 } : {}) }; });
+  d.innerHTML = '<h2>Test</h2><p>Pick a moment, then swipe left.</p><div></div><p>Tutorial</p><div><button>Opening</button></div>'; document.body.append(d);
+  const [play, tips] = d.querySelectorAll('div'); tips.firstChild.onclick = () => { d.close(); teach(); };
+  for (const [home, list] of [[play, SCENES], [tips, DEMOS]]) for (const [name, [energy, tiles]] of Object.entries(list)) { const b = document.createElement('button'); b.textContent = name; home.append(b);
+    b.onclick = () => { d.close(); hush(); waiting = []; tut = { on:home === tips, step:5, seen:[] }; const g = Array(16).fill(null); tiles.forEach(([c, k]) => { g[c] = { k, id:id(), ...(k === 'Be8' ? { t:1 } : {}) }; });
       past = []; recall(-1); s = { ...start(), g, energy, peak:energy, maxA:Math.max(...tiles.map(x => A(x[1]))) }; msg = `<b>${name}:</b> swipe left.`; stageNow = -1; rebuild(); save(); }; }
   open.textContent = 'Test'; open.className = 'go'; open.onclick = () => d.showModal(); document.querySelector('h1').replaceChildren(open);
   d.onclick = e => { if (e.target === d) d.close(); }; d.showModal();
 }
 const boot = d => {
   tune();
-  if (d?.s) load(d); else { try { load(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch {} }
-  rebuild(); size(); gate(); if (TEST) testPanel(); for (let i = 0; i < many; i++) electron(false); run();
+  if (d?.s) load(d); else { let old = null; try { old = localStorage.getItem(KEY); load(JSON.parse(old || 'null')); } catch {}
+    if (!old && !TEST) { tut = { on:true, step:0, seen:[] }; s = lessonStart(); } } // nobody has played here before
+  rebuild(); size(); coach(); if (TEST) testPanel(); for (let i = 0; i < many; i++) electron(false); run();
   const seen = new ResizeObserver(size); seen.observe(board); seen.observe(document.body); addEventListener('resize', size); $('play').addEventListener('scroll', size); addEventListener('scroll', size); still.addEventListener('change', run);
 };
 const hot = window.claude?.hot; hot?.snapshot?.(pack);
