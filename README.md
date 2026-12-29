@@ -6,6 +6,8 @@ Slide the nuclei around a 4 by 4 board. Two tiles fuse only if the reaction is r
 
 ## How to play
 
+- **Score:** each fusion scores the number on the tile it makes, so helium-4 is 4 points and iron-56 is 56. A positron meeting an electron adds 2.
+- **Heat:** the thermometer beside the board shows how hot your star is and which fuel unlocks next.
 - **Move:** swipe, or use the arrow keys or WASD.
 - **Inspect:** tap a tile to see what it fuses with.
 - **Beryllium-8 is unstable:** hit it with another helium-4 within 3 moves, or it splits.
