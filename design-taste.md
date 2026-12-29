@@ -78,7 +78,7 @@ Few words, real objects, phone first. Show the thing itself instead of describin
 ## 8. Rewards and collecting
 
 - **Achievements are for feats, not for progress.** "Fuse your first helium" and one for each heat stage were dropped, because the game already shows those.
-- **Reward what is rare or takes long.** Rare carbon and oxygen pairs, 5 fusions in one swipe, 100 positrons in one star. If it happens in every game, raise the bar.
+- **Reward what is rare or takes long.** Rare carbon and oxygen pairs, 5 fusions in one swipe, 150 positrons in one star. If it happens in every game, raise the bar.
 - **Collecting is its own thing.** Atoms go in a gallery, with facts, uses, a witty quote and how to make each one.
 - **Achievements look like Steam's:** a big icon, a witty title and one plain line.
 - **Leave some things to discover.** The full list of reactions isn't laid out in one place. You find them atom by atom.

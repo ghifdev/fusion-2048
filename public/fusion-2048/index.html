@@ -132,7 +132,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 /* Gallery: laid out like the board. Tapping an atom opens its page */
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding-top:6px}#guide .grid button{padding:0;border:0;background:none;border-radius:14px;opacity:1}.grid .big{width:100%;height:auto;aspect-ratio:1}
 #guide .grid :focus-visible{outline-color:#2a0710}
-.atom{padding-top:6px;text-align:center}.atom .big{width:132px;height:132px;border-radius:28px;margin:0 auto 14px}.atom .big b{font-size:56px}.atom .big span{font-size:30px;margin-top:31px}#guide .atom h3{font-size:28px;margin:0;font-weight:800}
+.atom{padding-top:6px;text-align:center}.atom .big{width:132px;height:132px;border-radius:28px;margin:0 auto 14px}.atom .big b{font-size:56px}.atom .big span{font-size:30px;margin-top:31px}
 .atom q{display:block;font-size:20px;font-weight:500;line-height:1.35;margin:14px 8px 20px;color:#a8331b}.atom dl{margin:0;text-align:left}.atom dl div{border-top:1px solid #2a071026;padding:11px 0}.atom dt{font-size:14px;color:#2a0710a8}.atom dd{margin:0;font-weight:500;font-size:17px;line-height:1.35}
 /* The life of a star, one row per stage */
 .life{margin:8px 0}.life div{border-top:1px solid #2a071026;padding:9px 0 9px 24px;position:relative;max-width:64ch}.life .dot{position:absolute;left:0;top:15px}.life b{display:flex;justify-content:space-between;gap:10px}.life b span{font-weight:500;color:#2a0710a8}
@@ -441,7 +441,7 @@ const ATOMS = {
   Fe56:['This is where it ends.', 'About 92% of the iron on Earth', 'Steel, and it carries oxygen in your blood']
 };
 // Achievements are for what you do, not for what you fuse. To add one: a line here, and award('its id') in earn, or feat('its id') anywhere else
-const MET = 100;
+const MET = 150; // more than a star makes before its supernova, so it takes overtime
 const FEATS = [
   ['nova', 'Out with a Bang', 'Set off a supernova', '#2f5bff', 'iNova'],
   ['clean', 'No Regrets', 'Go supernova without Undo', '#7fdcd6', 'iClean'],
@@ -544,13 +544,13 @@ const plural = (n, x) => `${n} ${x}${+n === 1 ? '' : 's'}`;
 function pages() {
   const p = trail.at(-1), sci = p === 'sci', num = q => count(q).join('/');
   $('sci').hidden = !sci; $('page').hidden = sci; $('guide').classList.toggle('deep', trail.length > 1);
-  $('guideT').innerHTML = sci ? 'The Science' : p in ATOMS ? '' : p === 'top' ? 'Leaderboard' : `${p === 'feats' ? 'Achievements' : 'Gallery'} <span id="count">${num(p)}</span>`;
+  $('guideT').innerHTML = sci ? 'The Science' : p in ATOMS ? N[p][3] : p === 'top' ? 'Leaderboard' : `${p === 'feats' ? 'Achievements' : 'Gallery'} <span id="count">${num(p)}</span>`;
   if (sci) $('life').innerHTML ||= LIFE.map(([n, t, d, x], i) => `<div><span class="dot" style="background:${GLOW[i]}"></span><b>${n}, ${t}<span>${d}</span></b>${x}</div>`).join('');
   const goal = { hundred:`${Math.min(MET, s.met || 0)}/${MET}`, every:`${did.length}/${R.length}`, all:count('atoms').join('/') };
   const ways = k => R.filter(r => r[2] === k || r[4].includes(k)).sort((a, b) => (b[2] === k) - (a[2] === k)).map(r => { const has = did.includes(way(r)); return `<dd class="way${has ? '' : ' no'}">${mini(r[0])}+${mini(r[1])}${arrow}${makes([...r.slice(0, 5), []])}${has ? '' : '<b>Not yet</b>'}</dd>`; }).join('');
   const html = sci ? '' : p === 'top' ? board20() : p === 'feats' ? FEATS.map(f => got.includes(f[0]) ? card(f[0]) : card(f[0], ' no', f[0] in goal ? `<span class="goal">${goal[f[0]]}</span>` : '')).join('')
     : p === 'atoms' ? `<div class="grid">${Object.keys(ATOMS).map(k => { const has = owned(k); return `<button data-atom="${k}" class="${has ? '' : 'no'}" aria-label="${N[k][3]}${has ? '' : ', not found yet'}"${has ? '' : ' disabled'}>${big(k)}</button>`; }).join('')}</div>`
-    : `<div class="atom">${big(p)}<h3>${N[p][3]}</h3><q>${ATOMS[p][0]}</q><dl><div><dt>Inside</dt><dd><span class="dot" style="background:#e5322d"></span> ${plural(N[p][1], 'proton')}, <span class="dot" style="background:#4a6a9e"></span> ${plural(N[p][2], 'neutron')}</dd></div><div><dt>How to fuse</dt>${ways(p)}</div><div><dt>Known for</dt><dd>${ATOMS[p][1]}</dd></div><div><dt>Used for</dt><dd>${ATOMS[p][2]}</dd></div></dl></div>`;
+    : `<div class="atom">${big(p)}<q>${ATOMS[p][0]}</q><dl><div><dt>Inside</dt><dd><span class="dot" style="background:#e5322d"></span> ${plural(N[p][1], 'proton')}, <span class="dot" style="background:#4a6a9e"></span> ${plural(N[p][2], 'neutron')}</dd></div><div><dt>How to fuse</dt>${ways(p)}</div><div><dt>Known for</dt><dd>${ATOMS[p][1]}</dd></div><div><dt>Used for</dt><dd>${ATOMS[p][2]}</dd></div></dl></div>`;
   if (html !== pageNow) { $('page').innerHTML = pageNow = html; if ($('name')) $('name').value = scores.find(e => e.id === mine).name; }
   document.querySelectorAll('#set [data-to]').forEach(b => { if (b.dataset.to in { feats:1, atoms:1 }) b.querySelector('i').textContent = num(b.dataset.to); });
 }
@@ -957,7 +957,7 @@ function testPanel() {
   const DEMOS = { 'Atoms fly out':near(0), 'New stage':near(170), 'First beryllium':[300, [[0, 'He4'], [1, 'He4'], [15, 'He4'], [8, 'H1']]], 'It splits':SCENES['Beryllium splits'], 'First iron':SCENES['Iron 1'] };
   const but = (...ks) => [...Object.keys(ATOMS), ...FEATS.map(f => f[0])].filter(x => !ks.includes(x)), two = [[0, 'He4'], [1, 'He4'], [8, 'C12'], [9, 'He4'], [15, 'H1']], rows = [[2, 'H1'], [3, 'H1'], ...[0, 1, 4, 5, 8, 9, 12, 13].map(c => [c, 'H1'])];
   const WINS = { 'New atom':[300, two.slice(2), []], 'Two new atoms':[300, two, []], 'Nothing new':[300, two, but()], 'Last atom':[300, two.slice(2), but('O16', 'all')], 'First supernova':[...SCENES.Supernova, but('nova', 'clean')],
-    'Saved in time':[300, [[0, 'Be8'], [1, 'He4'], [15, 'H1']], but('close')], 'Fifth iron':[1300, at4('Fe52', ...fe(4)), but('five')], '100th positron':[0, [[0, 'H1'], [1, 'H1']], but('hundred'), { met:MET - 1 }], '4 at once':[300, rows.slice(2), but('four')], '5 at once':[300, rows, but('high')], 'Last reaction':[1300, [[0, 'O16'], [1, 'O16'], [15, 'H1']], but('every'), {}, 'O16+O16'], 'First fizzle':[...SCENES.Fizzle, but('fizzle')] };
+    'Saved in time':[300, [[0, 'Be8'], [1, 'He4'], [15, 'H1']], but('close')], 'Fifth iron':[1300, at4('Fe52', ...fe(4)), but('five')], 'Last positron':[0, [[0, 'H1'], [1, 'H1']], but('hundred'), { met:MET - 1 }], '4 at once':[300, rows.slice(2), but('four')], '5 at once':[300, rows, but('high')], 'Last reaction':[1300, [[0, 'O16'], [1, 'O16'], [15, 'H1']], but('every'), {}, 'O16+O16'], 'First fizzle':[...SCENES.Fizzle, but('fizzle')] };
   const d = document.createElement('dialog'), open = document.createElement('button'); d.id = 'test'; d.ariaLabel = 'Test';
   d.innerHTML = '<h2>Test</h2><p>Pick a moment, then swipe left.</p><div></div><p>Achievements</p><div></div><p>Tutorial</p><div><button>Opening</button></div>'; document.body.append(d);
   const [play, wins, tips] = d.querySelectorAll('div'); tips.firstChild.onclick = () => { d.close(); teach(); };
