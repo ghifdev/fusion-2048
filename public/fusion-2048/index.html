@@ -242,7 +242,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 // ---- engine start ----
 // Every nucleus: symbol, protons, neutrons, plain name
 const N = {
-  H1:['H',1,0,'Proton'], H2:['H',1,1,'Deuterium'],
+  H1:['H',1,0,'Hydrogen-1'], H2:['H',1,1,'Deuterium'],
   He3:['He',2,1,'Helium-3'], He4:['He',2,2,'Helium-4'],
   Be8:['Be',4,4,'Beryllium-8'], C12:['C',6,6,'Carbon-12'], O16:['O',8,8,'Oxygen-16'],
   Ne20:['Ne',10,10,'Neon-20'], Mg24:['Mg',12,12,'Magnesium-24'], Si28:['Si',14,14,'Silicon-28'],
@@ -386,8 +386,9 @@ const load = d => { if (!d?.s?.g || d.s.g.length !== 16 || d.s.g.some(t => t && 
     x.over = stuck(x.g, heat(x.peak)); }); };
 
 // ---- Gallery and achievements ----
-// The gallery holds every nucleus you have fused: quote, known for, used for. Facts checked in December 2026
+// The gallery holds every nucleus you have fused: quote, known for, used for. Hydrogen-1 is there from the start. Facts checked in December 2026
 const ATOMS = {
+  H1:['I was here first.', 'The most common atom in the universe', 'Water and rocket fuel'],
   H2:['I’m hydrogen, but I lift.', 'Twice as heavy as normal hydrogen', 'Heavy water in some nuclear reactors'],
   He3:['Rare, light and very cool.', 'Very rare on Earth', 'Fridges that get close to absolute zero'],
   He4:['I never react. Don’t take it personally.', 'The second most common atom in the universe', 'Balloons, and cooling the magnets in MRI scanners'],
@@ -414,7 +415,7 @@ const FEATS = [
   ['meet', 'Opposites Attract', 'See a positron meet an electron', '#ff5fc0', 'e<sup>+</sup>'],
   ['fizzle', 'Bad Star Day', 'Let a star fizzle out', '#ff8f2b', 'iSad'],
   ['five', 'Overtime', 'Make a fifth iron after a supernova', '#ffffff', '+1'],
-  ['all', 'Gotta Fuse ’Em All', 'Collect all 16 atoms', '#b6ecd9', 'iGrid']
+  ['all', 'Gotta Fuse ’Em All', `Collect all ${Object.keys(ATOMS).length} atoms`, '#b6ecd9', 'iGrid']
 ];
 const tile = (c, inner) => `<span class="big" aria-hidden="true" style="--c:${c}">${inner}</span>`, chev = '<svg class="chev" aria-hidden="true"><use href="#iChev"/></svg>';
 const big = k => tile(COL[k], `<span>${A(k)}</span><b>${N[k][0]}</b>`);
@@ -425,6 +426,7 @@ let cards = [], cardT = 0;
 const nextCard = () => { clearTimeout(cardT); cardT = 0; if (cards.length) cardT = setTimeout(() => { cards.shift(); nextCard(); paint(); }, 3000); };
 const noRays = () => cells.querySelectorAll('.rays').forEach(e => e.remove());
 const noCards = () => { cards = []; nextCard(); noRays(); };
+const owned = k => k === 'H1' || got.includes(k);
 const award = k => { if (got.includes(k)) return false; got.push(k); cards.push(k); if (!cardT) nextCard(); return true; };
 const feat = k => { if (award(k)) { paint(); save(); } };
 // Called after each move. Returns the fusions that were new
@@ -436,7 +438,7 @@ function earn(fused, won) {
   if (fused.some(f => [f.a, f.b].some(t => t.k === 'Be8' && t.t <= 1))) award('close');
   if (irons(s.g) > IRONS && fused.some(f => R[f.r][2] === 'Fe56')) award('five');
   if (s.over && !irons(s.g)) award('fizzle');
-  if (Object.keys(ATOMS).every(k => got.includes(k))) award('all');
+  if (Object.keys(ATOMS).every(owned)) award('all');
   for (const f of first) { const d = document.createElement('div'); d.className = 'rays'; d.style.left = f.at % 4 * 25 + '%'; d.style.top = (f.at >> 2) * 25 + '%';
     d.innerHTML = `<svg viewBox="-50 -50 100 100" aria-hidden="true">${[...Array(12).keys()].map(i => `<path d="M0-40V-${i % 2 ? 45 : 49}" transform="rotate(${i * 30 + 15})" stroke="#ffcf4a" stroke-width="3.4" stroke-linecap="round"/>`).join('')}</svg>`; cells.append(d); setTimeout(() => d.remove(), 1600); }
   return first.map(f => f.r);
@@ -447,15 +449,15 @@ function earn(fused, won) {
 let trail = ['atoms'], viaMenu = false, pageNow = '';
 const LIFE = [['Hydrogen','15M °C','7 million years','Protons become helium. The Sun is at this stage now.'], ['Helium','100M °C','over 500,000 years','Three heliums become carbon, and some carbon becomes oxygen.'],
   ['Carbon','800M °C','600 years','Carbon fuses into neon and magnesium.'], ['Oxygen','2B °C','6 months','Oxygen fuses into silicon and sulfur.'], ['Silicon','3B °C','1 day','Heat breaks some silicon apart, and the loose helium builds the rest up to iron.']];
-const count = p => p === 'feats' ? [FEATS.filter(f => got.includes(f[0])).length, FEATS.length] : [Object.keys(ATOMS).filter(k => got.includes(k)).length, Object.keys(ATOMS).length];
-const plural = (n, x) => `${n} ${x}${n > 1 ? 's' : ''}`;
+const count = p => p === 'feats' ? [FEATS.filter(f => got.includes(f[0])).length, FEATS.length] : [Object.keys(ATOMS).filter(owned).length, Object.keys(ATOMS).length];
+const plural = (n, x) => `${n} ${x}${n === 1 ? '' : 's'}`;
 function pages() {
   const p = trail.at(-1), sci = p === 'sci', num = q => count(q).join('/');
   $('sci').hidden = !sci; $('page').hidden = sci; $('guide').classList.toggle('deep', trail.length > 1);
   $('guideT').innerHTML = sci ? 'The Science' : p in ATOMS ? '' : `${p === 'feats' ? 'Achievements' : 'Gallery'} <span id="count">${num(p)}</span>`;
   if (sci) $('life').innerHTML ||= LIFE.map(([n, t, d, x], i) => `<div><span class="dot" style="background:${GLOW[i]}"></span><b>${n}, ${t}<span>${d}</span></b>${x}</div>`).join('');
   const html = sci ? '' : p === 'feats' ? FEATS.map(f => card(f[0], got.includes(f[0]) ? '' : ' no')).join('')
-    : p === 'atoms' ? `<div class="grid">${Object.keys(ATOMS).map(k => { const has = got.includes(k); return `<button data-atom="${k}" class="${has ? '' : 'no'}" aria-label="${N[k][3]}${has ? '' : ', not found yet'}"${has ? '' : ' disabled'}>${big(k)}</button>`; }).join('')}</div>`
+    : p === 'atoms' ? `<div class="grid">${Object.keys(ATOMS).map(k => { const has = owned(k); return `<button data-atom="${k}" class="${has ? '' : 'no'}" aria-label="${N[k][3]}${has ? '' : ', not found yet'}"${has ? '' : ' disabled'}>${big(k)}</button>`; }).join('')}</div>`
     : `<div class="atom">${big(p)}<h3>${N[p][3]}</h3><q>${ATOMS[p][0]}</q><dl><div><dt>Inside</dt><dd><span class="dot" style="background:#e5322d"></span> ${plural(N[p][1], 'proton')}, <span class="dot" style="background:#4a6a9e"></span> ${plural(N[p][2], 'neutron')}</dd></div><div><dt>Known for</dt><dd>${ATOMS[p][1]}</dd></div><div><dt>Used for</dt><dd>${ATOMS[p][2]}</dd></div></dl></div>`;
   if (html !== pageNow) $('page').innerHTML = pageNow = html;
   document.querySelectorAll('#set [data-to]').forEach(b => { if (b.dataset.to !== 'sci') b.querySelector('i').textContent = num(b.dataset.to); });
