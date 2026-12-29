@@ -667,8 +667,8 @@ function key(m, vol, wait = 0) { if (!live() || !piano.length) return;
 // Every fusion has its own note, rising from G to G over four octaves of the G scale (G A B D E) as nuclei get heavier
 const RANK = R.map((r, i) => i).sort((a, b) => A(R[a][2]) - A(R[b][2]) || A(R[a][0]) + A(R[a][1]) - A(R[b][0]) - A(R[b][1]));
 const noteOf = n => 55 + [0, 2, 4, 7, 9][n % 5] + 12 * Math.floor(n / 5), pitch = R.map((r, i) => noteOf(RANK.indexOf(i)));
-// Each new stage has a higher chord, C D Em D7, that finally lands on G when the star goes supernova
-const CHORD = [[60, 64, 67, 72], [62, 66, 69, 74], [64, 67, 71, 76], [66, 69, 72, 74, 78]], NOVA = [43, 55, 59, 62, 67, 71, 74, 79, 83, 86, 91], LAND = [43, 55, 62, 67, 71, 79];
+// Each new stage has a higher chord, C D Em D7, and it all lands on iron's own G when the star goes supernova
+const CHORD = [[60, 64, 67, 72], [62, 66, 69, 74], [64, 67, 71, 76], [66, 69, 72, 74, 78]], NOVA = [43, 55, 59, 62, 67, 71, 74, 79, 83, 86, 91, 95, 98], IRON = pitch[R.findIndex(r => r[2] === 'Fe56')];
 const BOOM = { dark:.25, fall:.85, flash:1.55, end:4 }; // when each part of the supernova starts, in seconds
 // Moving is silent. Only fusion, fission, a positron meeting an electron, and the end of a game make a sound
 const sfx = {
@@ -677,11 +677,11 @@ const sfx = {
   split:() => { key(67, .6, .13); key(62, .6, .28); }, // from beryllium's note down
   stage:h => CHORD[h - 1].forEach((m, n) => key(m, .5, .42 + n * .03)),
   flash:() => { key(91, .22); key(98, .18, .06); }, // two gamma rays, high and quiet
-  // Fizzled out: G major, falling and slowing down to a low G
-  fizzle:() => [[79, 0], [74, .2], [71, .42], [67, .68], [62, 1], [59, 1.4], [55, 1.4], [43, 1.4]].forEach(([m, w]) => key(m, .5, .6 + w)),
-  // The core falls faster and faster, then the chord climbs and lands once more. Returns the notes, so a skip can stop them
-  nova:() => [...[55, 50, 47, 43, 38, 35, 31].map((m, n) => key(m, .35, BOOM.fall + .62 * Math.sqrt(n / 7))), key(31, .9, BOOM.flash), key(43, .7, BOOM.flash), ...NOVA.map((m, n) => key(m, .5, BOOM.flash + .1 + n * .1)), ...LAND.map((m, n) => key(m, .4, BOOM.flash + 1.5 + n * .04))],
-  land:() => LAND.forEach((m, n) => key(m, .45, n * .04))
+  // Fizzled out: G major, falling and slowing down to one low G
+  fizzle:() => [[79, 0], [74, .2], [71, .42], [67, .68], [62, 1], [43, 1.4]].forEach(([m, w]) => key(m, .5, .6 + w)),
+  // Starts and ends on the note of fusing iron. The core falls from it faster and faster, then the chord climbs all the way back. Returns the notes, so a skip can stop them
+  nova:() => [...[IRON, 91, 83, 74, 67, 59, 50, 43, 31].map((m, n) => key(m, .35, BOOM.fall + .62 * Math.sqrt(n / 9))), key(31, .9, BOOM.flash), key(43, .7, BOOM.flash), ...NOVA.map((m, n) => key(m, .5, BOOM.flash + .1 + n * .1)), key(IRON, .8, BOOM.flash + 1.6)],
+  land:(wait = 0) => key(IRON, .8, wait)
 };
 
 const cells = $('cells'), els = new Map();
@@ -797,7 +797,7 @@ function move(dir) {
   else if (f) { const x = R[f.r]; msg = `${mini(x[0])}+${mini(x[1])}${arrow}${makes(x)}${x[2] === 'Fe56' && !past.at(-1).won ? `<b>${irons(s.g)}/${IRONS}</b>` : ''}`; }
   const won = s.won && !past.at(-1).won, over = s.over; if (won && !still.matches) boom = { t:[], a:[], notes:[] }; const first = earn(r.ev.fused, won); if (won || over) record(); else update(); if (won) nova(); else if (h1 > h0) flare(h1);
   if (r.ev.fused.length || split.length || s.over) say(() => { sfx.fuse(r.ev.fused.map(x => x.r));
-    if (won) { if (boom) boom.notes = sfx.nova(); else sfx.land(); } else if (over) sfx.fizzle(); else if (h1 > h0) sfx.stage(h1); else { if (split.length) sfx.split(); sfx.first(first); } });
+    if (won) { if (boom) boom.notes = sfx.nova(); else sfx.land(.6); } else if (over) sfx.fizzle(); else if (h1 > h0) sfx.stage(h1); else { if (split.length) sfx.split(); sfx.first(first); } });
   notice(r.ev, h0);
   // Links wait until thrown-out tiles have landed
   if (r.ev.born.some(b => b.from >= 0)) { bonds.className = 'late'; clearTimeout(lateT); lateT = setTimeout(() => { bonds.className = ''; }, 850); }
