@@ -105,7 +105,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 #fresh{width:98px;padding:0}#dock{display:flex;gap:10px;height:114px}.foot{display:flex;flex-direction:column;justify-content:flex-end}.foot .ico{width:52px;height:52px}.foot svg{width:26px;height:26px}
 #end{position:absolute;inset:0;border-radius:22px;background:#1d0510e6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;z-index:6;animation:fade .5s .25s backwards;cursor:default}
 #end[hidden],#gate[hidden]{display:none}#gate{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:22px;background:#1d0510a6;z-index:8;display:grid;place-items:center}#gate b{background:var(--glow);color:#2a0710;font-size:20px;font-weight:700;border-radius:14px;padding:14px 26px}@keyframes fade{0%{opacity:0}}
-#end h2{margin:0;font-size:clamp(25px,7vw,34px);line-height:1.08}#end p{margin:0;max-width:34ch}
+#end .with{display:inline-flex;align-items:center;gap:8px}.with svg{width:22px;height:22px}#end h2{margin:0;font-size:clamp(25px,7vw,34px);line-height:1.08}#end p{margin:0;max-width:34ch}
 #guide{position:fixed;inset:0;background:var(--ink);color:#2a0710;display:flex;flex-direction:column;z-index:10;visibility:hidden;transform:translateY(40px);opacity:0;transition:.2s;padding:0 16px}
 #scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -8px;padding:0 8px 32px}
 #guide.open{visibility:visible;transform:none;opacity:1}
@@ -123,6 +123,11 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 #info.new{cursor:pointer}.ach small{display:block;font-size:13px;font-weight:700;line-height:1.2;color:#a8331b}.chev{flex:none;width:20px;height:20px;margin-left:auto;opacity:.6}
 #setBtn.new{background:var(--glow);color:#2a0710;border-color:var(--glow)}
 .big sup{font-size:.6em;line-height:0;vertical-align:.55em}
+/* Leaderboard: rank, name, score and heaviest atom. The newest is yellow, with a box for the name */
+.lb{display:grid;grid-template-columns:28px minmax(0,1fr) auto 44px;gap:10px;align-items:center;min-height:56px;padding:0 8px;border-top:1px solid #2a071026;font-size:17px;font-weight:800}.lb i{font-style:normal;text-align:center;color:#a8331b}.lb div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.lb small{display:block;font-size:14px;font-weight:400;color:#2a0710a8}
+.lb .big{width:44px;height:36px;border-radius:9px}.lb .big b{font-size:16px}.lb .big span{font-size:11px;margin-top:7px}.lb .big svg{width:26px;height:26px}
+.lb.me{background:#ffd873;border-radius:14px;border-color:transparent;min-height:70px}.lb.me+.lb{border-color:transparent}
+.lb input{font:700 17px Rubik,system-ui,sans-serif;width:100%;height:44px;padding:0 10px;border:2px solid #2a0710;border-radius:10px;background:#fff8ea;color:#2a0710}.lb input::placeholder{color:#2a0710a0;opacity:1}
 /* Gallery: laid out like the board. Tapping an atom opens its page */
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding-top:6px}#guide .grid button{padding:0;border:0;background:none;border-radius:14px;opacity:1}.grid .big{width:100%;height:auto;aspect-ratio:1}
 #guide .grid :focus-visible{outline-color:#2a0710}
@@ -138,7 +143,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 #set label{display:flex;align-items:center;gap:14px;min-height:52px;padding:5px 0;border-top:1px solid #2a071026;cursor:pointer}#set label span{flex:1;font-size:14px;line-height:1.3}#set label b{display:block;font-size:16px}
 #set input{appearance:none;width:52px;height:30px;flex:none;margin:0;border-radius:15px;background:#8d6f68;position:relative;cursor:pointer;transition:background-color .15s}#set input::before{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}#set input:checked{background:#a8331b}#set input:checked::before{transform:translateX(22px)}
 #set .to{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0;background:none;border:0;border-top:1px solid #2a071026;border-radius:0;color:#2a0710;font-weight:700;text-align:left}#set .to svg{flex:none;width:24px;height:24px}#set .to span{flex:1}#set .to i{font-style:normal;font-weight:800;color:#a8331b}#set .to .chev{width:20px;height:20px}
-#set :focus-visible{outline-color:#2a0710}#setX{width:100%;margin-top:10px}
+#set :focus-visible{outline-color:#2a0710}#set #setX{position:absolute;right:10px;top:12px;width:44px;padding:0;border:0;background:none;color:#2a0710;display:grid;place-items:center}#setX svg{width:22px;height:22px}
 #guide sup{font-size:.72em;line-height:0}
 #guide ul{padding-left:20px;margin:6px 0}#guide li{margin:5px 0;max-width:64ch}
 .dot{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-1px}
@@ -152,7 +157,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 @media(max-width:939px){:root{--edge:color-mix(in oklab,var(--hot) 46%,var(--base))}#star i:nth-child(1){--m:54%!important}#star i:nth-child(2){--m:62%!important}#star i:nth-child(3){--m:70%!important}#star i:nth-child(4){--m:80%!important}html,#star{background:var(--edge)}#star{transition:background-color 1s}#star::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--edge),transparent 90px calc(100% - 110px),var(--edge))}}
 /* Safari 26 keeps the first color it sees behind any fixed layer that fills the screen, and paints its bars with it for good.
    So nothing screen-sized may be fixed at z-index 0 or above: then the bars show the live page background instead, which turns cream while a page is open */
-@media(max-width:939px){html:has(#guide.open){background:var(--ink)}#guide{position:absolute}#fx,#flash{position:absolute;inset:auto;left:var(--fx,0);top:var(--fy,0);width:var(--fw,100%);height:var(--fh,100%)}}
+@media(max-width:939px){html:has(#guide.open){background:var(--ink)}#guide{position:absolute;transform:none}#fx,#flash{position:absolute;inset:auto;left:var(--fx,0);top:var(--fy,0);width:var(--fw,100%);height:var(--fh,100%)}}
 /* Phones: the page stays put and only the guide scrolls. Very short screens still scroll so nothing is out of reach */
 @media(max-width:939px) and (min-height:520px){html,body{overflow:hidden;overscroll-behavior:none}#play{padding-block:8px}#play>#mid{min-height:180px}}
 /* Phones held sideways: board on the left, everything else on the right */
@@ -180,6 +185,9 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 <symbol id="iClean" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11M3 21 21 3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="iClock" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="iSad" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M8.5 16.5a4.5 4.5 0 0 1 7 0M9 9.5v.01M15 9.5v.01" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="iRank" viewBox="0 0 24 24"><path d="M9 21V6h6v15M9 12H3v9h18v-6h-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="iShare" viewBox="0 0 24 24"><path d="M12 15V3M7.5 7 12 2.5 16.5 7M7 11H5v10h14V11h-2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="iX" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
 <symbol id="iGear" viewBox="0 0 24 24"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1M5 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0M9.8 12a2.2 2.2 0 1 0 4.4 0 2.2 2.2 0 1 0-4.4 0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="iArr" viewBox="0 0 30 20"><path d="M3 10h22M17 3l8 7-8 7" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="iHand" viewBox="0 0 24 24"><path d="M10 9.5V4a2 2 0 0 0-4 0v10l-1-.9a2 2 0 0 0-2.7 2.9l3.7 3.7C7.5 21.2 9.2 22 12 22h2a8 8 0 0 0 8-8v-3a2 2 0 0 0-4 0v-1a2 2 0 0 0-4 0V9a2 2 0 0 0-4 0z" fill="#fff1dc" stroke="#2a0710" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 9v2M14 10v1.5M18 11v1.5" stroke="#2a0710" stroke-width="1.4" stroke-linecap="round"/></symbol>
@@ -191,12 +199,13 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
   <div class="row stats wide"><div>Score<b id="score"></b></div><div>Best<b id="best"></b></div><div>Heaviest<b id="top"></b></div><div>Heat<b id="temp"></b></div></div>
   <div id="mid"><div id="board" role="application" tabindex="0" aria-label="Game board. Use the arrow keys to slide the nuclei."><canvas id="fx" aria-hidden="true"></canvas><div id="cells"></div>
     <button id="gate" hidden><b>Tap to play</b></button>
-    <div id="end" hidden><h2 id="endT"></h2><p id="endP"></p><div class="row"><button id="endA"></button><button id="endB" class="go">New star</button></div></div></div>
+    <div id="end" hidden><h2 id="endT"></h2><p id="endP"></p><div class="row"><button id="endR" class="with" aria-label="Leaderboard"><svg aria-hidden="true"><use href="#iRank"/></svg><span></span></button><button id="endS" class="with"><svg aria-hidden="true"><use href="#iShare"/></svg><span>Share</span></button></div><div class="row"><button id="endA"></button><button id="endB" class="go">New star</button></div></div></div>
     <div id="thermo" role="meter" aria-label="Heat towards the next fuel" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i><span id="nextF"></span><u id="nowF"></u></div></div>
   <div id="dock" class="wide"><div id="info" aria-live="polite"></div>
     <div class="foot"><button id="setBtn" class="ico" aria-label="Menu" title="Menu"><svg aria-hidden="true"><use href="#iGear"/></svg></button></div></div>
 </main>
-<dialog id="set" aria-labelledby="setT"><h2 id="setT">Menu</h2>
+<dialog id="set" aria-labelledby="setT"><h2 id="setT">Menu</h2><button id="setX" aria-label="Close"><svg aria-hidden="true"><use href="#iX"/></svg></button>
+  <button class="to" data-to="top"><svg aria-hidden="true"><use href="#iRank"/></svg><span>Leaderboard</span><i></i><svg class="chev" aria-hidden="true"><use href="#iChev"/></svg></button>
   <button class="to" data-to="feats"><svg aria-hidden="true"><use href="#iCup"/></svg><span>Achievements</span><i></i><svg class="chev" aria-hidden="true"><use href="#iChev"/></svg></button>
   <button class="to" data-to="atoms"><svg aria-hidden="true"><use href="#iGrid"/></svg><span>Gallery</span><i></i><svg class="chev" aria-hidden="true"><use href="#iChev"/></svg></button>
   <button class="to" data-to="sci"><svg aria-hidden="true"><use href="#iBook"/></svg><span>The Science</span><i></i><svg class="chev" aria-hidden="true"><use href="#iChev"/></svg></button>
@@ -204,7 +213,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
   <label><span><b>Hints</b>Glowing links between tiles that can fuse</span><input type="checkbox" role="switch" id="hint"></label>
   <label><span><b>Protons and neutrons</b>Draw what is inside each tile</span><input type="checkbox" role="switch" id="inside"></label>
   <label id="tutRow"><span><b>Tutorial</b>Show the tips again in a new game</span><button id="replay">Replay</button></label>
-  <button id="setX" class="go">Done</button></dialog>
+</dialog>
 <aside id="guide" aria-labelledby="guideT">
   <header><h2 id="guideT"></h2><button id="shut">Back</button></header>
   <div id="scroll"><div id="page"></div>
@@ -343,6 +352,10 @@ function turn(s, dir, rnd, id) {
   const peak = Math.max(s.peak, energy);
   return { s:{ ...s, g, energy, score, maxA, moves:s.moves + 1, peak, over:stuck(g, heat(peak)), won:s.won || irons(g) >= IRONS }, ev };
 }
+// Every game has a seed, and every turn rolls its own dice from it. So the seed plus the log of moves can replay a whole game,
+// which will let a shared leaderboard check scores. In the log: l r u d are swipes, z is Undo, k is skipping the tutorial.
+// Only the positron bonus cannot be replayed. It is at most 2 points for each two protons fused
+const dice = (seed, n) => { let a = seed ^ Math.imul(n + 1, 0x9E3779B9); return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 // ---- engine end ----
 
 const $ = i => document.getElementById(i);
@@ -371,10 +384,11 @@ const nuc = k => art[k] ??= (() => {
 let uid = 1; const id = () => uid++;
 // Test mode, opened with ?test, keeps its own save so it never touches a real game
 const TEST = new URLSearchParams(location.search).has('test'), KEY = TEST ? 'fusion2048.test' : 'fusion2048.v1';
-const start = () => { const g = Array(16).fill(null), a = Math.floor(Math.random() * 16), b = (a + 1 + Math.floor(Math.random() * 15)) % 16;
-  g[a] = { k:'H1', id:id() }; g[b] = { k:'H1', id:id() }; return { g, score:0, energy:0, peak:0, maxA:1, moves:0, over:false, won:false, seenWin:false, undone:false }; };
-let s = start(), past = [], best = 0, hints = true, sound = true, inside = false, sel = -1, msg = '', got = [];
-const pack = () => ({ s, past, bestScore:best, hints, sound, inside, tut, got });
+const start = () => { const seed = Math.floor(Math.random() * 2 ** 32), rnd = dice(seed, -1), g = Array(16).fill(null), a = Math.floor(rnd() * 16), b = (a + 1 + Math.floor(rnd() * 15)) % 16;
+  g[a] = { k:'H1', id:id() }; g[b] = { k:'H1', id:id() }; return { g, score:0, energy:0, peak:0, maxA:1, moves:0, over:false, won:false, seenWin:false, undone:false, game:Date.now().toString(36) + seed.toString(36), seed, log:'' }; };
+const logged = (x, c) => x.log === undefined ? {} : { log:x.log + c }; // games from before the log have none
+let s = start(), past = [], best = 0, hints = true, sound = true, inside = false, sel = -1, msg = '', got = [], scores = [], who = '', mine = '';
+const pack = () => ({ s, past, bestScore:best, hints, sound, inside, tut, got, scores, who, mine });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch {} };
 const load = d => { if (!d?.s?.g || d.s.g.length !== 16 || d.s.g.some(t => t && !Object.hasOwn(N, t.k))) return;
   s = d.s; past = Array.isArray(d.past) ? d.past.slice(-1) : []; best = +d.bestScore || 0; hints = d.hints !== false; sound = d.sound !== false; inside = d.inside === true; got = [...Object.keys(ATOMS), ...FEATS.map(f => f[0])].filter(k => Array.isArray(d.got) && d.got.includes(k));
@@ -382,8 +396,10 @@ const load = d => { if (!d?.s?.g || d.s.g.length !== 16 || d.s.g.some(t => t && 
   // Fresh ids, so old and new tiles never clash
   [s, ...past].forEach(x => { x.g.forEach(t => { if (t) t.id = id(); }); if (x.energy === undefined) { x.energy = x.score; x.score = 0; } x.peak ??= x.energy; // older saves kept energy as the score
     x.won = irons(x.g) >= IRONS; x.seenWin = x.won && !!x.seenWin; // older saves won at the first iron
-    x.undone ??= x.moves > 0; // older saves did not note whether Undo was used
-    x.over = stuck(x.g, heat(x.peak)); }); };
+    x.game ??= 'old'; x.undone ??= x.moves > 0; // older saves did not note whether Undo was used
+    x.over = stuck(x.g, heat(x.peak)); });
+  who = typeof d.who === 'string' ? d.who.slice(0, NAME) : ''; mine = d.mine || '';
+  scores = Array.isArray(d.scores) ? d.scores.filter(e => e && Number.isFinite(e.score)) : best > s.score ? [{ id:'best', name:'', score:best }] : []; }; // the best score from before the leaderboard
 
 // ---- Gallery and achievements ----
 // The gallery holds every nucleus you have fused: quote, known for, used for. Hydrogen-1 is there from the start. Facts checked in December 2026
@@ -444,23 +460,59 @@ function earn(fused, won) {
   return first.map(f => f.r);
 }
 
-// ---- Pages: achievements, gallery, one atom, the science ----
+// ---- Leaderboard and sharing ----
+// The 20 best games on this phone, one entry per game. It updates if the game goes on after a supernova or an Undo
+const TOP = 20, NAME = 16, LINK = 'https://ghifdev.github.io/fusion-2048/';
+const pts = n => n.toLocaleString('en'), esc = x => x.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), heaviest = () => Object.keys(N).find(k => A(k) === s.maxA) || 'H1';
+function record() {
+  if (!s.moves || !s.score) return;
+  const old = scores.find(e => e.id === s.game), { score, moves, seed, log, taught } = s;
+  scores = scores.filter(e => e !== old).concat({ id:s.game, name:old ? old.name : who, score, moves, top:heaviest(), nova:s.won, seed, log, taught }).sort((a, b) => b.score - a.score || a.moves - b.moves).slice(0, TOP); mine = s.game;
+}
+const update = () => { if (mine === s.game) record(); };
+const rank = () => scores.findIndex(e => e.id === s.game) + 1;
+const novaTile = '<span class="big" aria-hidden="true" style="--c:#2f5bff"><svg><use href="#iNova"/></svg></span>';
+const board20 = () => scores.map((e, i) => `<div class="lb${e.id === mine ? ' me' : ''}"><i>${i + 1}</i>${e.id === mine ? `<input id="name" maxlength="${NAME}" placeholder="Anonymous" aria-label="Your name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">` : `<div>${esc(e.name) || 'Anonymous'}<small>${e.moves ? plural(e.moves, 'move') : 'Earlier game'}</small></div>`}<span>${pts(e.score)}</span>${e.nova ? novaTile : e.top in COL ? big(e.top) : ''}</div>`).join('') || '<p>Finish a game to start the list.</p>';
+const ending = () => s.won ? 'Supernova!' : irons(s.g) ? 'The core is full' : 'Your star fizzled out';
+// A square picture of the final board
+function picture() {
+  const c = Object.assign(document.createElement('canvas'), { width:1080, height:1080 }), g = c.getContext('2d'), F = 'Rubik,system-ui,sans-serif', hot = GLOW[heat(s.peak)];
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = m => `rgb(${rgb(hot).map((v, i) => Math.round(v * m + rgb('#2a0814')[i] * (1 - m)))})`;
+  const box = (x, y, w, r, fill) => { g.fillStyle = fill; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + w, r); g.arcTo(x + w, y + w, x, y + w, r); g.arcTo(x, y + w, x, y, r); g.arcTo(x, y, x + w, y, r); g.fill(); };
+  const text = (t, x, y, font, fill = '#fff1dc', align = 'center') => { g.font = `${font} ${F}`; g.fillStyle = fill; g.textAlign = align; g.fillText(t, x, y); };
+  g.fillStyle = mix(.35); g.fillRect(0, 0, 1080, 1080); [[760, .5], [630, .66], [510, .82], [410, 1]].forEach(([r, m]) => { g.fillStyle = mix(m); g.beginPath(); g.arc(540, 555, r, 0, 7); g.fill(); });
+  text(ending(), 540, 122, '800 88px'); text(`${plural(pts(s.score), 'point')} in ${plural(s.moves, 'move')}`, 540, 190, '500 44px');
+  box(212, 224, 656, 52, '#ffcf4a'); box(220, 232, 640, 44, '#1d0510');
+  s.g.forEach((t, i) => { const x = 234 + i % 4 * 154.5, y = 246 + (i >> 2) * 154.5; if (!t) return box(x, y, 148.5, 28, '#2b1420'); box(x, y, 148.5, 28, COL[t.k]);
+    const n = String(A(t.k)), y0 = y + 93; g.font = `700 29px ${F}`; const a = g.measureText(n).width; g.font = `800 54px ${F}`; const w = a + 3 + g.measureText(N[t.k][0]).width, l = x + 74 - w / 2; text(n, l, y0 - 18, '700 29px', '#2a0710', 'left'); text(N[t.k][0], l + a + 3, y0, '800 54px', '#2a0710', 'left'); });
+  text('Can you beat it?', 540, 960, '800 46px'); text('Fusion 2048 · ' + LINK.replace(/^https:..|.$/g, ''), 540, 1022, '500 30px');
+  const raw = atob(c.toDataURL('image/png').split(',')[1]); return new File([Uint8Array.from(raw, x => x.charCodeAt(0))], 'fusion-2048.png', { type:'image/png' });
+}
+// The phone's own share menu. The picture is drawn at once, as iPhones only open the menu right after a tap. Without one, the text is copied
+async function share() {
+  const up = n => String(n).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]), text = (s.won ? `I set off a supernova in Fusion 2048! ${plural(pts(s.score), 'point')} in ${plural(s.moves, 'move')}.` : `My star reached ${up(s.maxA)}${N[heaviest()][0]} in Fusion 2048. ${plural(pts(s.score), 'point')}.`) + ` Can you beat it? ${LINK}`;
+  const said = t => { const b = $('endS').lastElementChild; b.textContent = t; setTimeout(() => { b.textContent = 'Share'; }, 2000); };
+  try { const files = [picture()]; if (navigator.canShare?.({ files })) return await navigator.share({ files, text }); if (navigator.share) return await navigator.share({ text }); } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); said('Copied!'); } catch { said('Can’t share'); }
+}
+
+// ---- Pages: leaderboard, achievements, gallery, one atom, the science ----
 // trail is the way back: the last one is on screen. On a wide screen the page is always there, starting with the gallery
 let trail = ['atoms'], viaMenu = false, pageNow = '';
 const LIFE = [['Hydrogen','15M °C','7 million years','Protons become helium. The Sun is at this stage now.'], ['Helium','100M °C','over 500,000 years','Three heliums become carbon, and some carbon becomes oxygen.'],
   ['Carbon','800M °C','600 years','Carbon fuses into neon and magnesium.'], ['Oxygen','2B °C','6 months','Oxygen fuses into silicon and sulfur.'], ['Silicon','3B °C','1 day','Heat breaks some silicon apart, and the loose helium builds the rest up to iron.']];
 const count = p => p === 'feats' ? [FEATS.filter(f => got.includes(f[0])).length, FEATS.length] : [Object.keys(ATOMS).filter(owned).length, Object.keys(ATOMS).length];
-const plural = (n, x) => `${n} ${x}${n === 1 ? '' : 's'}`;
+const plural = (n, x) => `${n} ${x}${+n === 1 ? '' : 's'}`;
 function pages() {
   const p = trail.at(-1), sci = p === 'sci', num = q => count(q).join('/');
   $('sci').hidden = !sci; $('page').hidden = sci; $('guide').classList.toggle('deep', trail.length > 1);
-  $('guideT').innerHTML = sci ? 'The Science' : p in ATOMS ? '' : `${p === 'feats' ? 'Achievements' : 'Gallery'} <span id="count">${num(p)}</span>`;
+  $('guideT').innerHTML = sci ? 'The Science' : p in ATOMS ? '' : p === 'top' ? 'Leaderboard' : `${p === 'feats' ? 'Achievements' : 'Gallery'} <span id="count">${num(p)}</span>`;
   if (sci) $('life').innerHTML ||= LIFE.map(([n, t, d, x], i) => `<div><span class="dot" style="background:${GLOW[i]}"></span><b>${n}, ${t}<span>${d}</span></b>${x}</div>`).join('');
-  const html = sci ? '' : p === 'feats' ? FEATS.map(f => card(f[0], got.includes(f[0]) ? '' : ' no')).join('')
+  const html = sci ? '' : p === 'top' ? board20() : p === 'feats' ? FEATS.map(f => card(f[0], got.includes(f[0]) ? '' : ' no')).join('')
     : p === 'atoms' ? `<div class="grid">${Object.keys(ATOMS).map(k => { const has = owned(k); return `<button data-atom="${k}" class="${has ? '' : 'no'}" aria-label="${N[k][3]}${has ? '' : ', not found yet'}"${has ? '' : ' disabled'}>${big(k)}</button>`; }).join('')}</div>`
     : `<div class="atom">${big(p)}<h3>${N[p][3]}</h3><q>${ATOMS[p][0]}</q><dl><div><dt>Inside</dt><dd><span class="dot" style="background:#e5322d"></span> ${plural(N[p][1], 'proton')}, <span class="dot" style="background:#4a6a9e"></span> ${plural(N[p][2], 'neutron')}</dd></div><div><dt>Known for</dt><dd>${ATOMS[p][1]}</dd></div><div><dt>Used for</dt><dd>${ATOMS[p][2]}</dd></div></dl></div>`;
-  if (html !== pageNow) $('page').innerHTML = pageNow = html;
-  document.querySelectorAll('#set [data-to]').forEach(b => { if (b.dataset.to !== 'sci') b.querySelector('i').textContent = num(b.dataset.to); });
+  if (html !== pageNow) { $('page').innerHTML = pageNow = html; if ($('name')) $('name').value = scores.find(e => e.id === mine).name; }
+  document.querySelectorAll('#set [data-to]').forEach(b => { if (b.dataset.to in { feats:1, atoms:1 }) b.querySelector('i').textContent = num(b.dataset.to); });
 }
 
 // ---- Tutorial ----
@@ -483,7 +535,7 @@ const TIPS = { // most urgent first
   iron:{ say:`${mini('Fe56')} fuses with nothing, so it stays. <b>${IRONS - 1} more to go!</b>`, wait:600 },
   out:{ say:'Some fusions throw atoms out.', wait:800 }
 };
-const lessonStart = () => { const n = start(); n.g.fill(null); n.g[1] = { k:'H1', id:id() }; n.g[4] = { k:'H1', id:id() }; return n; };
+const lessonStart = () => { const n = start(); n.g.fill(null); n.g[1] = { k:'H1', id:id() }; n.g[4] = { k:'H1', id:id() }; n.taught = true; return n; };
 function hush() { clearTimeout(tipT); const lit = tip?.ids; tip = null; for (const i of ['tip', 'skip', 'hand']) $(i)?.remove(); $('thermo').classList.remove('look'); $('dock').classList.remove('dim'); if (lit) paint(); }
 // Remember what just happened, to explain it when its turn comes
 function notice(ev, before) {
@@ -508,7 +560,7 @@ function coach() {
 function bubble(l) {
   tip = l; const b = document.createElement('div'); b.id = 'tip'; b.role = 'status'; b.innerHTML = l.say; board.append(b);
   if (l.row) {
-    const x = document.createElement('button'); x.id = 'skip'; x.textContent = 'Skip tutorial'; x.onclick = () => { tut = { ...tut, on:false, step:5 }; waiting = []; hush(); sel = -1; paint(); save(); }; board.append(x);
+    const x = document.createElement('button'); x.id = 'skip'; x.textContent = 'Skip tutorial'; x.onclick = () => { s = { ...s, ...logged(s, 'k') }; tut = { ...tut, on:false, step:5 }; waiting = []; hush(); sel = -1; paint(); save(); }; board.append(x);
     const h = document.createElement('div'); h.id = 'hand'; h.ariaHidden = 'true'; h.className = l.dir ? '' : 'tap'; h.innerHTML = '<svg><use href="#iHand"/></svg><svg class="arr"><use href="#iArr"/></svg>'; board.append(h);
   }
   if (l.side) $('thermo').classList.add('look');
@@ -530,7 +582,7 @@ function place() {
   else if (aim >= 0) { const top = (aim >> 2) * q; b.style.setProperty('--tx', Math.min(92, Math.max(8, ((aim % 4 + .5) * q - 16) / b.offsetWidth * 100)) + '%'); if (Math.abs(y - top - q) < 14) b.className = 'up'; else if (Math.abs(y + h - top) < 14) b.className = 'down'; }
   b.style.top = y + 'px';
 }
-function teach() { tut = { on:true, step:0, seen:[] }; waiting = []; fresh(); }
+function teach() { record(); tut = { on:true, step:0, seen:[] }; waiting = []; fresh(); }
 
 // Sound effects, made on the fly. Browsers only allow audio after a tap or key press.
 let ac = null, out = null, born = 0, quiet = null, late = null;
@@ -623,7 +675,7 @@ function gauge(h, f) {
   else if (!gaugeT || h < stageNow) { clearTimeout(gaugeT); gaugeT = 0; set(h, f); }
   stageNow = h; $('thermo').ariaValueNow = Math.round(f * 100);
 }
-const tally = () => { $('score').textContent = s.score.toLocaleString('en'); $('best').textContent = best.toLocaleString('en'); if (s.over && !(s.won && !s.seenWin)) $('endP').textContent = `${s.score.toLocaleString('en')} points in ${s.moves} moves.`; };
+const tally = () => { $('score').textContent = s.score.toLocaleString('en'); $('best').textContent = best.toLocaleString('en'); $('endP').textContent = `${plural(pts(s.score), 'point')} in ${plural(s.moves, 'move')}.`; const n = rank(); $('endR').lastElementChild.textContent = n ? '#' + n : 'Scores'; };
 // Phone browsers color their toolbars from theme-color or the page background, and only read plain colors reliably
 const dab = Object.assign(document.createElement('canvas'), { width:1, height:1 }).getContext('2d', { willReadFrequently:true });
 function tint() {
@@ -662,8 +714,7 @@ function paint() {
   const end = s.over || (s.won && !s.seenWin); $('end').hidden = !end;
   if (end) {
     const win = s.won && !s.seenWin;
-    $('endT').textContent = win ? 'Supernova!' : irons(s.g) ? 'The core is full' : 'Your star fizzled out';
-    $('endP').textContent = win ? `${IRONS} irons in ${s.moves} moves.` : `${s.score.toLocaleString('en')} points in ${s.moves} moves.`;
+    $('endT').textContent = ending();
     const keep = win && !s.over; $('endA').innerHTML = keep ? 'Keep fusing' : $('undo').innerHTML; $('endA').ariaLabel = keep ? null : 'Undo'; $('endA').classList.toggle('ico', !keep); $('endA').hidden = !keep && !past.length;
   }
 }
@@ -680,10 +731,10 @@ function move(dir) {
   if (asked) ask(false);
   const l = lesson() && LESSON[tut.step];
   if (l && l.dir !== dir) { board.classList.remove('no'); board.offsetWidth; board.classList.add('no'); return; } // the bubble shakes its head
-  const h0 = heat(s.peak), r = turn(s, dir, l ? () => l.rnd : Math.random, id); if (!r) return;
+  const h0 = heat(s.peak), r = turn(s, dir, l ? () => l.rnd : s.log === undefined ? Math.random : dice(s.seed, s.log.length), id); if (!r) return;
   hush(); board.classList.remove('no'); if (tut.on && tut.step < 5) tut = { ...tut, step:tut.step + 1 };
   past = [s]; // only the last move can be undone
-  s = r.s; best = Math.max(best, s.score); sel = -1;
+  s = { ...r.s, ...logged(s, dir[0]) }; best = Math.max(best, s.score); sel = -1;
   const born = new Map(r.ev.born.map(b => [b.c, b.from])), split = r.ev.split;
   const drop = (t, c) => { const e = els.get(t.id); if (!e) return; els.delete(t.id); at(e, c); setTimeout(() => e.remove(), 130); };
   for (const f of r.ev.fused) { drop(f.a, f.at); drop(f.b, f.at); }
@@ -703,7 +754,7 @@ function move(dir) {
   if (h1 > h0) msg = `<b>${HEAT[h1][1]}!</b> ${HEAT[h1][2]} unlocked.`;
   else if (split.length) msg = `${mini('Be8')}${arrow}${mini('He4')}+${mini('He4')}<b>Too slow!</b>`;
   else if (f) { const x = R[f.r]; msg = `${mini(x[0])}+${mini(x[1])}${arrow}${makes(x)}${x[2] === 'Fe56' && !past.at(-1).won ? `<b>${irons(s.g)}/${IRONS}</b>` : ''}`; }
-  const won = s.won && !past.at(-1).won, over = s.over, first = earn(r.ev.fused, won); if (won) nova(); else if (h1 > h0) flare(h1);
+  const won = s.won && !past.at(-1).won, over = s.over, first = earn(r.ev.fused, won); if (won || over) record(); else update(); if (won) nova(); else if (h1 > h0) flare(h1);
   if (r.ev.fused.length || split.length || s.over) say(() => { sfx.fuse(r.ev.fused.map(x => x.r));
     if (won) sfx.nova(); else if (over) sfx[irons(s.g) ? 'full' : 'fizzle'](); else if (h1 > h0) sfx.stage(h1); else { if (split.length) sfx.split(); sfx.first(first); } });
   notice(r.ev, h0);
@@ -719,8 +770,8 @@ function flare(h) {
   n.id = 'stage'; n.textContent = HEAT[h][2].split(' ')[0]; f.ariaHidden = n.ariaHidden = 'true';
   board.append(f, n); f.onanimationend = n.onanimationend = e => e.target.remove();
 }
-const undo = () => { if (!past.length || lesson()) return; waiting = []; hush(); noCards(); if (tut.step === 4) tut = { ...tut, step:5 }; const w = s.seenWin && s.won; s = past.pop(); s = { ...s, undone:true, ...(w && s.won ? { seenWin:true } : {}) }; msg = 'Undone.'; recall(s.moves); rebuild(); save(); };
-const fresh = () => { $('gate').hidden = true; hush(); noCards(); waiting = []; past = []; if (lesson()) tut = { ...tut, step:0 }; s = lesson() ? lessonStart() : start(); msg = ''; recall(-1); rebuild(); save(); coach(); };
+const undo = () => { if (!past.length || lesson()) return; waiting = []; hush(); noCards(); if (tut.step === 4) tut = { ...tut, step:5 }; const w = s.seenWin && s.won, z = logged(s, 'z'); s = past.pop(); s = { ...s, ...z, undone:true, ...(w && s.won ? { seenWin:true } : {}) }; msg = 'Undone.'; update(); recall(s.moves); rebuild(); save(); };
+const fresh = () => { $('gate').hidden = true; hush(); noCards(); if (!lesson()) record(); waiting = []; past = []; if (lesson()) tut = { ...tut, step:0 }; s = lesson() ? lessonStart() : start(); msg = ''; recall(-1); rebuild(); save(); coach(); };
 const wide = matchMedia('(min-width:940px)');
 const guide = o => { $('guide').classList.toggle('open', o); if (o) scrollTo(0, 0); tint(); $('play').inert = o; (o ? $('shut') : $('setBtn')).focus(); };
 const view = () => { pages(); $('scroll').scrollTop = 0; };
@@ -728,6 +779,10 @@ const show = (way, menu) => { trail = way; viaMenu = menu; view(); if (!wide.mat
 // One step back: from an atom to the gallery, from a page to the menu
 const menu = () => $('set').showModal();
 const back = () => { if (trail.length > 1) { trail.pop(); view(); } else if (!wide.matches) { guide(false); if (viaMenu) menu(); } };
+$('endS').onclick = share; $('endR').onclick = () => show(['top'], false);
+$('page').addEventListener('input', e => { const x = scores.find(x => x.id === mine); if (e.target.id === 'name' && x) { who = x.name = e.target.value.trim().slice(0, NAME); save(); } });
+$('page').addEventListener('keydown', e => { if (e.target.id === 'name' && e.key === 'Enter') e.target.blur(); });
+$('page').addEventListener('focusout', e => { if (e.target.id === 'name') scrollTo(0, 0); }); // iPhones scroll the page up for the keyboard
 $('undo').onclick = undo; $('endB').onclick = fresh;
 // A new game cannot be undone, so a game in progress takes a second tap. Too quick a second tap is ignored as a double tap
 let asked = 0, askT = 0;
@@ -787,7 +842,7 @@ function leave(c, col) { if (still.matches) return; const b = cells.getBoundingC
   ghosts.push({ x:b.left + (c % 4 + .5) * b.width / 4, y:b.top + ((c >> 2) + .5) * b.height / 4, c:Math.cos(a), n:Math.sin(a), d:0, m:s.moves, col }); }
 // A positron and an electron turn into two gamma rays, one point each
 const GAMMA = 2;
-function bonus(m) { s = { ...s, score:s.score + GAMMA }; past = past.map(x => m <= x.moves ? { ...x, score:x.score + GAMMA } : x); best = Math.max(best, s.score); tally(); save(); feat('meet'); }
+function bonus(m) { s = { ...s, score:s.score + GAMMA }; past = past.map(x => m <= x.moves ? { ...x, score:x.score + GAMMA } : x); best = Math.max(best, s.score); update(); tally(); save(); feat('meet'); }
 const recall = m => { parts = parts.filter(p => !(p.m > m)); ghosts = ghosts.filter(o => !(o.m > m)); };
 function nova() { if (still.matches) return; const b = board.getBoundingClientRect(); for (let i = 0; i < 7; i++) pops.push({ x:b.left + b.width / 2, y:b.top + b.height / 2, t:-i * .09, a:i, big:1 }); }
 function tick(dt) {
