@@ -84,7 +84,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 @media(max-width:350px){.opts{padding-left:6px;margin-left:0}.opts>div{gap:2px}.opts .mini{font-size:11px}.chip svg{display:none}}
 #fresh{width:98px;padding:0}#dock{display:flex;gap:10px;height:114px}.foot{display:flex;flex-direction:column;gap:10px}.foot .ico{width:52px;height:52px}.foot svg{width:26px;height:26px}
 #end{position:absolute;inset:0;border-radius:22px;background:#1d0510e6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;z-index:6;animation:fade .5s .25s backwards;cursor:default}
-#end[hidden]{display:none}@keyframes fade{0%{opacity:0}}
+#end[hidden],#gate[hidden]{display:none}#gate{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:22px;background:#1d0510a6;z-index:8;display:grid;place-items:center}#gate b{background:var(--glow);color:#2a0710;font-size:20px;font-weight:700;border-radius:14px;padding:14px 26px}@keyframes fade{0%{opacity:0}}
 #end h2{margin:0;font-size:clamp(25px,7vw,34px);line-height:1.08}#end p{margin:0;max-width:34ch}
 #guide{position:fixed;inset:0;background:var(--ink);color:#2a0710;overflow-y:auto;overscroll-behavior:contain;z-index:10;visibility:hidden;transform:translateY(40px);opacity:0;transition:.2s;padding:0 16px 32px}
 #guide.open{visibility:visible;transform:none;opacity:1}
@@ -142,6 +142,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
   <div class="row wide"><h1>Fusion 2048</h1><button id="undo" class="ico" aria-label="Undo" title="Undo"><svg aria-hidden="true"><use href="#iUndo"/></svg></button><button id="fresh">New star</button></div>
   <div class="row stats wide"><div>Score<b id="score"></b></div><div>Best<b id="best"></b></div><div>Heaviest<b id="top"></b></div><div>Heat<b id="temp"></b></div></div>
   <div id="mid"><div id="board" role="application" tabindex="0" aria-label="Game board. Use the arrow keys to slide the nuclei."><canvas id="fx" aria-hidden="true"></canvas><div id="cells"></div>
+    <button id="gate" hidden><b>Tap to play</b></button>
     <div id="end" hidden><h2 id="endT"></h2><p id="endP"></p><div class="row"><button id="endA"></button><button id="endB" class="go">New star</button></div></div></div>
     <div id="thermo" role="meter" aria-label="Heat towards the next fuel" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i><span id="nextF"></span><u id="nowF"></u></div></div>
   <div id="dock" class="wide"><div id="info" aria-live="polite"></div>
@@ -352,7 +353,8 @@ function notice(ev, before) {
 }
 // Show whatever comes next: a lesson step, or one waiting tip
 function coach() {
-  hush(); if (!tut.on || !$('end').hidden) { waiting = []; return; }
+  hush(); if (!$('gate').hidden) return; // it starts after the tap
+  if (!tut.on || !$('end').hidden) { waiting = []; return; }
   if (tut.step === 3 && sel < 0) { sel = 3; paint(); }
   if (tut.step < 5) { const l = LESSON[tut.step]; tipT = setTimeout(() => bubble(l), l.wait); return; }
   waiting = waiting.map(w => ({ ...w, ids:w.ids.filter(i => s.g.some(t => t?.id === i)), some:w.ids.length })).filter(w => !w.some || w.ids.length); // its atoms may be gone by now
@@ -412,8 +414,11 @@ const catchUp = () => { const l = late; late = null; if (l && live() && Date.now
 const say = play => { if (live()) play(); else if (sound) late = { play, at:Date.now() }; };
 // Leaving the game can kill iPhone audio while it still claims to be running, so drop it and start fresh on the next touch
 function rest() { late = null; channel(false); const c = ac; ac = null; try { c?.close().catch(() => {}); } catch {} }
-document.addEventListener('visibilitychange', () => { if (document.hidden) rest(); });
-addEventListener('pagehide', rest); addEventListener('pageshow', e => { if (e.persisted) rest(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) rest(); else gate(); });
+addEventListener('pagehide', rest); addEventListener('pageshow', e => { if (e.persisted) { rest(); gate(); } });
+// iPhones only allow sound after a tap, and a swipe does not count. So phones ask for one tap on opening or returning
+function gate() { const show = sound && !live() && matchMedia('(pointer:coarse)').matches && $('end').hidden; $('gate').hidden = !show; if (show) hush(); }
+const enter = () => { if ($('gate').hidden) return; $('gate').hidden = true; coach(); };
 // Plays one note each way, so it is clear which way works on this device
 function testSound() {
   if (!sound) { $('sndMsg').textContent = 'Turn on Sound effects first.'; return; }
@@ -588,7 +593,7 @@ function flare(h) {
   board.append(f, n); f.onanimationend = n.onanimationend = e => e.target.remove();
 }
 const undo = () => { if (!past.length || lesson()) return; waiting = []; hush(); if (tut.step === 4) tut = { ...tut, step:5 }; const w = s.seenWin && s.won; s = past.pop(); if (w && s.won) s = { ...s, seenWin:true }; msg = 'Undone.'; recall(s.moves); rebuild(); save(); };
-const fresh = () => { hush(); waiting = []; past = []; if (lesson()) tut = { ...tut, step:0 }; s = lesson() ? lessonStart() : start(); msg = ''; recall(-1); rebuild(); save(); coach(); };
+const fresh = () => { $('gate').hidden = true; hush(); waiting = []; past = []; if (lesson()) tut = { ...tut, step:0 }; s = lesson() ? lessonStart() : start(); msg = ''; recall(-1); rebuild(); save(); coach(); };
 const guide = o => { $('guide').classList.toggle('open', o); $('play').inert = o; (o ? $('shut') : $('guideBtn')).focus(); };
 $('undo').onclick = undo; $('endB').onclick = fresh;
 // A new game cannot be undone, so a game in progress takes a second tap. Too quick a second tap is ignored as a double tap
@@ -604,6 +609,7 @@ let sure = false; const askReplay = on => { sure = on; $('replay').textContent =
 $('replay').onclick = e => { e.preventDefault(); if (s.moves && !s.over && !sure) return askReplay(true); $('set').close(); teach(); };
 $('set').onclose = () => askReplay(false);
 $('setBtn').onclick = () => $('set').showModal(); $('setX').onclick = () => $('set').close();
+$('gate').onclick = () => { wake(); enter(); };
 $('sndTest').onclick = testSound;
 $('set').onclick = e => { if (e.target === $('set')) $('set').close(); };
 $('snd').onchange = e => { sound = e.target.checked; wake(); if (!sound) channel(false); if (sound) setTimeout(() => key(67, .8), 60); paint(); save(); };
@@ -614,11 +620,11 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('guide').classList.contains('open')) return guide(false);
   if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || $('guide').contains(e.target)) return;
   const d = { ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down', a:'left', d:'right', w:'up', s:'down' }[e.key];
-  if (d) { e.preventDefault(); move(d); }
+  if (d) { e.preventDefault(); enter(); move(d); }
 });
 // Swipe to move, tap to inspect
 let down = null; const board = $('board');
-board.addEventListener('pointerdown', e => { if (e.target.closest('#end,#skip')) return; down = [e.clientX, e.clientY]; try { board.setPointerCapture(e.pointerId); } catch {} });
+board.addEventListener('pointerdown', e => { if (e.target.closest('#end,#skip,#gate')) return; down = [e.clientX, e.clientY]; try { board.setPointerCapture(e.pointerId); } catch {} });
 board.addEventListener('pointermove', e => { if (!down) return; const x = e.clientX - down[0], y = e.clientY - down[1];
   if (Math.max(Math.abs(x), Math.abs(y)) > 26) { down = null; move(Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : (y > 0 ? 'down' : 'up')); } });
 board.addEventListener('pointerup', e => { if (!down) return; down = null; const b = cells.getBoundingClientRect();
@@ -685,7 +691,7 @@ function testPanel() {
   d.innerHTML = '<h2>Test</h2><p>Pick a moment, then swipe left.</p><div></div><p>Tutorial</p><div><button>Opening</button></div>'; document.body.append(d);
   const [play, tips] = d.querySelectorAll('div'); tips.firstChild.onclick = () => { d.close(); teach(); };
   for (const [home, list] of [[play, SCENES], [tips, DEMOS]]) for (const [name, [energy, tiles]] of Object.entries(list)) { const b = document.createElement('button'); b.textContent = name; home.append(b);
-    b.onclick = () => { d.close(); hush(); waiting = []; tut = { on:home === tips, step:5, seen:[] }; const g = Array(16).fill(null); tiles.forEach(([c, k]) => { g[c] = { k, id:id(), ...(k === 'Be8' ? { t:1 } : {}) }; });
+    b.onclick = () => { d.close(); $('gate').hidden = true; hush(); waiting = []; tut = { on:home === tips, step:5, seen:[] }; const g = Array(16).fill(null); tiles.forEach(([c, k]) => { g[c] = { k, id:id(), ...(k === 'Be8' ? { t:1 } : {}) }; });
       past = []; recall(-1); s = { ...start(), g, energy, peak:energy, maxA:Math.max(...tiles.map(x => A(x[1]))) }; msg = `<b>${name}:</b> swipe left.`; stageNow = -1; rebuild(); save(); }; }
   open.textContent = 'Test'; open.className = 'go'; open.onclick = () => d.showModal(); document.querySelector('h1').replaceChildren(open);
   d.onclick = e => { if (e.target === d) d.close(); }; d.showModal();
@@ -694,7 +700,7 @@ const boot = d => {
   tune();
   if (d?.s) load(d); else { let old = null; try { old = localStorage.getItem(KEY); load(JSON.parse(old || 'null')); } catch {}
     if (!old && !TEST) { tut = { on:true, step:0, seen:[] }; s = lessonStart(); } } // nobody has played here before
-  rebuild(); size(); coach(); if (TEST) testPanel(); for (let i = 0; i < many; i++) electron(false); run();
+  rebuild(); size(); gate(); coach(); if (TEST) testPanel(); for (let i = 0; i < many; i++) electron(false); run();
   const seen = new ResizeObserver(size); seen.observe(board); seen.observe(document.body); addEventListener('resize', size); $('play').addEventListener('scroll', size); addEventListener('scroll', size); still.addEventListener('change', run);
 };
 const hot = window.claude?.hot; hot?.snapshot?.(pack);
