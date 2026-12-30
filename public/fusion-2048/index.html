@@ -184,6 +184,8 @@ html.dark{--hot:#121a4a!important;--base:#05060f!important}#play>*,#thermo{trans
 #star::after{background:linear-gradient(var(--edge),transparent 40px calc(100% - 40px),var(--edge)),linear-gradient(90deg,var(--edge),transparent 60px calc(100% - 60px),var(--edge))}}
 /* On the Home Screen the page runs under the clock and the home bar, so the content steps in from the edges */
 .app{--t:env(safe-area-inset-top,0px);--b0:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);height:100vh}
+/* There, iPhones make the page shorter than the screen by the height of the clock area, so anything filling it must ask for the whole screen */
+@media(max-width:939px){.app #guide{bottom:auto;height:100vh}}
 .app #play{padding:calc(8px + var(--t)) calc(12px + var(--r)) calc(8px + var(--b0)) calc(12px + var(--l))}
 .app #guide{padding-left:calc(16px + var(--l));padding-right:calc(16px + var(--r));}.app #scroll{padding-bottom:calc(32px + var(--b0))}.app #guide header{padding-top:calc(14px + var(--t))}
 .app #guide::before{content:"";position:absolute;inset:0 0 auto;height:var(--t);background:#2a0710}/* the clock is white, so it needs a dark strip */
@@ -667,7 +669,7 @@ function pages() {
   $('guideT').innerHTML = sci ? 'The Science' : p in ATOMS ? N[p][3] : p === 'top' ? 'Leaderboard' : `${p === 'feats' ? 'Achievements' : 'Gallery'} <span id="count">${num(p)}</span>`;
   if (sci) $('life').innerHTML ||= LIFE.map(([n, t, d, x], i) => `<div><span class="dot" style="background:${GLOW[i]}"></span><b>${n}, ${t}<span>${d}</span></b>${x}</div>`).join('');
   const goal = { hundred:`${Math.min(MET, s.met || 0)}/${MET}`, every:`${did.length}/${R.length}`, all:count('atoms').join('/') };
-  const ways = k => R.filter(r => r[2] === k || r[4].includes(k)).sort((a, b) => (b[2] === k) - (a[2] === k)).map(r => { const has = did.includes(way(r)); return `<dd class="way${has ? '' : ' no'}">${mini(r[0])}+${mini(r[1])}${arrow}${makes([...r.slice(0, 5), []])}${has ? '' : '<b>Not yet</b>'}</dd>`; }).join('');
+  const ways = k => R.filter(r => r[2] === k || r[4].includes(k)).sort((a, b) => (b[2] === k) - (a[2] === k)).map(r => { const has = did.includes(way(r)); return `<dd class="way${has ? '' : ' no'}">${mini(r[0])}+${mini(r[1])}${arrow}${makes(r)}${has ? '' : '<b>Not yet</b>'}</dd>`; }).join('');
   const html = sci ? '' : p === 'top' ? tabs() + (tab === 'mine' ? board20() : shared(tab)) : p === 'feats' ? FEATS.map(f => got.includes(f[0]) ? card(f[0]) : card(f[0], ' no', f[0] in goal ? `<span class="goal">${goal[f[0]]}</span>` : '')).join('')
     : p === 'atoms' ? `<div class="grid">${Object.keys(ATOMS).map(k => { const has = owned(k); return `<button data-atom="${k}" class="${has ? '' : 'no'}" aria-label="${N[k][3]}${has ? '' : ', not found yet'}"${has ? '' : ' disabled'}>${big(k)}</button>`; }).join('')}</div>`
     : `<div class="atom">${big(p)}<q>${ATOMS[p][0]}</q><dl><div><dt>Inside</dt><dd><span class="dot" style="background:#e5322d"></span> ${plural(N[p][1], 'proton')}, <span class="dot" style="background:#4a6a9e"></span> ${plural(N[p][2], 'neutron')}</dd></div><div><dt>How to fuse</dt>${ways(p)}</div><div><dt>Known for</dt><dd>${ATOMS[p][1]}</dd></div><div><dt>Used for</dt><dd>${ATOMS[p][2]}</dd></div></dl></div>`;
@@ -1035,7 +1037,7 @@ board.addEventListener('pointercancel', () => { down = null; });
 const cv = $('fx'), g2 = cv.getContext('2d'); let W = 0, H = 0, parts = [], pops = [], ghosts = [], raf = 0, lastT = 0;
 const CE = '#6fe3ff', CP = '#ff5fc0', CV = PT.v[2], CN = PT.n[2], many = 13;
 const drift = (x, y, q, v) => { const a = Math.random() * 6.283; return { x, y, q, vx:Math.cos(a) * v, vy:Math.sin(a) * v, age:0 }; };
-function size() { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g2.setTransform(d, 0, 0, d, 0, 0);
+function size() { const d = Math.min(2, devicePixelRatio || 1); const app = document.documentElement.classList.contains('app'); W = innerWidth; H = app ? $('star').offsetHeight : innerHeight; /* the star fills the whole screen */ cv.width = W * d; cv.height = H * d; g2.setTransform(d, 0, 0, d, 0, 0);
   const b = board.getBoundingClientRect(), st = $('star').style; for (const [k, v] of [['--fx', -b.left], ['--fy', -b.top], ['--fw', W], ['--fh', H]]) board.style.setProperty(k, v + 'px'); st.setProperty('--x', b.left + b.width / 2 + 'px'); st.setProperty('--y', b.top + b.height / 2 + 'px'); st.setProperty('--s', b.width + 'px'); place(); if (still.matches) draw(); }
 function electron(edge) { const p = drift(Math.random() * W, Math.random() * H, -1, 16 + Math.random() * 14); if (edge) { if (Math.random() < .5) p.x = Math.random() < .5 ? -8 : W + 8; else p.y = Math.random() < .5 ? -8 : H + 8; } parts.push(p); }
 // Each positron remembers its move, so undoing that move takes it back too
