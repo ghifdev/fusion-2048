@@ -56,7 +56,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 #thermo span{position:absolute;inset:0 6px auto;height:22px;border-radius:11px;color:var(--ink);font:800 15px/22px Rubik,sans-serif;text-align:center;transition:.2s .4s}#thermo .lit{background:var(--glow);color:#2a0710}#thermo span:empty{display:none}#thermo.look{box-shadow:0 0 0 4px var(--glow)}
 /* The board takes all the room the rest leaves, up to the full width, and stays square */
 #play>#mid{flex:0 1 min(100vw - 72px,524px);min-height:240px;display:flex;gap:10px}
-#board{position:relative;height:100%;aspect-ratio:1;flex:none;background:var(--deep);border-radius:22px;box-shadow:0 0 0 4px color-mix(in oklab,var(--hot),#ffb347 55%),0 0 46px 6px color-mix(in oklab,var(--hot),#ff9a3c 40%);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#board{position:relative;height:100%;aspect-ratio:1;flex:none;background:var(--deep);border-radius:22px;box-shadow:0 0 0 4px color-mix(in oklab,var(--hot),#ffb347 55%),0 0 46px 6px color-mix(in oklab,var(--hot),#ff9a3c 40%);touch-action:none;user-select:none;-webkit-user-select:none}.tile{cursor:pointer}/* atoms can be clicked. A grabbing hand would only suggest dragging */
 #cells{position:absolute;inset:6px;z-index:1;container-type:inline-size}
 .c{position:absolute;width:25%;height:25%;padding:4px;transition:transform .13s ease-out}
 .slot>div{height:100%;border-radius:14px;background:#ffffff0d}
@@ -88,7 +88,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 .swap .t{animation:fade .01s .13s backwards}.gone{z-index:4}.gone .t{animation:gone .2s .13s both}.gone em{display:none}
 @keyframes gone{100%{opacity:0}}
 @keyframes shake{0%,100%{rotate:-1.5deg}50%{rotate:1.5deg}}
-.bond{position:absolute;background:var(--glow);border-radius:9px;opacity:.95}
+.bond{position:absolute;pointer-events:none;background:var(--glow);border-radius:9px;opacity:.95}
 .late .bond{animation:fade .2s .6s backwards}
 .pick .t{box-shadow:0 0 0 4px var(--ink)}.mate .t{box-shadow:0 0 0 4px var(--glow)}.off .t{opacity:.35}
 #info{background:#1d0510b8;border-radius:14px;padding:0 13px;flex:1;font-size:15px;display:flex;flex-direction:column;justify-content:center}

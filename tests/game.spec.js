@@ -27,6 +27,10 @@ test.describe('mouse', () => {
     await page.mouse.move(x, y); await drag(page, 0, 0); await picked(page);
   });
   test('the right button does nothing', async ({ page }) => { const { x, y } = await spot(page, 1); await page.mouse.click(x, y, { button:'right' }); await page.mouse.move(x - 150, y, { steps:6 }); expect(await moves(page)).toBe(START); await expect(page.locator('.pick')).toHaveCount(0); });
+  test('the cursor is a finger on atoms and an arrow on empty squares', async ({ page }) => {
+    const cursor = async c => { const { x, y } = await spot(page, c); return page.evaluate(([x, y]) => getComputedStyle(document.elementFromPoint(x, y)).cursor, [x, y]); };
+    expect(await cursor(1)).toBe('pointer'); expect(await cursor(6)).toBe('auto');
+  });
   test('arrow keys swipe', async ({ page }) => { await page.keyboard.press('ArrowLeft'); await swiped(page); });
   test('nothing scrolls sideways and the board fits', async ({ page }) => {
     const r = await page.evaluate(() => { const b = document.getElementById('board').getBoundingClientRect(); return { over:document.documentElement.scrollWidth - innerWidth, top:b.top, below:innerHeight - b.bottom }; });
