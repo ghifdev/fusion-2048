@@ -58,6 +58,14 @@ To run it locally with the leaderboard, use `npx wrangler dev` and open the addr
 
 Add `?test` to the local address (it does nothing on play.ghif.dev) to jump to one swipe before each big moment, such as a stage unlock or the supernova. It keeps a separate save, so your real game is safe.
 
+## Tests
+
+`tests/` plays the game in a real browser, at computer sizes with a mouse and keyboard, and at phone size with touch. GitHub runs it on every push. To run it yourself:
+
+```bash
+cd tests && npm install && npx playwright install chromium && npm test
+```
+
 ## Project layout
 
 The game is one file, `public/fusion-2048/index.html`, plus its piano notes in `piano/`, icons, share picture and `manifest.webmanifest`. The shared leaderboard's server is in `worker/`. The folder matches the address it is meant to be served from, `/fusion-2048`.

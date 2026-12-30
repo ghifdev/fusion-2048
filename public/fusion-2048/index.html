@@ -1053,13 +1053,14 @@ addEventListener('keydown', e => {
   const d = { ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down', a:'left', d:'right', w:'up', s:'down' }[e.key];
   if (d) { e.preventDefault(); enter(); move(d); }
 });
-// Swipe to move, tap to inspect
+// Swipe to move, tap to inspect. A mouse drifts during a click, and tiles are bigger on a computer, so there a swipe takes almost half a tile.
+// Browsers can miss the release of a mouse button, so a move without the button down is never a swipe
 let down = null; const board = $('board');
-board.addEventListener('pointerdown', e => { if (e.target.closest('#end,#skip,#gate,#sky')) return; down = [e.clientX, e.clientY]; try { board.setPointerCapture(e.pointerId); } catch {} });
-board.addEventListener('pointermove', e => { if (!down) return; const x = e.clientX - down[0], y = e.clientY - down[1];
-  if (Math.max(Math.abs(x), Math.abs(y)) > 26) { down = null; move(Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : (y > 0 ? 'down' : 'up')); } });
-board.addEventListener('pointerup', e => { if (!down) return; down = null; const b = cells.getBoundingClientRect();
-  const c = Math.floor((e.clientX - b.left) / b.width * 4) + 4 * Math.floor((e.clientY - b.top) / b.height * 4);
+board.addEventListener('pointerdown', e => { if (e.target.closest('#end,#skip,#gate,#sky') || e.button || !e.isPrimary) return; down = [e.clientX, e.clientY]; try { board.setPointerCapture(e.pointerId); } catch {} });
+board.addEventListener('pointermove', e => { if (!down) return; const mouse = e.pointerType === 'mouse'; if (mouse && !(e.buttons & 1)) { down = null; return; } const x = e.clientX - down[0], y = e.clientY - down[1];
+  if (Math.max(Math.abs(x), Math.abs(y)) > (mouse ? Math.max(26, cells.clientWidth / 4 * .45) : 26)) { down = null; move(Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : (y > 0 ? 'down' : 'up')); } });
+board.addEventListener('pointerup', e => { if (!down) return; const [x, y] = down, b = cells.getBoundingClientRect(), at = (v, from, size) => Math.min(3, Math.max(0, Math.floor((v - from) / size * 4))); down = null;
+  const c = at(x, b.left, b.width) + 4 * at(y, b.top, b.height); // the tile that was pressed, even if the pointer slid off it
   if (lesson()) { if (LESSON[tut.step].cell === c) { tut = { ...tut, step:3 }; sel = c; paint(); save(); coach(); } return; }
   if (tip) { hush(); if (tut.step === 4) { tut = { ...tut, step:5 }; save(); } return; } // the first tap only closes the tip
   sel = s.g[c] && c !== sel ? c : -1; paint(); });
