@@ -1,6 +1,6 @@
 {
   // Cloudflare serves public/, so the game is at games.ghif.dev/fusion-2048/
-  "name": "play",
+  "name": "fusion-2048",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public" },
   // Anything that is not a file goes to the Worker: the shared leaderboard
