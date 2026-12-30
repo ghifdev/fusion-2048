@@ -18,7 +18,7 @@ Slide the nuclei around a 4 by 4 board. Two tiles fuse only if the reaction is r
 - **Listen:** every fusion has its own piano note, rising from G to G as nuclei get heavier. Each new stage plays a higher chord, and the supernova falls from iron's high G and climbs back to it. Achievements ring two soft notes.
 - **Gallery:** every atom you fuse for the first time joins it. Tap one for its facts, its uses, and every way to make it. Ones you have not done yet are faded.
 - **Achievements:** ten feats, such as a supernova without Undo or doing every reaction. New star and Undo never reset the gallery or the achievements.
-- **Leaderboard:** the 100 best games this week and of all time, and the 20 best on this phone under Mine. Weeks start on Monday at 00:00 UTC. Type a name or stay Anonymous. Nothing is shared until you tap Post.
+- **Leaderboard:** the 100 best games this week and of all time, and the 20 best on this phone under Mine. Weeks start on Monday at 00:00 UTC. A star that ends among the week's 100 best posts itself: a popup asks for a name, or leave it empty to stay Anonymous. OK is final. Offline, or if you start a new star before the popup, the score goes out later under the last name you used.
 - **Share:** at the end of a game, sends a picture of your board through the phone's share menu.
 - **The Science:** it explains fusion, each stage of a star, the tiles and the particles, and says where the game bends real physics. The full list of fusions is only in [docs/reactions.md](docs/reactions.md), so players can discover it.
 
@@ -41,7 +41,7 @@ Then open http://localhost:2048/fusion-2048/
 
 ## Hosting
 
-Cloudflare Workers serves `public/`, set up in `wrangler.jsonc`, so the game sits at `/fusion-2048/`. `public/_redirects` sends the bare domain to the game. GitHub Pages also serves a copy from `main`, without the shared leaderboard.
+Cloudflare Workers serves `public/`, set up in `wrangler.jsonc`, so the game sits at `/fusion-2048/`. `public/_redirects` sends the bare domain to the game.
 
 ### Shared leaderboard
 
@@ -56,7 +56,7 @@ To run it locally with the leaderboard, use `npx wrangler dev` and open the addr
 
 ## Test mode
 
-Add `?test` to the [GitHub Pages](https://ghifdev.github.io/fusion-2048/?test) or local address (it does nothing on play.ghif.dev) to jump to one swipe before each big moment, such as a stage unlock or the supernova. It keeps a separate save, so your real game is safe.
+Add `?test` to the local address (it does nothing on play.ghif.dev) to jump to one swipe before each big moment, such as a stage unlock or the supernova. It keeps a separate save, so your real game is safe.
 
 ## Project layout
 

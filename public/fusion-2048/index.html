@@ -126,11 +126,10 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.05;font-weight:800;margin:0;flex
 #setBtn.new{background:var(--glow);color:#2a0710;border-color:var(--glow)}
 .big sup{font-size:.6em;line-height:0;vertical-align:.55em}
 .ach div{min-width:0}#guideT{white-space:nowrap}#guideT span{font-size:.8em}@media(max-width:385px){#guide #guideT{font-size:23px}}.goal{flex:none;margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums}.atom .way{display:flex;align-items:center;gap:3px;padding:4px 0;font-weight:700}.way .mini{flex:0 1 42px;height:34px;font-size:15px}.way .arr{width:24px;flex:none;color:#a8331b}.way>b{margin-left:auto;white-space:nowrap;font-weight:800;padding-left:6px}.way.no>:not(b){opacity:.45}.way.no>b{font-size:14px;font-weight:500;color:#2a0710a8}
-/* Leaderboard: rank, name, score and heaviest atom. The newest is yellow, with a box for the name */
+/* Leaderboard: rank, name, score and heaviest atom. The newest is yellow */
 .lb{display:grid;grid-template-columns:34px minmax(0,1fr) auto 44px;gap:10px;align-items:center;min-height:56px;padding:0 8px;border-top:1px solid #2a071026;font-size:17px;font-weight:800}.lb i{font-style:normal;text-align:center;color:#a8331b}.lb div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.lb small{display:block;font-size:14px;font-weight:400;color:#2a0710a8}
 .lb .big{width:44px;height:36px;border-radius:9px}.lb .big b{font-size:16px}.lb .big span{font-size:11px;margin-top:7px}.lb .big svg{width:26px;height:26px}
 .lb.me{background:#ffd873;border-radius:14px;border-color:transparent;min-height:70px}.lb.me+.lb{border-color:transparent}
-.lb input{font:700 17px Rubik,system-ui,sans-serif;width:100%;height:44px;padding:0 10px;border:2px solid #2a0710;border-radius:10px;background:#fff8ea;color:#2a0710}.lb input::placeholder{color:#2a0710a0;opacity:1}
 /* Gallery: laid out like the board. Tapping an atom opens its page */
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding-top:6px}#guide .grid button{padding:0;border:0;background:none;border-radius:14px;opacity:1}.grid .big{width:100%;height:auto;aspect-ratio:1}
 #guide .grid :focus-visible{outline-color:#2a0710}
@@ -201,6 +200,11 @@ html.bright{--hot:#5c82ff!important;--base:#1c2f9c!important}.bright #end{backgr
 .stats{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr}.stats>div{white-space:nowrap}
 .bond.near{border-radius:7px;box-shadow:0 0 12px #ffcf4a}
 #info .new1{flex:none;color:var(--glow)}
+/* A finished game that makes the board asks for a name. It sits high, so the keyboard does not cover it */
+#ask{border:0;border-radius:20px;background:var(--ink);color:#2a0710;width:min(340px,calc(100vw - 32px));max-height:calc(100% - 24px);padding:20px;margin-top:max(12px,12vh);text-align:center;overflow-y:auto}#ask::backdrop{background:#1d0510b0}
+#ask h2{margin:0;font-size:30px;line-height:1.1;font-weight:800;outline:none}#askN{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 16px;font-weight:800;font-size:22px}#ask .big{width:44px;height:36px;border-radius:9px}#ask .big b{font-size:16px}#ask .big span{font-size:11px;margin-top:7px}#ask .big svg{width:26px;height:26px}
+#name{font:700 18px Rubik,system-ui,sans-serif;width:100%;height:50px;padding:0 14px;border:2px solid #2a0710;border-radius:12px;background:#fff8ea;color:#2a0710;text-align:center}#name::placeholder{color:#2a0710a0;opacity:1}#name:focus::placeholder{opacity:0}
+#askP{margin:8px 0 0;font-size:15px;font-weight:700}#askP:empty{display:none}#askB{width:100%;margin-top:10px;min-height:50px;font-size:18px}#ask :focus-visible{outline-color:#2a0710}
 /* Pictures in the menu instead of explanations */
 #set label .pic{flex:none;display:flex;align-items:center}#set label .pic .mini{flex:none;width:30px;height:30px;font-size:13px;border-radius:8px}#set label .pic i{width:14px;height:8px;background:#e0a100}#set label .pic svg{width:34px;height:34px}
 /* Full pages share the board's dark background */
@@ -212,9 +216,9 @@ html.bright{--hot:#5c82ff!important;--base:#1c2f9c!important}.bright #end{backgr
 #guide .grid .no .big{background:color-mix(in oklab,var(--c) 12%,transparent);color:var(--c);box-shadow:inset 0 0 0 2px color-mix(in oklab,var(--c) 60%,transparent)}
 .lb.me{color:#2a0710}.lb.me i{color:#a8331b}.way.no>:not(b){opacity:.55}
 #info.new .ach small{color:#a8331b}
-/* The shared boards. A game not posted yet has a Post button, and your row always stays in sight: it waits at the bottom until you scroll to it */
+/* The shared boards. Your row always stays in sight: it waits at the bottom until you scroll to it */
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#fff1dc1a;border-radius:14px;padding:4px;margin-bottom:8px}#guide .tabs button{background:none;border:0;padding:0;border-radius:11px;font-weight:700}#guide .tabs [aria-pressed=true]{background:var(--ink);color:#2a0710}
-.lb.me small{color:#2a0710b8}.lb.post{padding-block:12px}#guide .lb #post{grid-column:2/-1;background:#2a0710;font-weight:700}#post:disabled{opacity:.5}.lb p{grid-column:2/-1;margin:0!important;font-size:15px;font-weight:700}
+.lb.me small{color:#2a0710b8}
 .tabs~.me{position:sticky;top:0;bottom:-24px;z-index:1}#endR{white-space:nowrap}@media(max-width:380px){#endR i{display:none}}#endR i{font-style:normal}
 .lb.pin{margin-top:14px;grid-template-columns:minmax(34px,max-content) minmax(0,1fr) auto 44px;box-shadow:0 0 0 14px #2a0814,0 60px 0 14px #2a0814}
 /* One edge for everything: 12px from the screen. The board's glowing ring is 4px and counts as part of it */
@@ -273,6 +277,7 @@ html.bright{--hot:#5c82ff!important;--base:#1c2f9c!important}.bright #end{backgr
   <label><span><b>Protons and neutrons</b></span><span class="pic" id="picN"></span><input type="checkbox" role="switch" id="inside"></label>
   <label id="tutRow"><span><b>Tutorial</b>Starts a new game with tips</span><button id="replay">Replay</button></label>
 </dialog>
+<dialog id="ask" closedby="none" aria-labelledby="askT"><h2 id="askT" tabindex="-1" autofocus></h2><div id="askN"></div><input id="name" maxlength="16" placeholder="Anonymous" aria-label="Your name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><p id="askP" role="alert"></p><button id="askB" class="go">OK</button></dialog>
 <aside id="guide" aria-labelledby="guideT">
   <header><h2 id="guideT"></h2><button id="shut">Back</button></header>
   <div id="scroll"><div id="page"></div>
@@ -466,13 +471,13 @@ const nuc = k => art[k] ??= (() => {
 
 $('picH').innerHTML = `${mini('H1')}<i></i>${mini('H1')}`; $('picN').innerHTML = nuc('He4');
 let uid = 1; const id = () => uid++;
-// Test mode, opened with ?test, keeps its own save so it never touches a real game. Only on GitHub Pages and local servers, not on play.ghif.dev
-const TEST = /^(ghifdev\.github\.io|localhost|[\d.]+)$/.test(location.hostname) && new URLSearchParams(location.search).has('test'), KEY = TEST ? 'fusion2048.test' : 'fusion2048.v1';
+// Test mode, opened with ?test, keeps its own save so it never touches a real game. Only on local servers, not on play.ghif.dev
+const TEST = /^(localhost|[\d.]+)$/.test(location.hostname) && new URLSearchParams(location.search).has('test'), KEY = TEST ? 'fusion2048.test' : 'fusion2048.v1';
 const start = (seed = Math.floor(Math.random() * 2 ** 32)) => { const g = Array(16).fill(null), [a, b] = deal(seed);
   g[a] = { k:'H1', id:id() }; g[b] = { k:'H1', id:id() }; return { g, score:0, energy:0, peak:0, maxA:1, moves:0, over:false, won:false, seenWin:false, undone:false, game:Date.now().toString(36) + seed.toString(36), rules:RULES, seed, log:'' }; };
 const logged = (x, c) => x.log === undefined ? {} : { log:x.log + c }; // games from before the log have none
-let s = start(), past = [], best = 0, hints = true, sound = true, inside = false, sel = -1, msg = '', got = [], did = [], scores = [], who = '', mine = '';
-const pack = () => ({ s, past, bestScore:best, hints, sound, inside, tut, got, did, scores, who, mine });
+let s = start(), past = [], best = 0, hints = true, sound = true, inside = false, sel = -1, msg = '', got = [], did = [], scores = [], who = '', mine = '', named = null, queue = [];
+const pack = () => ({ s, past, bestScore:best, hints, sound, inside, tut, got, did, scores, who, mine, named, queue });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch {} };
 const load = d => { if (!d?.s?.g || d.s.g.length !== 16 || d.s.g.some(t => t && !Object.hasOwn(N, t.k))) return;
   s = d.s; past = Array.isArray(d.past) ? d.past.slice(-1) : []; best = +d.bestScore || 0; hints = d.hints !== false; sound = d.sound !== false; inside = d.inside === true; got = [...Object.keys(ATOMS), ...FEATS.map(f => f[0])].filter(k => Array.isArray(d.got) && d.got.includes(k));
@@ -482,7 +487,7 @@ const load = d => { if (!d?.s?.g || d.s.g.length !== 16 || d.s.g.some(t => t && 
     x.won = irons(x.g) >= IRONS; x.seenWin = x.won && !!x.seenWin; // older saves won at the first iron
     x.game ??= 'old'; x.undone ??= x.moves > 0; // older saves did not note whether Undo was used
     x.over = stuck(x.g, heat(x.peak)); });
-  who = typeof d.who === 'string' ? d.who.slice(0, NAME) : ''; mine = d.mine || '';
+  who = typeof d.who === 'string' ? d.who.slice(0, NAME) : ''; mine = d.mine || ''; named = d.named?.id ? d.named : null; queue = Array.isArray(d.queue) ? d.queue.filter(e => e?.log) : [];
   scores = Array.isArray(d.scores) ? d.scores.filter(e => e && Number.isFinite(e.score)) : best > s.score ? [{ id:'best', name:'', score:best }] : [];
   did = Array.isArray(d.did) ? d.did : d.did ? Object.keys(d.did) : recount([...scores.filter(e => e.id !== s.game), { ...s, id:s.game }]); }; // the best score from before the leaderboard
 
@@ -577,59 +582,87 @@ function record() {
   scores = scores.filter(e => e !== old).concat(entry(old ? old.name : who)).sort((a, b) => b.score - a.score || a.moves - b.moves).slice(0, TOP); mine = s.game;
 }
 const update = () => { if (mine === s.game) record(); };
-const rank = () => scores.findIndex(e => e.id === s.game) + 1;
 const novaTile = '<span class="big" aria-hidden="true" style="--c:#2f5bff"><svg><use href="#iNova"/></svg></span>';
 const line = (n, e, cls = '') => `<div class="lb${cls}"><i>${pts(n)}</i><div>${esc(e.name) || 'Anonymous'}<small>${e.moves ? plural(e.moves, 'move') : 'Earlier game'}</small></div><span>${pts(e.score)}</span>${e.nova ? novaTile : e.top in COL ? big(e.top) : ''}</div>`;
-const typed = (n, e, cls, more = '') => `<div class="lb me${cls}"><i>${pts(n)}</i><input id="name" maxlength="${NAME}" placeholder="Anonymous" aria-label="Your name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><span>${pts(e.score)}</span>${e.nova ? novaTile : e.top in COL ? big(e.top) : ''}${more}</div>`;
-const board20 = () => scores.map((e, i) => e.id === mine ? typed(i + 1, e, '') : line(i + 1, e)).join('') || '<p>Finish a game to start the list.</p>';
+const board20 = () => scores.map((e, i) => line(i + 1, e, e.id === mine ? ' me' : '')).join('') || '<p>Finish a game to start the list.</p>';
 
 // ---- The shared boards ----
-// They live next to the game on play.ghif.dev. The copy on GitHub Pages only has the scores on this phone, and test mode has made-up ones
-const SHARED = TEST || location.hostname !== 'ghifdev.github.io', API = 'api/scores';
-const OOPS = { name:'Try another name.', game:'This score couldn’t be checked.', busy:'Too many at once. Try again in 10 minutes.', off:'You’re offline. Your score is safe in Mine.' };
-let tab = SHARED ? 'week' : 'mine', net = {}, asking = {}, sending = false, oops = '';
+// They live next to the game on play.ghif.dev. Test mode has made-up ones
+const API = 'api/scores';
+const OOPS = { name:'Try another name.', game:'This score couldn’t be checked.', off:'You’re offline.' };
+let tab = 'week', net = {}, asking = {};
 const last = () => scores.find(e => e.id === mine) || (mine && s.game === mine && s.score ? entry(who) : null); // the newest game, even if it is not in the 20 best
 const sendable = e => !!e?.log && e.seed !== undefined && e.rules >= 3;
-const mark = () => { const e = last(); return sendable(e) ? `${e.id} ${e.score} ${e.moves}` : ''; };
-async function call(b, body) {
-  if (TEST) return demo(b, body);
-  const e = last(), q = new URLSearchParams({ board:b, ...(sendable(e) ? { seed:e.seed, score:e.score, moves:e.moves } : {}) });
+const mark = (e = last()) => { return sendable(e) ? `${e.id} ${e.score} ${e.moves}` : ''; };
+async function call(b, body, e = last()) {
+  if (TEST) return demo(b, body, e);
+  const q = new URLSearchParams({ board:b, ...(sendable(e) ? { seed:e.seed, score:e.score, moves:e.moves } : {}) });
   const a = await fetch(body ? API : `${API}?${q}`, { signal:AbortSignal.timeout(10000), ...(body ? { method:'POST', body:JSON.stringify(body) } : {}) }), d = await a.json();
   if (body ? !d.error && d.name === undefined : !Array.isArray(d.rows)) throw new Error('Not a board'); return d;
 }
 async function ask(b) {
   if (asking[b]) return; asking[b] = true; const m = mark();
   try { net[b] = { ...await call(b), mark:m }; } catch { net[b] = { off:true, mark:m }; }
-  asking[b] = false; pages(); tally();
-  // A positron can still score after a game is posted, so its row follows by itself
-  const e = last(); if (posted(net[b], e) && e.score > net[b].posted.score) lateP ||= setTimeout(async () => { lateP = 0; try { if (!(await call(b, parcel(last()))).error) ask(b); } catch {} }, 3000);
+  asking[b] = false; pages(); tally(); summon();
 }
-let lateP = 0;
 const parcel = ({ name, score, moves, rules, seed, log, taught }) => ({ name, score, moves, rules, seed, log, taught });
-const posted = (d, e) => !!d?.posted && !!d.mark && d.mark === mark() && d.posted.name === e.name && d.posted.moves === e.moves && d.posted.score <= e.score;
 // Ask again when the newest game has changed, but not on every move of a game that goes on
-const sync = b => { if (SHARED && net[b]?.mark !== mark() && (mine !== s.game || s.over || s.won && !s.seenWin)) ask(b); };
-async function post() {
-  const e = last(); if (sending || !sendable(e)) return; clearTimeout(lateP); lateP = 0; $('name')?.blur(); sending = true; oops = ''; pages();
-  try { const d = await call(tab, parcel(e));
-    if (d.error) oops = d.error in OOPS ? d.error : 'game'; else { who = d.name; const x = scores.find(x => x.id === e.id); if (x) x.name = who; save(); net = {}; await ask(tab); }
-  } catch { oops = 'off'; }
-  sending = false; pages();
+const sync = b => { if (net[b]?.mark !== mark() && (mine !== s.game || s.over || s.won && !s.seenWin)) ask(b); };
+// A finished game that makes this week's 100 best asks for a name, and OK posts it for good: { id, score } of that game is then in named.
+// The best of all time are always among the best of their week, so checking the week is enough
+const ended = () => !$('end').hidden, due = () => { const d = net.week; return ended() && mine === s.game && named?.id !== s.game && !!d?.mark && d.mark === mark() && d.place > 0 && d.place <= 100 && !d.posted; };
+let endAt = 0, askAt = 0, askT = 0, sending = false;
+// It waits a moment, so the ending is read first. A loss waits longer, or it could look like a win
+function summon(now) {
+  clearTimeout(askT); if (!due() || $('guide').classList.contains('open') || document.querySelector('dialog[open]:not(#ask)')) return;
+  const wait = now ? 0 : endAt + (s.won ? 900 : 2000) - Date.now(); if (wait > 0 && !$('ask').open) { askT = setTimeout(summon, wait); return; }
+  const e = last(); $('askT').textContent = `#${pts(net.week.place)} this week`; $('askN').innerHTML = `${e.nova ? novaTile : big(e.top)}<span>${pts(e.score)}</span>`;
+  if (!$('ask').open) { $('name').value = who; $('askP').textContent = ''; $('askB').disabled = false; askAt = Date.now(); $('ask').showModal(); }
 }
+async function okay() {
+  if (sending || Date.now() - askAt < 500) return; // too quick to be meant for this
+  if (named?.id === s.game) return $('ask').close(); // it could not be checked, and that has been read
+  const e = { ...last(), name:$('name').value.trim() }; let oops = '', sent = false;
+  sending = $('askB').disabled = true;
+  try { const d = await call('week', parcel(e)); if (d.error) oops = d.error; else { sent = true; e.name = d.name; } } catch { oops = 'off'; }
+  sending = $('askB').disabled = false;
+  if (oops === 'name') { $('askP').textContent = OOPS.name; return; }
+  who = e.name; const x = scores.find(x => x.id === e.id); if (x) x.name = who; named = { id:e.id, score:e.score };
+  if (oops === 'game') $('askP').textContent = OOPS.game; else { if (!sent) enqueue(e, true); $('ask').close(); }
+  save(); net = {}; pages(); tally();
+}
+// Scores that could not be sent yet wait here, and go out when the game is next open and online. One entry per game
+const enqueue = (e, ok) => { queue = [...queue.filter(q => q.seed !== e.seed), { ...parcel(e), ok }].slice(-20); save(); };
+// A game that goes on after its name was given keeps the name, and its row follows when the score rises
+const rose = () => named?.id === s.game && mine === s.game && s.score > named.score && sendable(last());
+const follow = () => { if (!rose()) return; const e = last(); named = { id:e.id, score:e.score }; enqueue({ ...e, name:who }, true); flush(); };
+let lateP = 0;
+// Starting a new star before the name was asked, such as while offline, posts the finished one under the last name used
+function settle() { clearTimeout(lateP); lateP = 0; if (rose()) return follow(); if ((s.over || s.won) && named?.id !== s.game && mine === s.game && sendable(last())) { enqueue({ ...last(), name:who }, false); flush(); } }
+let flushing = false;
+async function flush() {
+  if (flushing) return; flushing = true; let any = false;
+  try { while (queue.length) {
+    const e = queue[0], drop = () => { queue = queue.filter(q => q !== e); save(); };
+    if (!e.ok) { const d = await call('week', null, e); if (d.place > 100 || d.posted?.score >= e.score) { drop(); continue; } }
+    let d = await call('week', parcel(e)); if (d.error === 'name') d = await call('week', { ...parcel(e), name:'' });
+    if (d.error === 'busy') break; drop(); any = true;
+  } } catch {} // offline: try again later
+  flushing = false; if (any) { net = {}; pages(); tally(); }
+}
+const online = () => { flush(); if (Object.values(net).some(d => d.off)) { net = {}; pages(); tally(); } };
+addEventListener('online', online); document.addEventListener('visibilitychange', () => { if (!document.hidden) online(); });
 function shared(b) {
   const d = net[b]; if (!d) return '<p>Loading…</p>'; if (d.off) return `<p>${OOPS.off}</p>`;
-  const e = last(), now = !!d.mark && d.mark === mark(), sent = posted(d, e), ask = now && !sent;
-  const rows = d.rows.filter(r => !(ask && r.me)), far = now && (ask ? d.place > 100 : !rows.some(r => r.me));
-  const form = cls => typed(d.place, e, ' post' + cls, `<button id="post"${sending ? ' disabled' : ''}>Post</button>${oops ? `<p role="alert">${OOPS[oops]}</p>` : ''}`);
-  const list = rows.map((r, i) => line(i + 1 + (ask && i + 1 >= d.place), r, r.me ? ' me' : '')); if (ask && !far) list.splice(d.place - 1, 0, form(''));
-  return (rows.length ? '' : `<p>No stars yet${b === 'week' ? ' this week' : ''}. Be the first!</p>`) + list.slice(0, 100).join('') + (far ? ask ? form(' pin') : line(d.place, e, ' me pin') : '');
+  const e = last(), far = !!d.mark && d.mark === mark() && !d.rows.some(r => r.me) && (d.posted || d.place > 100);
+  return (d.rows.length ? '' : `<p>No stars yet${b === 'week' ? ' this week' : ''}. Be the first!</p>`) + d.rows.map((r, i) => line(i + 1, r, r.me ? ' me' : '')).join('') + (far ? line(d.place, e, ' me pin') : '');
 }
-const tabs = () => SHARED ? `<div class="tabs">${[['week', 'This week'], ['all', 'All time'], ['mine', 'Mine']].map(([k, x]) => `<button data-tab="${k}" aria-pressed="${k === tab}">${x}</button>`).join('')}</div>` : '';
-// Test mode: made-up scores, and Post keeps yours until the page reloads
+const tabs = () => `<div class="tabs">${[['week', 'This week'], ['all', 'All time'], ['mine', 'Mine']].map(([k, x]) => `<button data-tab="${k}" aria-pressed="${k === tab}">${x}</button>`).join('')}</div>`;
+// Test mode: made-up scores, and yours stays until the page reloads
 let kept = null;
-function demo(b, body) {
+function demo(b, body, e) {
   if (body) { kept = { name:body.name, score:body.score, moves:body.moves }; return { name:body.name }; }
-  const e = last(), rows = ['Nova', 'Mei', '', 'Tomas', 'Priya', '', 'Jun', 'Leo', '', 'Ada'].map((name, i) => ({ name, score:2310 - i * 240, moves:402 - i * 22, top:i < 3 ? 'Fe56' : ['Fe56', 'Si28', 'S32'][i % 3], nova:i < 3 })), at = e ? rows.filter(r => r.score >= e.score).length : 0;
+  const rows = ['Nova', 'Mei', '', 'Tomas', 'Priya', '', 'Jun', 'Leo', '', 'Ada'].map((name, i) => ({ name, score:2310 - i * 240, moves:402 - i * 22, top:i < 3 ? 'Fe56' : ['Fe56', 'Si28', 'S32'][i % 3], nova:i < 3 })), at = e ? rows.filter(r => r.score >= e.score).length : 0;
   const sent = kept && kept.moves === e?.moves ? kept : null; if (sent && b === 'week') rows.splice(at, 0, { ...e, ...sent, me:true });
   return { rows, place:b === 'week' ? at + 1 : 134, posted:sent };
 }
@@ -673,8 +706,7 @@ function pages() {
   const html = sci ? '' : p === 'top' ? tabs() + (tab === 'mine' ? board20() : shared(tab)) : p === 'feats' ? FEATS.map(f => got.includes(f[0]) ? card(f[0]) : card(f[0], ' no', f[0] in goal ? `<span class="goal">${goal[f[0]]}</span>` : '')).join('')
     : p === 'atoms' ? `<div class="grid">${Object.keys(ATOMS).map(k => { const has = owned(k); return `<button data-atom="${k}" class="${has ? '' : 'no'}" aria-label="${N[k][3]}${has ? '' : ', not found yet'}"${has ? '' : ' disabled'}>${big(k)}</button>`; }).join('')}</div>`
     : `<div class="atom">${big(p)}<q>${ATOMS[p][0]}</q><dl><div><dt>Inside</dt><dd><span class="dot" style="background:#e5322d"></span> ${plural(N[p][1], 'proton')}, <span class="dot" style="background:#4a6a9e"></span> ${plural(N[p][2], 'neutron')}</dd></div><div><dt>How to fuse</dt>${ways(p)}</div><div><dt>Known for</dt><dd>${ATOMS[p][1]}</dd></div><div><dt>Used for</dt><dd>${ATOMS[p][2]}</dd></div></dl></div>`;
-  if (html !== pageNow && document.activeElement?.id !== 'name') { // never while a name is being typed
-    $('page').innerHTML = pageNow = html; if ($('name')) $('name').value = last().name; }
+  if (html !== pageNow) $('page').innerHTML = pageNow = html;
   if (p === 'top' && tab !== 'mine' && (wide.matches || $('guide').classList.contains('open'))) sync(tab);
   document.querySelectorAll('#set [data-to]').forEach(b => { if (b.dataset.to in { feats:1, atoms:1 }) b.querySelector('i').textContent = num(b.dataset.to); });
 }
@@ -841,8 +873,8 @@ function gauge(h, f) {
   else if (!gaugeT || h < stageNow) { clearTimeout(gaugeT); gaugeT = 0; set(h, f); }
   stageNow = h; $('thermo').ariaValueNow = Math.round(f * 100);
 }
-const tally = () => { $('score').textContent = s.score.toLocaleString('en'); $('best').textContent = best.toLocaleString('en'); $('endP').textContent = `${plural(pts(s.score), 'point')} in ${plural(s.moves, 'move')}.`; const game = m => m?.split(' ')[0], n = SHARED ? game(net.week?.mark) && game(net.week.mark) === s.game && net.week.place : rank();
-  $('endR').lastElementChild.innerHTML = n ? `#${pts(n)}${SHARED ? '<i> this week</i>' : ''}` : 'Scores'; if (!$('end').hidden) sync('week'); };
+const tally = () => { $('score').textContent = s.score.toLocaleString('en'); $('best').textContent = best.toLocaleString('en'); $('endP').textContent = `${plural(pts(s.score), 'point')} in ${plural(s.moves, 'move')}.`; const game = m => m?.split(' ')[0], n = game(net.week?.mark) && game(net.week.mark) === s.game && net.week.place;
+  $('endR').lastElementChild.innerHTML = n ? `#${pts(n)}<i> this week</i>` : 'Scores'; if (ended()) { sync('week'); if (rose()) lateP ||= setTimeout(() => { lateP = 0; if (ended()) follow(); }, 3000); } }; // a positron can still score after the end
 // Phone browsers color their toolbars from theme-color or the page background, and only read plain colors reliably
 const dab = Object.assign(document.createElement('canvas'), { width:1, height:1 }).getContext('2d', { willReadFrequently:true });
 function tint() {
@@ -882,7 +914,7 @@ function paint() {
   if (c) chime(c);
   $('info').classList.toggle('new', !!c); $('setBtn').classList.toggle('new', cards.length > 0 && !boom); $('info').classList.toggle('nil', sel < 0 && !msg && !c);
   pages();
-  const end = s.over || (s.won && !s.seenWin); $('end').hidden = !end || !!boom; if (end && !boom) sync('week'); afterglow(end && !boom && s.won && !s.seenWin);
+  const end = s.over || (s.won && !s.seenWin); if (end && !boom && !ended()) endAt = Date.now(); $('end').hidden = !end || !!boom; if (end && !boom) tally(); summon(); afterglow(end && !boom && s.won && !s.seenWin);
   if (end) {
     const win = s.won && !s.seenWin;
     $('endT').textContent = ending(); const n = irons(s.g), lost = !win && !s.won, goal = lost && !n && Object.keys(ATOMS).find(k => !owned(k)), hole = x => `<span class="hole">${x}</span>`;
@@ -980,19 +1012,19 @@ function afterglow(on) {
   ['Fe56', 'O16', 'Ni56', 'He4', 'Si28', 'Fe56'].forEach((k, i) => $('star').append(flyer(k, 22 + i % 3 * 5, `left:0;top:${[90, 12, 78, 97, 6, 84][i]}%;--d:${34 + i * 5}s;--w:-${8 + i * 9}s`)));
 }
 const undo = () => { if (!past.length || lesson()) return; waiting = []; hush(); noCards(); if (tut.step === 4) tut = { ...tut, step:5 }; const w = s.seenWin && s.won, z = logged(s, 'z'); s = past.pop(); s = { ...s, ...z, undone:true, ...(w && s.won ? { seenWin:true } : {}) }; msg = 'Undone.'; update(); recall(s.moves); rebuild(); save(); };
-const fresh = () => { $('gate').hidden = true; hush(); noCards(); if (!lesson()) record(); waiting = []; past = []; if (lesson()) tut = { ...tut, step:0 }; s = lesson() ? lessonStart() : start(); msg = ''; recall(-1); rebuild(); save(); coach(); };
+const fresh = () => { $('gate').hidden = true; hush(); noCards(); if (!lesson()) record(); settle(); waiting = []; past = []; if (lesson()) tut = { ...tut, step:0 }; s = lesson() ? lessonStart() : start(); msg = ''; recall(-1); rebuild(); save(); coach(); };
 const wide = matchMedia('(min-width:940px)');
-const guide = o => { $('guide').classList.toggle('open', o); if (o) scrollTo(0, 0); tint(); $('play').inert = o; (o ? $('shut') : $('setBtn')).focus(); };
+const guide = o => { $('guide').classList.toggle('open', o); if (o) scrollTo(0, 0); tint(); $('play').inert = o; (o ? $('shut') : $('setBtn')).focus(); if (!o) summon(); };
 const view = () => { pages(); $('scroll').scrollTop = 0; };
-const show = (way, menu) => { trail = way; viaMenu = menu; oops = ''; if (way[0] === 'top' && tab !== 'mine') ask(tab); view(); if (!wide.matches) guide(true); };
+const show = (way, menu) => { trail = way; viaMenu = menu; if (way[0] === 'top' && tab !== 'mine') ask(tab); view(); if (!wide.matches) guide(true); };
 // One step back: from an atom to the gallery, from a page to the menu
 const menu = () => $('set').showModal();
 const back = () => { if (trail.length > 1) { trail.pop(); view(); } else if (!wide.matches) { guide(false); if (viaMenu) menu(); } };
-$('endS').onclick = share; $('endR').onclick = () => { if (SHARED) tab = 'week'; show(['top'], false); };
-$('page').addEventListener('input', e => { if (e.target.id !== 'name') return; who = e.target.value.trim().slice(0, NAME); const x = scores.find(x => x.id === mine); if (x) x.name = who; save(); });
-$('page').addEventListener('keydown', e => { if (e.target.id === 'name' && e.key === 'Enter') e.target.blur(); });
-$('page').addEventListener('focusout', e => { if (e.target.id === 'name') { scrollTo(0, 0); setTimeout(pages, 400); } }); // iPhones scroll the page up for the keyboard
-$('undo').onclick = undo; $('endB').onclick = fresh;
+$('endS').onclick = share; $('endR').onclick = () => { if (due()) return summon(true); tab = 'week'; show(['top'], false); };
+$('askB').onclick = okay; $('ask').addEventListener('cancel', e => e.preventDefault()); // only OK closes it
+$('name').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
+$('name').onblur = () => scrollTo(0, 0); // iPhones scroll the page up for the keyboard
+$('undo').onclick = undo; $('endB').onclick = () => { if (due()) summon(true); else fresh(); }; // the name comes first
 // A new game cannot be undone, so a game in progress takes a second tap. Too quick a second tap is ignored as a double tap
 $('fresh').onclick = () => { $('set').close(); fresh(); };
 $('endA').onclick = () => { if (s.won && !s.seenWin && !s.over) { s = { ...s, seenWin:true }; paint(); save(); } else undo(); };
@@ -1009,7 +1041,7 @@ touch(finger); addEventListener('pointerdown', () => touch(true), true); addEven
 for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, wake, true);
 $('set').addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (b) { $('set').close(); show([b.dataset.to], true); } });
 $('page').onclick = e => { const b = e.target.closest('[data-atom]'); if (b) { trail.push(b.dataset.atom); view(); }
-  const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; oops = ''; if (tab !== 'mine') ask(tab); view(); $('page').querySelector(`[data-tab=${tab}]`).focus(); } if (e.target.id === 'post') post(); };
+  const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; if (tab !== 'mine') ask(tab); view(); $('page').querySelector(`[data-tab=${tab}]`).focus(); } };
 // Tapping the card of something new opens it
 $('info').onclick = () => { const k = sel < 0 && cards[0]; if (k) show(k in ATOMS ? (wide.matches ? ['atoms', k] : [k]) : ['feats'], false); };
 $('shut').onclick = back;
@@ -1102,7 +1134,7 @@ const boot = d => {
   tune();
   if (d?.s) load(d); else { let old = null; try { old = localStorage.getItem(KEY); load(JSON.parse(old || 'null')); } catch {}
     if (!old && !TEST) { tut = { on:true, step:0, seen:[] }; s = lessonStart(); } } // nobody has played here before
-  rebuild(); size(); gate(); coach(); if (TEST) testPanel(); for (let i = 0; i < many; i++) electron(false); run();
+  rebuild(); size(); gate(); coach(); flush(); if (TEST) testPanel(); for (let i = 0; i < many; i++) electron(false); run();
   const seen = new ResizeObserver(size); seen.observe(board); seen.observe(document.body); addEventListener('resize', size); $('play').addEventListener('scroll', size); addEventListener('scroll', size); still.addEventListener('change', run);
 };
 const hot = window.claude?.hot; hot?.snapshot?.(pack);
