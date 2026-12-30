@@ -48,6 +48,7 @@ test.describe('touch', () => {
 });
 
 test('a star that makes the board asks for a name, and only OK closes it', async ({ page }) => {
+  await page.evaluate(() => { Math.random = () => .5; }); // a fixed seed. Otherwise 1 time in 10 a helium lands last, and the star can go on
   await page.evaluate(() => [...document.querySelectorAll('#test button')].find(b => b.textContent === 'Fizzle').click()); await page.keyboard.press('ArrowLeft');
   const ask = page.locator('#ask'); await expect(ask).toBeVisible(); await page.keyboard.press('Escape'); await expect(ask).toBeVisible();
   await page.waitForTimeout(600); await page.locator('#name').fill('Ada'); await page.locator('#askB').click(); await expect(ask).toBeHidden();
