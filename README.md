@@ -56,7 +56,7 @@ To run it locally with the leaderboard, use `npx wrangler dev` and open the addr
 
 ## Test mode
 
-Add `?test` to the local address (it does nothing on play.ghif.dev) to jump to one swipe before each big moment, such as a stage unlock or the supernova. It keeps a separate save, so your real game is safe.
+Add `?test` to the local address (it does nothing on games.ghif.dev) to jump to one swipe before each big moment, such as a stage unlock or the supernova. It keeps a separate save, so your real game is safe.
 
 ## Tests
 

@@ -9,8 +9,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Fusion 2048">
 <meta property="og:description" content="Fuse hydrogen into iron and set off a supernova.">
-<meta property="og:url" content="https://play.ghif.dev/fusion-2048/">
-<meta property="og:image" content="https://play.ghif.dev/fusion-2048/share.jpg">
+<meta property="og:url" content="https://games.ghif.dev/fusion-2048/">
+<meta property="og:image" content="https://games.ghif.dev/fusion-2048/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Fusion 2048, with hydrogen, helium and iron tiles on a glowing star">
@@ -471,7 +471,7 @@ const nuc = k => art[k] ??= (() => {
 
 $('picH').innerHTML = `${mini('H1')}<i></i>${mini('H1')}`; $('picN').innerHTML = nuc('He4');
 let uid = 1; const id = () => uid++;
-// Test mode, opened with ?test, keeps its own save so it never touches a real game. Only on local servers, not on play.ghif.dev
+// Test mode, opened with ?test, keeps its own save so it never touches a real game. Only on local servers, not on games.ghif.dev
 const TEST = /^(localhost|[\d.]+)$/.test(location.hostname) && new URLSearchParams(location.search).has('test'), KEY = TEST ? 'fusion2048.test' : 'fusion2048.v1';
 const start = (seed = Math.floor(Math.random() * 2 ** 32)) => { const g = Array(16).fill(null), [a, b] = deal(seed);
   g[a] = { k:'H1', id:id() }; g[b] = { k:'H1', id:id() }; return { g, score:0, energy:0, peak:0, maxA:1, moves:0, over:false, won:false, seenWin:false, undone:false, game:Date.now().toString(36) + seed.toString(36), rules:RULES, seed, log:'' }; };
@@ -573,7 +573,7 @@ function earn(fused, won) {
 
 // ---- Leaderboard and sharing ----
 // The 20 best games on this phone, one entry per game. It updates if the game goes on after a supernova or an Undo
-const TOP = 20, NAME = 16, LINK = 'https://play.ghif.dev/fusion-2048/';
+const TOP = 20, NAME = 16, LINK = 'https://games.ghif.dev/fusion-2048/';
 const pts = n => n.toLocaleString('en'), esc = x => x.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), heaviest = () => Object.keys(N).find(k => A(k) === s.maxA) || 'H1';
 const entry = name => { const { score, moves, rules, seed, log, taught } = s; return { id:s.game, name, score, moves, top:heaviest(), nova:s.won, rules, seed, log, taught }; };
 function record() {
@@ -587,7 +587,7 @@ const line = (n, e, cls = '') => `<div class="lb${cls}"><i>${pts(n)}</i><div>${e
 const board20 = () => scores.map((e, i) => line(i + 1, e, e.id === mine ? ' me' : '')).join('') || '<p>Finish a game to start the list.</p>';
 
 // ---- The shared boards ----
-// They live next to the game on play.ghif.dev. Test mode has made-up ones
+// They live next to the game on games.ghif.dev. Test mode has made-up ones
 const API = 'api/scores';
 const OOPS = { name:'Try another name.', game:'This score couldn’t be checked.', off:'You’re offline.' };
 let tab = 'week', net = {}, asking = {};
